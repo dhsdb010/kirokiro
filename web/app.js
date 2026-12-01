@@ -60,14 +60,27 @@ setInterval(() => {
 const KEYS = { round: 'id', player: 'name', event: 'id', vote: 'id', command: 'id' };
 const tables = { round: new Map(), player: new Map(), event: new Map(), vote: new Map(), command: new Map() };
 
+// Initial rows arrive as JSON objects, later updates as positional arrays. Normalise both.
+const COLS = {
+  round: ['id', 'wave', 'running', 'started_at_ms', 'last_action'],
+  player: ['name', 'kills', 'deaths', 'gold'],
+  event: ['id', 'kind', 'text', 'ts_ms'],
+  vote: ['id', 'wave', 'voter', 'choice'],
+  command: ['id', 'cmd', 'phrase', 'source', 'status'],
+};
+function rowOf(table, json) {
+  const v = JSON.parse(json);
+  return Array.isArray(v) ? Object.fromEntries(COLS[table].map((c, i) => [c, v[i]])) : v;
+}
+
 function applyTables(list) {
   for (const t of list || []) {
     const store = tables[t.table_name];
     if (!store) continue;
     for (const u of t.updates || []) {
-      for (const d of u.deletes || []) store.delete(String(JSON.parse(d)[KEYS[t.table_name]]));
+      for (const d of u.deletes || []) store.delete(String(rowOf(t.table_name, d)[KEYS[t.table_name]]));
       for (const i of u.inserts || []) {
-        const row = JSON.parse(i);
+        const row = rowOf(t.table_name, i);
         store.set(String(row[KEYS[t.table_name]]), row);
       }
     }

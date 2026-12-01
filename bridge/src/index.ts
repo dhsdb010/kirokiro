@@ -106,7 +106,9 @@ async function enqueue(cmd: string, phrase: number, source: 'director' | 'vote')
 function startDirector() {
   const every = Number(process.env.DIRECTOR_MS ?? 20000);
   setInterval(async () => {
-    if (!state.running) return;
+    // With a database, the round row is the truth (the log may be tailed by another bridge).
+    const running = stdb ? (await stdb.sql('SELECT * FROM round'))[0]?.running === true : state.running;
+    if (!running) return;
     let winner: string | null = null;
     if (stdb) {
       const votes = await stdb.sql('SELECT * FROM vote');
