@@ -30,6 +30,7 @@ function ingest(line: string) {
   const e = parseLine(line);
   if (e) {
     applyEvent(state, e);
+    console.log('event', JSON.stringify(e));
     broadcast();
   }
 }
@@ -48,9 +49,10 @@ async function connectRcon() {
   }
 }
 
-async function runCommand(name: string, arg: string, source: string) {
+async function runCommand(name: string, phrase: number, source: string) {
   if (!isCommandName(name)) return;
-  const text = buildRcon(name, arg);
+  const text = buildRcon(name, phrase);
+  state.lastAction = `${name} (${source})`;
   console.log(`[${source}] ${name} -> ${text}`);
   if (!rcon) return;
   try {
@@ -87,10 +89,10 @@ function startDirector() {
     const vote = topVote(state);
     if (vote) {
       state.votes = {};
-      await runCommand(vote, '', 'vote');
+      await runCommand(vote, 0, 'vote');
     } else {
       const pick = await direct(state);
-      await runCommand(pick.name, pick.arg, 'director');
+      await runCommand(pick.name, pick.phrase, 'director');
     }
     broadcast();
   }, 20000);
@@ -98,7 +100,16 @@ function startDirector() {
 
 server.listen(port, '127.0.0.1', () => console.log(`Arena page: http://127.0.0.1:${port}`));
 
-if (!process.env.REPLAY) {
+if (process.env.REPLAY) {
+  // Feed the sample log through the same ingest path, one line at a time.
+  const lines = fs.readFileSync(path.join(root, 'replay/sample.log'), 'utf8').split('\n');
+  const delay = Number(process.env.REPLAY_MS ?? 700);
+  let i = 0;
+  const timer = setInterval(() => {
+    if (i >= lines.length) return clearInterval(timer);
+    ingest(lines[i++]);
+  }, delay);
+} else {
   await connectRcon();
   const log = process.env.MC_LOG;
   if (log) tail(log);

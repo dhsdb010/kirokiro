@@ -5,18 +5,20 @@ export type FeedItem = { ts: number; type: string; text: string };
 export type State = {
   wave: number;
   running: boolean;
-  players: Record<string, { kills: number; deaths: number }>;
+  startedAt: number;
+  players: Record<string, { kills: number; deaths: number; gold: number }>;
   feed: FeedItem[];
   votes: Record<string, number>;
+  lastAction: string;
   skipped: number;
 };
 
 export function initialState(): State {
-  return { wave: 0, running: false, players: {}, feed: [], votes: {}, skipped: 0 };
+  return { wave: 0, running: false, startedAt: 0, players: {}, feed: [], votes: {}, lastAction: '', skipped: 0 };
 }
 
 function player(s: State, name: string) {
-  return (s.players[name] ??= { kills: 0, deaths: 0 });
+  return (s.players[name] ??= { kills: 0, deaths: 0, gold: 0 });
 }
 
 function push(s: State, type: string, text: string, ts: number) {
@@ -31,7 +33,8 @@ export function applyEvent(s: State, e: ZgEvent, ts = Date.now()): State {
       s.running = e.data.state === 'start';
       if (s.running) {
         s.wave = 0;
-        for (const k of Object.keys(s.players)) s.players[k] = { kills: 0, deaths: 0 };
+        s.startedAt = ts;
+        for (const k of Object.keys(s.players)) s.players[k] = { kills: 0, deaths: 0, gold: 0 };
       }
       push(s, 'round', `round ${e.data.state ?? ''}`.trim(), ts);
       break;
@@ -41,13 +44,21 @@ export function applyEvent(s: State, e: ZgEvent, ts = Date.now()): State {
       break;
     case 'kill':
       if (p) player(s, p).kills++;
-      push(s, 'kill', `${p ?? '?'} killed a ${e.data.mob ?? 'mob'}`, ts);
+      push(s, 'kill', `${p ?? '?'} killed a zombie`, ts);
       break;
+    case 'gold': {
+      // range check: a must be a whole number 0..10000
+      const a = Number(e.data.a);
+      if (p && Number.isInteger(a) && a >= 0 && a <= 10000) player(s, p).gold += a;
+      else s.skipped++;
+      break;
+    }
     case 'death':
       if (p) player(s, p).deaths++;
       push(s, 'death', `${p ?? '?'} died`, ts);
       break;
     case 'cmd':
+      s.lastAction = e.data.name ?? '';
       push(s, 'cmd', `command ${e.data.name ?? ''}`.trim(), ts);
       break;
     default:

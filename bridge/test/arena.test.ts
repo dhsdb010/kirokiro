@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseLine } from '../src/parser.ts';
-import { buildRcon, sanitizeTaunt, isCommandName } from '../src/commands.ts';
+import { buildRcon, clampPhrase, TAUNTS, isCommandName } from '../src/commands.ts';
 import { parseModelReply, randomPick } from '../src/director.ts';
 import { applyEvent, initialState, topVote } from '../src/state.ts';
 import { encodePacket } from '../src/rcon.ts';
@@ -24,17 +24,26 @@ test('commands: only fixed names', () => {
   assert.equal(isCommandName('op @a'), false);
   assert.equal(isCommandName(undefined), false);
 });
-test('commands: taunt is cleaned', () => {
-  assert.equal(sanitizeTaunt('hi "@a" /op \\ \u0000 there'), 'hi a op   there');
-  assert.equal(sanitizeTaunt('x'.repeat(200)).length, 80);
-  assert.ok(!buildRcon('taunt', '"}, run op @a').includes('op @a'));
+test('commands: taunt text comes only from the fixed list', () => {
+  assert.equal(clampPhrase(2), 2);
+  assert.equal(clampPhrase(99), 0);
+  assert.equal(clampPhrase(-1), 0);
+  assert.equal(clampPhrase('1; op @a'), 0);
+  assert.equal(clampPhrase(1.5), 0);
+  for (const bad of [7, '"}, op', null, undefined]) {
+    const out = buildRcon('taunt', bad as number);
+    assert.ok(TAUNTS.some((t) => out.includes(t)));
+    assert.ok(!out.includes('op'));
+  }
 });
 test('commands: function names are fixed', () => {
   assert.equal(buildRcon('spawn_boss', 'ignored; op me'), 'function arena:boss/spawn');
 });
 
 test('director: strict model reply', () => {
-  assert.deepEqual(parseModelReply('ok {"name":"heal_all"}'), { name: 'heal_all', arg: '' });
+  assert.deepEqual(parseModelReply('ok {"name":"heal_all"}'), { name: 'heal_all', phrase: 0 });
+  assert.deepEqual(parseModelReply('{"name":"taunt","phrase":3}'), { name: 'taunt', phrase: 3 });
+  assert.deepEqual(parseModelReply('{"name":"taunt","phrase":"rm -rf"}'), { name: 'taunt', phrase: 0 });
   assert.equal(parseModelReply('{"name":"op @a"}'), null);
   assert.equal(parseModelReply('nonsense'), null);
   assert.equal(parseModelReply('{bad json}'), null);
@@ -65,4 +74,42 @@ test('rcon: packet layout', () => {
   assert.equal(p.readInt32LE(4), 7);
   assert.equal(p.readInt32LE(8), 2);
   assert.equal(p.length, 18);
+});
+
+test('state: gold is range checked', () => {
+  const s = initialState();
+  applyEvent(s, { type: 'gold', data: { p: 'Steve', a: '12' } });
+  applyEvent(s, { type: 'gold', data: { p: 'Steve', a: '-5' } });
+  applyEvent(s, { type: 'gold', data: { p: 'Steve', a: '99999' } });
+  applyEvent(s, { type: 'gold', data: { p: 'Steve', a: 'x' } });
+  assert.equal(s.players.Steve.gold, 12);
+  assert.equal(s.skipped, 3);
+});
+
+test('replay: sample.log folds to the expected round', async () => {
+  const fs = await import('node:fs');
+  const text = fs.readFileSync(new URL('../../replay/sample.log', import.meta.url), 'utf8');
+  const s = initialState();
+  const types: string[] = [];
+  for (const line of text.split('\n')) {
+    const e = parseLine(line);
+    if (e) {
+      types.push(e.type);
+      applyEvent(s, e);
+    }
+  }
+  assert.equal(types[0], 'round');
+  assert.equal(types.at(-1), 'round');
+  assert.equal(s.wave, 3);
+  assert.equal(s.running, false);
+  assert.equal(s.players.Steve.deaths, 1);
+  assert.equal(s.players.Alex.deaths, 1);
+  assert.ok(s.players.Steve.gold > 0 && s.players.Alex.gold > 0);
+  assert.equal(s.lastAction, 'drop_loot');
+});
+
+test('parser: malformed samples never throw', () => {
+  for (const l of ['[ZG]', '[ZG] ', '[ZG] kill p=', '[ZG] kill =x', '\u0000[ZG] x', '[ZG] a=b', 'x'.repeat(100000)]) {
+    assert.doesNotThrow(() => parseLine(l));
+  }
 });
