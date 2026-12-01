@@ -1,25 +1,32 @@
-// Bridge main loop: tail the log -> state -> SSE page; Director/votes -> RCON.
-// Env: MC_LOG (path to latest.log), RCON_HOST, RCON_PORT, RCON_PASSWORD, PORT, REPLAY=1,
-//      LLM_URL, LLM_API_KEY, LLM_MODEL
+// Bridge main loop: tail the log -> SpacetimeDB (+ local state for the SSE fallback).
+// Director/votes -> command table -> drained here -> RCON.
+// Env: MC_LOG, RCON_HOST, RCON_PORT, RCON_PASSWORD, PORT, REPLAY=1, REPLAY_MS,
+//      STDB_HOST (default http://127.0.0.1:3000), STDB_DB (default arena), STDB=off,
+//      DIRECTOR_MS (default 20000), DRY_RUN=1, LLM_URL, LLM_API_KEY, LLM_MODEL
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseLine } from './parser.ts';
 import { applyEvent, initialState, topVote } from './state.ts';
-import { buildRcon, isCommandName } from './commands.ts';
+import { buildRcon, isCommandName, clampPhrase } from './commands.ts';
 import { direct } from './director.ts';
 import { Rcon } from './rcon.ts';
 import { createServer } from './server.ts';
+import { Stdb, toReducerArgs } from './stdb.ts';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const state = initialState();
 const port = Number(process.env.PORT ?? 8787);
+const stdb = process.env.STDB === 'off' ? null : new Stdb(process.env.STDB_HOST ?? 'http://127.0.0.1:3000', process.env.STDB_DB ?? 'arena');
+const dryRun = process.env.DRY_RUN === '1';
 
 const { server, broadcast } = createServer({
   webDir: path.join(root, 'web'),
   replayDir: path.join(root, 'replay'),
   getState: () => state,
-  onVote(voter, choice) {
+  stdbHint: stdb ? { host: stdb.base.replace(/^http/, 'ws'), db: stdb.db } : null,
+  async onVote(voter, choice) {
+    if (stdb) return stdb.call('cast_vote', [voter, choice]);
     state.votes[choice] = (state.votes[choice] ?? 0) + 1;
     broadcast();
     return true;
@@ -28,11 +35,12 @@ const { server, broadcast } = createServer({
 
 function ingest(line: string) {
   const e = parseLine(line);
-  if (e) {
-    applyEvent(state, e);
-    console.log('event', JSON.stringify(e));
-    broadcast();
-  }
+  if (!e) return;
+  const ts = Date.now();
+  applyEvent(state, e, ts);
+  console.log('event', JSON.stringify(e));
+  broadcast();
+  if (stdb) void stdb.call('record_event', toReducerArgs(e.type, e.data, ts));
 }
 
 // --- RCON (optional) ---
@@ -49,20 +57,26 @@ async function connectRcon() {
   }
 }
 
-async function runCommand(name: string, phrase: number, source: string) {
-  if (!isCommandName(name)) return;
-  const text = buildRcon(name, phrase);
+// Validate, then send. Returns true if sent (or dry-run logged).
+async function runCommand(name: unknown, phrase: unknown, source: string): Promise<boolean> {
+  if (!isCommandName(name)) return false;
+  const text = buildRcon(name, clampPhrase(phrase));
   state.lastAction = `${name} (${source})`;
-  console.log(`[${source}] ${name} -> ${text}`);
-  if (!rcon) return;
+  if (dryRun || !rcon) {
+    console.log(`[dry-run ${source}] ${name} -> ${text}`);
+    return true;
+  }
   try {
     await rcon.command(text);
+    console.log(`[${source}] ${name} -> ${text}`);
+    return true;
   } catch (err) {
     console.error('RCON failed:', (err as Error).message);
+    return false;
   }
 }
 
-// --- Log tail: remember byte offset, read new bytes, split on newline ---
+// --- Log tail ---
 function tail(file: string) {
   let pos = fs.existsSync(file) ? fs.statSync(file).size : 0;
   let rest = '';
@@ -82,26 +96,61 @@ function tail(file: string) {
   }, 500);
 }
 
-// --- Director loop: every 20 s, a winning vote beats the model ---
+// --- Director + votes: both only ever ENQUEUE a command. The drain loop sends it. ---
+async function enqueue(cmd: string, phrase: number, source: 'director' | 'vote') {
+  if (!isCommandName(cmd)) return;
+  if (stdb) await stdb.call('queue_command', [cmd, clampPhrase(phrase), source]);
+  else await runCommand(cmd, phrase, source); // no DB: send directly
+}
+
 function startDirector() {
+  const every = Number(process.env.DIRECTOR_MS ?? 20000);
   setInterval(async () => {
     if (!state.running) return;
-    const vote = topVote(state);
-    if (vote) {
+    let winner: string | null = null;
+    if (stdb) {
+      const votes = await stdb.sql('SELECT * FROM vote');
+      const tally: Record<string, number> = {};
+      for (const v of votes) tally[String(v.choice)] = (tally[String(v.choice)] ?? 0) + 1;
+      winner = Object.entries(tally).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+    } else {
+      winner = topVote(state);
+    }
+    if (winner) {
       state.votes = {};
-      await runCommand(vote, 0, 'vote');
+      if (stdb) await stdb.call('clear_votes', []);
+      await enqueue(winner, 0, 'vote');
     } else {
       const pick = await direct(state);
-      await runCommand(pick.name, pick.phrase, 'director');
+      await enqueue(pick.name, pick.phrase, 'director');
     }
     broadcast();
-  }, 20000);
+  }, every);
+}
+
+let draining = false;
+function startDrain() {
+  if (!stdb) return;
+  setInterval(async () => {
+    if (draining) return;
+    draining = true;
+    try {
+      const rows = await stdb.sql("SELECT * FROM command WHERE status = 'queued'");
+      rows.sort((a, b) => (BigInt(a.id as number | bigint) < BigInt(b.id as number | bigint) ? -1 : 1));
+      for (const r of rows) {
+        const ok = await runCommand(r.cmd, r.phrase, String(r.source));
+        await stdb.call('mark_command', [r.id, ok ? 'sent' : 'failed']);
+        if (ok && isCommandName(r.cmd)) state.lastAction = `${r.cmd} (${r.source})`;
+      }
+    } finally {
+      draining = false;
+    }
+  }, 1000);
 }
 
 server.listen(port, '127.0.0.1', () => console.log(`Arena page: http://127.0.0.1:${port}`));
 
 if (process.env.REPLAY) {
-  // Feed the sample log through the same ingest path, one line at a time.
   const lines = fs.readFileSync(path.join(root, 'replay/sample.log'), 'utf8').split('\n');
   const delay = Number(process.env.REPLAY_MS ?? 700);
   let i = 0;
@@ -109,10 +158,13 @@ if (process.env.REPLAY) {
     if (i >= lines.length) return clearInterval(timer);
     ingest(lines[i++]);
   }, delay);
+  startDirector();
+  startDrain();
 } else {
   await connectRcon();
   const log = process.env.MC_LOG;
   if (log) tail(log);
-  else console.log('MC_LOG not set: waiting for nothing. Use REPLAY=1 or set MC_LOG.');
+  else console.log('MC_LOG not set. Use REPLAY=1 or set MC_LOG.');
   startDirector();
+  startDrain();
 }

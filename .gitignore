@@ -1,0 +1,4 @@
+node_modules/
+spacetime.local.json
+.env
+*.log.tmp

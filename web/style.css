@@ -25,3 +25,10 @@ li { padding:3px 0; border-bottom:1px dashed var(--line); }
 li.kill { color:var(--fg); } li.death { color:var(--red); } li.wave { color:#ffd166; } li.cmd { color:#9bb7ff; }
 @media (prefers-reduced-motion: no-preference) { .num { animation:pulse 3s ease-in-out infinite; } }
 @keyframes pulse { 50% { text-shadow:0 0 28px #ff4d4dcc; } }
+
+.hdr { display:flex; gap:8px; }
+.act { font-size:20px; color:#9bb7ff; }
+#banner { position:fixed; top:35%; left:0; right:0; text-align:center; font-size:64px; letter-spacing:.3em; color:var(--red); text-shadow:0 0 24px #ff4d4d; opacity:0; pointer-events:none; z-index:5; }
+#banner.show { animation:ban 2.2s ease-out; }
+@keyframes ban { 0% { opacity:0; transform:scale(1.4);} 15% { opacity:1; transform:scale(1);} 70% { opacity:1;} 100% { opacity:0;} }
+@media (prefers-reduced-motion: reduce) { #banner.show { animation:none; opacity:1; } }

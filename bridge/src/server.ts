@@ -16,7 +16,8 @@ export function createServer(opts: {
   webDir: string;
   replayDir: string;
   getState: () => State;
-  onVote: (voter: string, choice: string) => boolean;
+  onVote: (voter: string, choice: string) => boolean | Promise<boolean>;
+  stdbHint: { host: string; db: string } | null;
 }) {
   const clients = new Set<http.ServerResponse>();
 
@@ -33,6 +34,11 @@ export function createServer(opts: {
       req.on('close', () => clients.delete(res));
       return;
     }
+    if (url.pathname === '/api/config') {
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ stdb: opts.stdbHint }));
+      return;
+    }
     if (url.pathname === '/api/state') {
       res.writeHead(200, { 'content-type': 'application/json' });
       res.end(JSON.stringify(opts.getState()));
@@ -44,10 +50,10 @@ export function createServer(opts: {
         body += d;
         if (body.length > 1000) req.destroy();
       });
-      req.on('end', () => {
+      req.on('end', async () => {
         try {
           const j = JSON.parse(body);
-          const ok = isCommandName(j.choice) && j.choice !== 'taunt' && opts.onVote(String(j.voter ?? 'anon').slice(0, 24), j.choice);
+          const ok = isCommandName(j.choice) && j.choice !== 'taunt' && (await opts.onVote(String(j.voter ?? 'anon').slice(0, 24), j.choice));
           res.writeHead(ok ? 200 : 400, { 'content-type': 'application/json' });
           res.end(JSON.stringify({ ok }));
         } catch {
