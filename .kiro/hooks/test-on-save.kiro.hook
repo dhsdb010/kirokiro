@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Run bridge tests on save",
+  "description": "Runs the parser, command and director tests when a bridge file changes.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["bridge/**/*.ts"]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "npm test"
+  }
+}

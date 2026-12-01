@@ -1,0 +1,10 @@
+{
+  "name": "frankensteins-arena",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node bridge/src/index.ts",
+    "replay": "REPLAY=1 node bridge/src/index.ts",
+    "test": "node --test bridge/test/*.test.ts"
+  }
+}

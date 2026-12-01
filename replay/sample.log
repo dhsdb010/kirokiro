@@ -1,0 +1,19 @@
+[14:00:00] [Server thread/INFO]: [Server] [ZG] round state=start
+[14:00:05] [Server thread/INFO]: [Server] [ZG] wave n=1
+[14:00:12] [Server thread/INFO]: [Steve] [ZG] kill p=Steve mob=zombie
+[14:00:14] [Server thread/INFO]: [Alex] [ZG] kill p=Alex mob=zombie
+[14:00:15] [Server thread/INFO]: [Steve] [ZG] kill p=Steve mob=zombie
+[14:00:19] [Server thread/INFO]: [Steve] [ZG] kill p=Steve mob=zombie
+[14:00:30] [Server thread/INFO]: [Server] [ZG] wave n=2
+[14:00:34] [Server thread/INFO]: [Alex] [ZG] kill p=Alex mob=zombie
+[14:00:38] [Server thread/INFO]: [Steve] [ZG] death p=Steve
+[14:00:40] [Server thread/INFO]: [Server] [ZG] cmd name=heal_all
+[14:00:44] [Server thread/INFO]: [Alex] [ZG] kill p=Alex mob=zombie
+[14:00:47] [Server thread/INFO]: [Alex] [ZG] kill p=Alex mob=zombie
+[14:01:00] [Server thread/INFO]: [Server] [ZG] wave n=3
+[14:01:02] [Server thread/INFO]: [Server] [ZG] cmd name=spawn_boss
+[14:01:10] [Server thread/INFO]: [Steve] [ZG] kill p=Steve mob=zombie
+[14:01:15] [Server thread/INFO]: [Alex] [ZG] kill p=Alex mob=zombie
+[14:01:22] [Server thread/INFO]: [Alex] [ZG] death p=Alex
+[14:01:30] [Server thread/INFO]: [Server] [ZG] cmd name=drop_loot
+[14:01:40] [Server thread/INFO]: [Steve] [ZG] kill p=Steve mob=zombie
