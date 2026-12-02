@@ -1,39 +1,40 @@
 # Requirements: Frankenstein's Arena
 
 A Minecraft zombie-survival round, streamed live to a web page, steered by an AI Director and spectator votes.
-Category: Frankenstein (datapack + cloud DB + LLM).
+Category: Frankenstein (datapack + real-time database + LLM). Matches what is built.
 
 ## R1. Game events
-1. WHEN a wave starts, a player kills a zombie, or a player dies, the datapack SHALL print one log line `[ZG] <type> k=v ...`.
-2. The line format SHALL be one line, ASCII, space-separated `key=value` pairs.
+1. WHEN a round starts or ends, a wave starts, a player kills a zombie, earns gold, or dies, the datapack SHALL print one `[ZG] <type> k=v ...` line (see steering for the exact shapes).
+2. Each line SHALL be ASCII, one line, space-separated `key=value` pairs.
 
 ## R2. Bridge
-1. The bridge SHALL read the Minecraft `latest.log` and parse each `[ZG]` line.
-2. The bridge SHALL ignore lines it cannot parse and count them.
-3. The bridge SHALL write each parsed event to the database.
-4. The bridge SHALL read queued commands from the database and send them over RCON.
+1. The bridge SHALL tail `latest.log` and parse only lines containing `[ZG]`.
+2. The bridge SHALL skip lines it cannot parse and never crash on them.
+3. The bridge SHALL record each event in SpacetimeDB through the `record_event` reducer.
+4. The bridge SHALL drain the `command` table (status `queued`), send each command over RCON, and mark it `sent` or `failed`.
 
 ## R3. Database
 1. Tables: `round`, `player`, `event`, `vote`, `command`.
-2. Clients SHALL receive live updates without polling.
+2. Reducers SHALL range-check every input and reject bad values.
+3. Clients SHALL receive live updates by subscription, without polling.
 
-## R4. Web page
-1. The page SHALL show wave number, players, kills, and a feed of recent events.
-2. The page SHALL let a spectator vote for one of: `spawn_boss`, `drop_loot`, `heal_all`.
-3. The page SHALL work in replay mode from a recorded event file, with no Minecraft running.
+## R4. Dashboard
+1. SHALL show wave, round timer, players (kills, deaths, gold), event feed, and the Director's last action. A banner SHALL flash on each new wave.
+2. SHALL let a spectator vote for `spawn_boss`, `drop_loot` or `heal_all`: one vote per voter per wave window.
+3. SHALL offer replay mode (`?replay=1`) that plays `replay/sample.log` with no Minecraft and no database.
+4. IF the database is unreachable, THEN the page SHALL fall back to the bridge's SSE stream.
 
 ## R5. Director
-1. Every 20 seconds the Director SHALL read the round state and pick ONE command.
-2. The command name SHALL be one of: `spawn_boss`, `drop_loot`, `taunt`, `heal_all`.
-3. IF the model is slow, fails, or returns anything else, THEN the Director SHALL pick randomly from the list.
-4. Winning spectator votes SHALL be queued as commands too.
+1. Every 20 seconds, while a round runs, the Director SHALL enqueue ONE command: the winning vote if there is one, else a model pick.
+2. Command name SHALL be one of `spawn_boss`, `drop_loot`, `taunt`, `heal_all`.
+3. IF the model is slow (over 8 s), fails, or replies with anything unparsable, THEN the Director SHALL pick randomly from the list.
 
 ## R6. Safety
-1. The bridge SHALL send only commands built from its own fixed templates.
-2. Model text SHALL never reach RCON. Only the command name and bounded numbers pass.
-3. The `taunt` message SHALL be limited to 80 printable ASCII characters, with `/`, `\`, `"` and `@` removed.
-4. Secrets (RCON password, API keys) SHALL come from env vars, never from the repo.
+1. Every RCON string SHALL be built from a fixed template in the bridge.
+2. Model text SHALL never reach RCON. For `taunt` the model picks a phrase number; the text comes from a fixed list in code.
+3. Numeric parameters SHALL be range-checked; bad values become phrase 0 or are rejected.
+4. Secrets SHALL come from env vars only.
 
 ## R7. Delivery
-1. A public web URL, a README, and a 3-minute demo video.
-2. The write-up SHALL name the Kiro features used: specs, steering, hooks.
+1. README, `DEMO.md`, and a replay mode a judge can run with Node only.
+2. The write-up SHALL name the Kiro features used.

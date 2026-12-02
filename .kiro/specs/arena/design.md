@@ -1,35 +1,30 @@
-# Design: Frankenstein's Arena
+# Design: Frankenstein's Arena (as built)
 
 ## Flow
-Minecraft (datapack) -> `latest.log` -> bridge -> SpacetimeDB -> web page + Director
-Director/votes -> `command` table -> bridge -> RCON -> Minecraft
+Minecraft (datapack) -> `latest.log` -> bridge -> SpacetimeDB -> dashboard (WebSocket subscription)
+Director / votes -> `command` table -> bridge drains -> RCON -> Minecraft
 
 ## Layout
 ```
-datapack/            Minecraft datapack (namespace `arena`)
-bridge/              Node + TypeScript: log tail, parser, RCON sender
-  src/parser.ts      parse "[ZG] ..." lines
-  src/commands.ts    fixed command templates + validation
-  src/index.ts       main loop
-server/              SpacetimeDB module (tables + reducers)
-web/                 Vite + TS page
-director/            LLM picker with random fallback
-replay/sample.log    recorded events for replay mode
+datapack/        Minecraft datapack, namespace `arena`
+bridge/src/      parser.ts  commands.ts  director.ts  state.ts  stdb.ts  rcon.ts  server.ts  index.ts
+bridge/test/     unit tests, fake RCON server, integration test, soak test
+spacetimedb/     SpacetimeDB TypeScript module (tables + reducers)
+web/             dashboard (plain HTML/CSS/JS)
+replay/          sample.log
 ```
 
-## Event line
-`[ZG] wave n=3`
-`[ZG] kill p=Steve w=3 mob=zombie`
-`[ZG] death p=Steve w=3`
-
-## Tables
-| Table | Fields |
+## Tables (public)
+| Table | Columns |
 |---|---|
-| round | id, wave, started_at, state |
-| player | name, kills, deaths, alive |
-| event | id, round_id, type, payload, ts |
-| vote | id, voter, choice, ts |
-| command | id, name, arg, source (director/vote), status (queued/sent/failed), ts |
+| round | id (always 1), wave, running, started_at_ms, last_action |
+| player | name (pk), kills, deaths, gold |
+| event | id, kind, text, ts_ms (keeps latest 60) |
+| vote | id, wave, voter, choice |
+| command | id, cmd, phrase, source (director/vote), status (queued/sent/failed) |
+
+Reducers: `record_event`, `cast_vote`, `clear_votes`, `queue_command`, `mark_command`.
+A new wave or round start clears votes (one vote window per wave).
 
 ## Command templates (bridge-owned)
 | name | RCON |
@@ -37,17 +32,14 @@ replay/sample.log    recorded events for replay mode
 | spawn_boss | `function arena:boss/spawn` |
 | drop_loot | `function arena:loot/drop` |
 | heal_all | `function arena:heal_all` |
-| taunt | `tellraw @a {"text":"<sanitized>"}` |
+| taunt | `tellraw @a {"text":"<TAUNTS[phrase]>","color":"dark_red"}` |
 
-Datapack functions do the real work, so RCON only calls fixed function names.
-
-## Director
-Input: wave, alive count, kills in last 60 s, top vote. Output: JSON `{"name": "..."}`.
-Parse strictly. Anything outside the 4 names becomes a random pick.
-
-## Replay mode
-`?replay=1` feeds `replay/sample.log` through the same parser into local state. No DB, no Minecraft.
+## Dashboard sources
+1. SpacetimeDB WebSocket (`v1.json.spacetimedb`). Initial rows arrive as objects, later updates as positional arrays; the page normalizes both.
+2. SSE from the bridge, if the database is unreachable.
+3. `?replay=1`: folds `replay/sample.log` in the browser.
 
 ## Testing
-- Parser: unit tests on sample log lines, including junk lines.
-- Commands: tests that bad names and bad taunt text are rejected or cleaned.
+- Unit: parser (including malformed lines), commands, director reply parsing, state folding, RCON packets, fake RCON server.
+- Integration: dashboard vote -> reducer -> bridge -> fake RCON.
+- Soak: Director against a hostile fake LLM; every queued command must be allowlisted.
