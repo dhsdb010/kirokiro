@@ -1,0 +1,147 @@
+#!/usr/bin/env bash
+# Frankenstein's Arena: one-shot setup for an Ubuntu server (Oracle Cloud, ARM or x86).
+# Run as a normal user with sudo (not root):
+#   ACCEPT_EULA=yes bash deploy/oracle-setup.sh
+# Optional: MC_VERSION=1.21.9  MC_MEM=2G  ARENA_DIR=$HOME/kirokiro  MC_DIR=$HOME/minecraft
+#
+# What it does: installs Java and Node, downloads the Minecraft server, installs the datapack,
+# installs SpacetimeDB, publishes the module, and runs all three as systemd USER services.
+# Only port 25565 is opened. RCON (25575), SpacetimeDB (3000) and the page (8787) stay closed.
+set -euo pipefail
+
+[ "$(id -u)" -ne 0 ] || { echo "Run as a normal user, not root."; exit 1; }
+[ "${ACCEPT_EULA:-}" = "yes" ] || { echo "Read https://aka.ms/MinecraftEULA, then run again with ACCEPT_EULA=yes"; exit 1; }
+
+ARENA_DIR="${ARENA_DIR:-$HOME/kirokiro}"
+MC_DIR="${MC_DIR:-$HOME/minecraft}"
+ENV_FILE="$HOME/.arena.env"
+say() { printf '\n== %s\n' "$*"; }
+
+say "1. Packages (Java 21, Git, curl, python3)"
+sudo apt-get update -y
+sudo apt-get install -y openjdk-21-jre-headless git curl ca-certificates python3 iptables-persistent
+java -version 2>&1 | head -1
+
+say "2. Node 22"
+if ! command -v node >/dev/null || [ "$(node -p 'process.versions.node.split(".")[0]')" -lt 22 ]; then
+  curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+  sudo apt-get install -y nodejs
+fi
+node -v
+
+say "3. Repo"
+if [ -d "$ARENA_DIR/.git" ]; then git -C "$ARENA_DIR" pull --ff-only; else git clone https://github.com/dhsdb010/kirokiro.git "$ARENA_DIR"; fi
+
+say "4. Secrets file (RCON password made once, never printed)"
+if [ ! -f "$ENV_FILE" ]; then
+  umask 077
+  printf 'RCON_PASSWORD=%s\nMC_LOG=%s/logs/latest.log\n# Optional Director model:\n#LLM_URL=\n#LLM_API_KEY=\n#LLM_MODEL=\n' \
+    "$(head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24)" "$MC_DIR" > "$ENV_FILE"
+fi
+chmod 600 "$ENV_FILE"
+# shellcheck disable=SC1090
+. "$ENV_FILE"
+
+say "5. Minecraft server jar"
+mkdir -p "$MC_DIR/world/datapacks" && cd "$MC_DIR"
+if [ ! -f server.jar ]; then
+  python3 - "${MC_VERSION:-}" <<'PY'
+import json, sys, urllib.request
+get = lambda u: json.load(urllib.request.urlopen(u, timeout=30))
+m = get("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json")
+want = sys.argv[1] or m["latest"]["release"]
+v = next(x for x in m["versions"] if x["id"] == want)
+url = get(v["url"])["downloads"]["server"]["url"]
+open("server.jar", "wb").write(urllib.request.urlopen(url, timeout=120).read())
+print("downloaded Minecraft", want)
+PY
+fi
+echo "eula=true" > eula.txt
+if [ ! -f server.properties ]; then
+  printf 'enable-rcon=true\nrcon.port=25575\nrcon.password=%s\nbroadcast-rcon-to-ops=false\n' "$RCON_PASSWORD" > server.properties
+  chmod 600 server.properties
+fi
+
+say "6. Datapack"
+rm -rf "$MC_DIR/world/datapacks/arena"
+cp -r "$ARENA_DIR/datapack" "$MC_DIR/world/datapacks/arena"
+
+say "7. SpacetimeDB"
+if ! command -v spacetime >/dev/null && [ ! -x "$HOME/.local/bin/spacetime" ]; then
+  curl -sSf https://install.spacetimedb.com | sh -s -- -y || curl -sSf https://install.spacetimedb.com | sh
+fi
+export PATH="$HOME/.local/bin:$HOME/.spacetime/bin:$PATH"
+SPACETIME="$(command -v spacetime)"
+"$SPACETIME" --version 2>&1 | head -1
+
+say "8. Services (systemd user units)"
+sudo loginctl enable-linger "$USER"
+export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+U="$HOME/.config/systemd/user"; mkdir -p "$U"
+MEM_MB=$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)
+MC_MEM="${MC_MEM:-$(( MEM_MB / 2 > 4096 ? 4096 : MEM_MB / 2 ))M}"
+
+cat > "$U/arena-mc.service" <<EOF
+[Unit]
+Description=Minecraft server (Arena)
+[Service]
+WorkingDirectory=$MC_DIR
+ExecStart=/usr/bin/java -Xms512M -Xmx$MC_MEM -jar server.jar nogui
+Restart=on-failure
+[Install]
+WantedBy=default.target
+EOF
+
+cat > "$U/arena-db.service" <<EOF
+[Unit]
+Description=SpacetimeDB (Arena, localhost only)
+[Service]
+Environment=PATH=$HOME/.local/bin:$HOME/.spacetime/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=$SPACETIME start --listen-addr 127.0.0.1:3000
+Restart=on-failure
+[Install]
+WantedBy=default.target
+EOF
+
+cat > "$U/arena-bridge.service" <<EOF
+[Unit]
+Description=Arena bridge and dashboard (localhost only)
+After=arena-db.service arena-mc.service
+[Service]
+WorkingDirectory=$ARENA_DIR
+EnvironmentFile=$ENV_FILE
+ExecStart=/usr/bin/node bridge/src/index.ts
+Restart=always
+RestartSec=3
+[Install]
+WantedBy=default.target
+EOF
+
+systemctl --user daemon-reload
+systemctl --user enable --now arena-db.service arena-mc.service
+sleep 8
+
+say "9. Publish the database module"
+( cd "$ARENA_DIR/spacetimedb" && npm install --no-audit --no-fund )
+( cd "$ARENA_DIR" && "$SPACETIME" publish arena --server local -y )
+systemctl --user enable --now arena-bridge.service
+
+say "10. Firewall: open ONLY the game port 25565"
+sudo iptables -C INPUT -p tcp --dport 25565 -j ACCEPT 2>/dev/null || sudo iptables -I INPUT 5 -p tcp --dport 25565 -j ACCEPT
+sudo netfilter-persistent save
+
+cat <<MSG
+
+DONE. Check:  systemctl --user status arena-mc arena-db arena-bridge
+Logs:         journalctl --user -u arena-bridge -f      and      tail -f $MC_DIR/logs/latest.log
+
+STILL TO DO BY HAND
+ 1. Oracle Console -> your instance -> VCN -> Security List: add an ingress rule, TCP, port 25565 only.
+    Do NOT open 25575, 3000 or 8787.
+ 2. From your laptop, view the dashboard through a tunnel:
+      ssh -L 8787:127.0.0.1:8787 <user>@<server-ip>      then open http://127.0.0.1:8787
+ 3. In the game (as an op; run 'op <yourname>' in the server console first):
+      /reload      then      /function arena:start
+ 4. Optional LLM for the Director: edit $ENV_FILE, then: systemctl --user restart arena-bridge
+ To update later:  git -C $ARENA_DIR pull && cp -r $ARENA_DIR/datapack/. $MC_DIR/world/datapacks/arena/ && systemctl --user restart arena-bridge
+MSG
