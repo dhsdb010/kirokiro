@@ -2,24 +2,29 @@
 # Frankenstein's Arena: one-shot setup for an Ubuntu server (Oracle Cloud, ARM or x86).
 # Run as a normal user with sudo (not root):
 #   ACCEPT_EULA=yes bash deploy/oracle-setup.sh
-# Optional: MC_VERSION=1.21.9  MC_MEM=2G  ARENA_DIR=$HOME/kirokiro  MC_DIR=$HOME/minecraft
+# Optional: MC_VERSION=1.21.9  MC_MEM=3072M  MC_PORT=25570  ARENA_DIR=$HOME/kirokiro  MC_DIR=$HOME/arena-mc
 #
-# What it does: installs Java and Node, downloads the Minecraft server, installs the datapack,
+# What it does: installs Node, downloads the Minecraft server, installs the datapack,
 # installs SpacetimeDB, publishes the module, and runs all three as systemd USER services.
-# Only port 25565 is opened. RCON (25575), SpacetimeDB (3000) and the page (8787) stay closed.
+# Only the game port (default 25570, so it never clashes with a server already on 25565) is opened.
+# RCON (25575), SpacetimeDB (3000) and the page (8787) stay closed.
 set -euo pipefail
 
 [ "$(id -u)" -ne 0 ] || { echo "Run as a normal user, not root."; exit 1; }
 [ "${ACCEPT_EULA:-}" = "yes" ] || { echo "Read https://aka.ms/MinecraftEULA, then run again with ACCEPT_EULA=yes"; exit 1; }
 
 ARENA_DIR="${ARENA_DIR:-$HOME/kirokiro}"
-MC_DIR="${MC_DIR:-$HOME/minecraft}"
+MC_DIR="${MC_DIR:-$HOME/arena-mc}"
+MC_PORT="${MC_PORT:-25570}"
 ENV_FILE="$HOME/.arena.env"
 say() { printf '\n== %s\n' "$*"; }
 
 say "1. Packages (Java 21, Git, curl, python3)"
 sudo apt-get update -y
-sudo apt-get install -y openjdk-21-jre-headless git curl ca-certificates python3 iptables-persistent
+sudo apt-get install -y git curl ca-certificates python3 iptables-persistent
+# Keep an existing Java 21+ (other servers may use it). Install 21 only if missing or older.
+JV=$(java -version 2>&1 | sed -n '1s/.*"\([0-9]*\).*/\1/p')
+if [ -z "${JV:-}" ] || [ "$JV" -lt 21 ]; then sudo apt-get install -y openjdk-21-jre-headless; fi
 java -version 2>&1 | head -1
 
 say "2. Node 22"
@@ -58,7 +63,7 @@ PY
 fi
 echo "eula=true" > eula.txt
 if [ ! -f server.properties ]; then
-  printf 'enable-rcon=true\nrcon.port=25575\nrcon.password=%s\nbroadcast-rcon-to-ops=false\n' "$RCON_PASSWORD" > server.properties
+  printf 'server-port=%s\nenable-rcon=true\nrcon.port=25575\nrcon.password=%s\nbroadcast-rcon-to-ops=false\n' "$MC_PORT" "$RCON_PASSWORD" > server.properties
   chmod 600 server.properties
 fi
 
@@ -79,7 +84,7 @@ sudo loginctl enable-linger "$USER"
 export XDG_RUNTIME_DIR="/run/user/$(id -u)"
 U="$HOME/.config/systemd/user"; mkdir -p "$U"
 MEM_MB=$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)
-MC_MEM="${MC_MEM:-$(( MEM_MB / 2 > 4096 ? 4096 : MEM_MB / 2 ))M}"
+MC_MEM="${MC_MEM:-$(( MEM_MB / 4 > 3072 ? 3072 : MEM_MB / 4 ))M}"
 
 cat > "$U/arena-mc.service" <<EOF
 [Unit]
@@ -126,8 +131,8 @@ say "9. Publish the database module"
 ( cd "$ARENA_DIR" && "$SPACETIME" publish arena --server local -y )
 systemctl --user enable --now arena-bridge.service
 
-say "10. Firewall: open ONLY the game port 25565"
-sudo iptables -C INPUT -p tcp --dport 25565 -j ACCEPT 2>/dev/null || sudo iptables -I INPUT 5 -p tcp --dport 25565 -j ACCEPT
+say "10. Firewall: open ONLY the game port $MC_PORT"
+sudo iptables -C INPUT -p tcp --dport "$MC_PORT" -j ACCEPT 2>/dev/null || sudo iptables -I INPUT 5 -p tcp --dport "$MC_PORT" -j ACCEPT
 sudo netfilter-persistent save
 
 cat <<MSG
@@ -136,7 +141,7 @@ DONE. Check:  systemctl --user status arena-mc arena-db arena-bridge
 Logs:         journalctl --user -u arena-bridge -f      and      tail -f $MC_DIR/logs/latest.log
 
 STILL TO DO BY HAND
- 1. Oracle Console -> your instance -> VCN -> Security List: add an ingress rule, TCP, port 25565 only.
+ 1. Oracle Console -> your instance -> VCN -> Security List: add an ingress rule, TCP, port $MC_PORT only.
     Do NOT open 25575, 3000 or 8787.
  2. From your laptop, view the dashboard through a tunnel:
       ssh -L 8787:127.0.0.1:8787 <user>@<server-ip>      then open http://127.0.0.1:8787
