@@ -43,7 +43,8 @@ await run('function arena:boss/final');
 await sleep(1200);
 check('the final boss is a rigged core', (await count(CORE)) === 1 && passed(await run('execute if entity @e[type=minecraft:zombie,tag=arena_final,tag=rig_core]')));
 check('the core is invisible', passed(await run('execute if entity @e[type=minecraft:zombie,tag=rig_core,nbt={active_effects:[{id:"minecraft:invisibility"}]}]')));
-check('6 model parts exist (cap 12)', (await count(PART)) === 6, `${await count(PART)} parts`);
+check('Rotgut v2: 10 model parts exist (cap 12)', (await count(PART)) === 10, `${await count(PART)} parts`);
+check('the eye and the cracks are full bright', passed(await run('execute if entity @e[type=minecraft:item_display,tag=rig_p_eye,nbt={brightness:{sky:15,block:15}}]')) && passed(await run('execute if entity @e[type=minecraft:item_display,tag=rig_p_cracks,nbt={brightness:{sky:15,block:15}}]')));
 check('the core keeps its gameplay numbers (200 health, the boss tags)', (await num('data get entity @e[tag=arena_final,limit=1] Health')) === 200 && passed(await run('execute if entity @e[tag=arena_final,tag=arena_boss,tag=arena_mob]')));
 check('each part uses the custom item model', passed(await run('execute if entity @e[type=minecraft:item_display,tag=rig_p_head,nbt={item:{components:{"minecraft:item_model":"afterfall:rotgut_head"}}}]')));
 
@@ -85,7 +86,7 @@ await run('kill @e[type=minecraft:zombie,tag=arena_mob,tag=!arena_final]'); // t
 await run(`kill ${CORE}`);
 await sleep(400);
 check('death: a marker plays the death animation', (await count('@e[type=minecraft:marker,tag=rig_dead]')) === 1);
-check('death: the parts are kept for the animation', (await count('@e[type=minecraft:item_display,tag=rig_dying]')) === 6);
+check('death: the parts are kept for the animation', (await count('@e[type=minecraft:item_display,tag=rig_dying]')) === 10);
 await sleep(3500);
 check('death: the parts and the marker are gone afterwards', (await count(PART)) === 0 && (await count('@e[type=minecraft:marker,tag=rig_dead]')) === 0);
 check('the win still triggers', (await score('#won', 'arena')) === 1);
@@ -99,13 +100,15 @@ await run('scoreboard players set #map arena 1');
 await run('scoreboard players set #state arena 1');
 await run('function arena:boss/spawn');
 await sleep(600);
-check('a Director boss gets the rig when none exists', passed(await run('execute if entity @e[type=minecraft:zombie,tag=arena_boss,tag=!arena_final,tag=rig_core]')) && (await count(PART)) === 6);
+check('a Director boss is CRUSHER with its own model (8 parts)', passed(await run('execute if entity @e[type=minecraft:zombie,tag=arena_boss,tag=!arena_final,tag=rig_core,tag=rig_crusher]')) && (await count('@e[type=minecraft:item_display,tag=rig_of_crusher]')) === 8);
+check('Crusher keeps its numbers (100 health, fire resistance)', (await num('data get entity @e[tag=rig_crusher,limit=1] Health')) === 100 && passed(await run('execute if entity @e[tag=rig_crusher,nbt={active_effects:[{id:"minecraft:fire_resistance"}]}]')));
+check('Crusher growths are full bright', passed(await run('execute if entity @e[type=minecraft:item_display,tag=rig_p_back_glow,nbt={brightness:{sky:15,block:15}}]')));
 await run('function arena:boss/spawn');
 await sleep(600);
-check('a second Director boss stays a plain big zombie', (await count('@e[type=minecraft:zombie,tag=rig_core]')) === 1 && (await count(PART)) === 6);
+check('a second Director boss stays a plain big zombie', (await count('@e[type=minecraft:zombie,tag=rig_core]')) === 1 && (await count(PART)) === 8);
 await run('function arena:boss/final');
 await sleep(800);
-check('the final boss takes the rig over', passed(await run('execute if entity @e[type=minecraft:zombie,tag=arena_final,tag=rig_core]')) && (await count('@e[type=minecraft:zombie,tag=rig_core]')) === 1 && (await count(PART)) === 6);
+check('the final boss takes the rig over (Crusher parts gone, Rotgut parts on)', passed(await run('execute if entity @e[type=minecraft:zombie,tag=arena_final,tag=rig_core,tag=rig_rotgut]')) && (await count('@e[type=minecraft:zombie,tag=rig_core]')) === 1 && (await count('@e[type=minecraft:item_display,tag=rig_of_crusher]')) === 0 && (await count('@e[type=minecraft:item_display,tag=rig_of_rotgut]')) === 10);
 check('the Director boss that lost the rig is visible again', !passed(await run('execute if entity @e[type=minecraft:zombie,tag=arena_boss,tag=!arena_final,nbt={active_effects:[{id:"minecraft:invisibility"}]}]')));
 
 // ---- plain map: the final boss near a player
@@ -115,7 +118,34 @@ await run('scoreboard players set #map arena 0');
 await run('scoreboard players set #state arena 1');
 await run('function arena:boss/final');
 await sleep(800);
-check('plain map: the final boss is rigged near the player', passed(await run('execute if entity @e[type=minecraft:zombie,tag=arena_final,tag=rig_core]')) && (await count(PART)) === 6);
+check('plain map: the final boss is rigged near the player', passed(await run('execute if entity @e[type=minecraft:zombie,tag=arena_final,tag=rig_core]')) && (await count(PART)) === 10);
+
+// ---- Crusher on its own: phase 2 is not used for it, but the shared enrage entry must play its own animation
+await run('function arena:match/reset');
+await sleep(1000);
+await run('scoreboard players set #map arena 1');
+await run('scoreboard players set #state arena 1');
+await run('function arena:boss/spawn');
+await sleep(500);
+await run('execute as @e[tag=rig_crusher,limit=1] run function arena:rig/enrage');
+await sleep(150);
+check('Crusher plays its own enrage through the shared entry', (await score('@e[tag=rig_crusher,limit=1]', 'rig_state')) === 3);
+await run('kill @e[tag=rig_crusher]');
+await sleep(400);
+check('Crusher death: its parts play the death animation', (await count('@e[type=minecraft:item_display,tag=rig_of_crusher,tag=rig_dying]')) === 8);
+await sleep(3500);
+check('Crusher death: its parts are removed afterwards', (await count('@e[type=minecraft:item_display,tag=rig_of_crusher]')) === 0);
+
+// ---- the Overseer runs on the same rig code (Part 5 is not built, so it is attached to a test zombie here)
+await run('function arena:match/reset');
+await sleep(1000);
+await run('summon zombie 5200.5 200 5000.5 {Tags:["overseer_probe","arena_mob"],PersistenceRequired:1b,attributes:[{id:"minecraft:scale",base:2}]}');
+await run('execute as @e[tag=overseer_probe,limit=1] at @s run function arena:rig/overseer/attach');
+await sleep(400);
+check('the Overseer attaches on the same rig code (7 parts, full-bright core)', (await count('@e[type=minecraft:item_display,tag=rig_of_overseer]')) === 7 && passed(await run('execute if entity @e[type=minecraft:item_display,tag=rig_p_core,nbt={brightness:{sky:15,block:15}}]')));
+await run('kill @e[tag=overseer_probe]');
+await sleep(4000);
+check('the Overseer death removes its parts', (await count('@e[type=minecraft:item_display,tag=rig_of_overseer]')) === 0);
 
 // ---- master reset leaves nothing behind
 await run('function arena:match/reset');

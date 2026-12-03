@@ -27,6 +27,6 @@ scoreboard players remove @s[scores={rig_cd=1..}] rig_cd 1
 function arena:rig/rotgut/play
 scoreboard players add @s rig_t 1
 execute if score @s rig_state matches 0 if score @s rig_t matches 40.. run scoreboard players set @s rig_t 0
-execute if score @s rig_state matches 1 if score @s rig_t matches 20.. run scoreboard players set @s rig_t 0
-execute if score @s rig_state matches 2 if score @s rig_t matches 18.. run function arena:rig/rotgut/to_idle
+execute if score @s rig_state matches 1 if score @s rig_t matches 24.. run scoreboard players set @s rig_t 0
+execute if score @s rig_state matches 2 if score @s rig_t matches 22.. run function arena:rig/rotgut/to_idle
 execute if score @s rig_state matches 3 if score @s rig_t matches 40.. run function arena:rig/rotgut/to_idle

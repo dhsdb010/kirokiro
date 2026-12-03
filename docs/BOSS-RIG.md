@@ -1,70 +1,67 @@
-# Boss rig: custom 3D model and animation
+# Boss rig: three bosses, one generic rig
 
-The final boss, Rotgut the Gravedigger, is no longer a scaled-up zombie. It is a 6-part model with 5 animations,
-on vanilla clients, with only the project resource pack. Preview: [web/boss.html](https://dhsdb010.github.io/kirokiro/boss.html).
+Every boss is a custom 3D model on one display-entity rig: an invisible core mob plus `item_display` parts,
+keyframe animation through display transformation interpolation, vanilla clients plus the project resource pack only.
+Preview: [boss.html](https://dhsdb010.github.io/kirokiro/boss.html) (pick a boss at the top).
 
-## How it is built
+![Crusher, Rotgut v2, the Overseer: idle, attack wind-up, slam, enrage, death](../media/boss/all-bosses.png)
+
+| Boss | Role | Parts | Signature | Focal point (full bright) | In the game |
+|---|---|---|---|---|---|
+| CRUSHER, the Mutant Brute | mid boss (`boss/spawn`: Director and votes) | 8 | the overgrown left arm, 4x the other | green mutation growths on the big arm and the back | yes. HP 100, fire resistance (unchanged) |
+| ROTGUT the Gravedigger v2 | final boss of Part 1 (`boss/final`) | 10 | a grave shovel 1.5x the body length | one red eye, red cracks in the chest | yes. HP 200, attack 7, armour 8, phase 2 (unchanged) |
+| THE OVERSEER | final boss of Part 5 | 7 | the claw arm (the other is a cannon) | the chest core | data only: Part 5 is not built. Tested on a probe zombie |
+
+## The shared proportion rules are tests
+
+`tools/test/rig.test.mjs` measures every boss's world-space boxes (the same maths the game uses) and checks:
+
+| Rule | How it is measured |
+|---|---|
+| Total height 4 to 5 blocks | the top of the idle pose |
+| Torso at least 2x the head's width | box widths at rest |
+| Shoulders the widest point, head sunk low between them | arms + torso span at least 1.6x the hips; the middle of the head below the top of the shoulders |
+| Arms thick, reaching the knees | each arm ends within 0.35 blocks of the knee, at least 0.6 blocks thick |
+| Legs short and thick | leg height at most 40 % of total, at least 0.7 blocks wide |
+| One oversized signature | the named part is 1.5x the torso height long, or 2.5x the bulk of an arm |
+| Deliberate asymmetry | the two sides differ by 25 % in bulk or in reach |
+| One glowing focal point | 1 or 2 full-bright parts, under 5 % of the body |
+| Silhouette first | standing, walking and roaring never go below the ground |
+
+Boss-specific tests: Crusher's head is at most a quarter of the torso width and below the hump, and its big arm is 4x
+the other. Rotgut's shovel is at least 1.5x the body length (feet to the top of the torso). The Overseer has a crown
+of horns, four eyes, a glowing chest core, a claw arm and a cannon arm.
+
+## How the rig works
 
 | Piece | File |
 |---|---|
-| Model and animation data | `tools/rigs/rotgut.mjs` (parts, pivots, boxes, texture tiles, keyframes) |
+| Boss data (parts, pivots, boxes, tiles, animation) | `tools/rigs/crusher.mjs`, `rotgut.mjs`, `overseer.mjs` |
 | Generator | `tools/build-rig.mjs` (`npm run rig`) |
-| Item models, item definitions, texture atlas | `resourcepack/assets/afterfall/` (generated) |
-| Pack zip and checksum | `dist/afterfall-resourcepack.zip`, `dist/afterfall-resourcepack.sha1`, hosted at `https://dhsdb010.github.io/kirokiro/afterfall-resourcepack.zip` |
+| Item models, item definitions, one texture atlas per boss | `resourcepack/assets/afterfall/` (generated) |
+| Resource pack | `dist/afterfall-resourcepack.zip`, served at `https://dhsdb010.github.io/kirokiro/afterfall-resourcepack.zip` |
 | Datapack functions | `datapack/data/arena/function/rig/` (generated) |
-| Preview data | `web/rig/rotgut.json` (generated), drawn by `web/boss.html` |
-| Tests | `tools/test/rig.test.mjs` (unit), `bot/boss-test.mjs` (live, 26 checks) |
+| Tests | `tools/test/rig.test.mjs` (unit), `bot/boss-test.mjs` (live, 34 checks) |
 
-The model was written as data in code, not in Blockbench. The generator writes the same Java item model JSON
-that Blockbench exports (cuboid elements with UVs on one atlas). One texture atlas, 32 x 32, 12 tiles.
+A part may set `scale` (the big arm, the shovel), `origin` (a pivot off the model centre, so the shovel can reach 48
+model units from the hand) and `glow` (full-bright `brightness`). Parent and child parts are solved by forward
+kinematics in the generator. The client turns item displays 180 degrees, which `right_rotation` cancels.
 
-## In the game
+Animations (each boss has its own keyframes): idle (breathing), walk (when the core moves), attack (raise and slam,
+when a player is within 4.5 blocks), enrage (from the existing phase 2 trigger, through `arena:rig/enrage`), hurt (a red
+glow for 6 ticks), death (collapse and sink, then the parts are removed; the existing win runs as before).
+The `[ZG]` lines are unchanged.
 
-- **The core** is the boss zombie, now invisible. Its AI, health (200), attributes, tags (`arena_mob`, `arena_boss`,
-  `arena_final`), bossbar, phase 2 at half health, hitbox, damage and the win and Document 01 all stay as they were.
-- **The parts** are 6 `item_display` entities: torso with the gravestone on its back, head, two arms (the right one
-  holds the shovel), two legs. The cap is 12.
-- **Following:** every tick the parts are teleported to the core and turned to face where it faces. `teleport_duration`
-  smooths this on the client. This differs from the brief, which says "riding as passengers": a rider's height is set by
-  the client, which could not be checked here, so teleporting is used because its position is exact.
-- **Animating:** each keyframe sets every part's display `transformation` with `start_interpolation` and
-  `interpolation_duration`, so the client moves smoothly between keyframes. Parent and child parts (torso to head and
-  arms) are solved in the generator by forward kinematics.
-- **The client turns item displays 180 degrees.** Each part cancels this with `right_rotation`.
+Rules in the game: one rigged boss at a time (a Director Crusher gets the rig only if none exists; the final boss takes
+it over). Stop and the master reset run `arena:rig/clear`, which leaves no parts.
 
-| State | When | Length |
-|---|---|---|
-| idle | standing still for 8 ticks. Breathing sway | 40 ticks, loops |
-| walk | the core moved since the last tick. Legs and arms swing | 20 ticks, loops |
-| attack | a player within 4.5 blocks, every 2 s at most. Shovel raised, then a slam with dust and a sound | 18 ticks |
-| enrage | the existing phase 2 trigger at half health. Roar pose, shake, roar sound | 40 ticks |
-| hurt | the core is hit. The parts glow red for 6 ticks | 6 ticks |
-| death | the core is gone. A marker plays the collapse and the sink into the ground, then removes the parts | 46 ticks |
-
-The same `[ZG]` log lines are printed as before, so the bridge, dashboard and replay are unchanged.
-
-- **One rigged boss at a time.** A Director "spawn boss" gets the rig only if no boss has it. The final boss always
-  takes it over: the other boss becomes a visible big zombie again.
-- **Clean-up:** `arena:rig/clear` (called by stop and the master reset) removes every part and death marker.
-  A part without a core is removed the next tick. The live test checks that nothing is left.
-
-## Screenshots of the states (from the preview, the same poses)
-
-`media/boss/idle-30.png`, `walk-5.png`, `attack-4.png` (wind-up), `attack-9.png` (slam), `enrage-8.png`, `death-18.png`,
-and all of them in `media/boss/states.png`. The preview uses flat colours. The game uses the resource pack texture.
-
-## Adding a second boss (the Part 5 alien overseer)
-
-1. Copy `tools/rigs/rotgut.mjs` to `tools/rigs/overseer.mjs`. Change `name`, `parts`, `palette` and `states`. Keep the
-   five state names.
-2. `npm run rig`. The generator writes the overseer's models, texture, functions and preview, and adds it to
-   `arena:rig/tick`.
-3. In the boss's spawn function, run `function arena:rig/clear`, then
-   `execute as <the new boss> at @s run function arena:rig/overseer/attach`.
-4. Push the new pack zip to the public page and update `resource-pack-sha1` in `server.properties`.
+## Different from the brief
+- The parts follow the core by teleport each tick, not as riders. A rider's height is set by the game client, which
+  could not be checked here.
+- The models are written as data in code, not in Blockbench. The output is the same Java JSON model format.
+- Rotgut's shovel is 6 blocks long and reaches about 7.5 blocks in front of him when he stands. That follows "1.5x body
+  length". It is visual only: his hits still come from the core, at normal zombie reach.
 
 ## Not checked
-
-The model has not been seen in a real game client. Everything above was checked on the server: the entities,
-items, transformations, states and clean-up, plus the preview drawing. The 180 degree turn of item displays and the
-look of the texture still need one look in the game.
+None of the three models has been seen in a real game client. The server checks cover entities, items, transforms,
+states, brightness and clean-up; the pictures come from the browser preview, in flat colours.

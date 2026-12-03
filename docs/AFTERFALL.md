@@ -6,7 +6,12 @@ player is a time traveler. Hidden truth: aliens are "resetting" Earth. The playe
 This is a long project. The Kiroween deadline is **Fri Dec 4, 2026, 14:00 PT**. This document sorts the full spec
 into what ships by then and what is the roadmap after.
 
-## v4 brief, step 1: boss rebuild (custom 3D model and animation). Status: BUILT on 1.21.11
+## Boss models v2: three bosses on one rig. Status: BUILT on 1.21.11
+
+Crusher (mid boss, in the game), Rotgut v2 (final boss, in the game) and the Overseer (Part 5, data and tests only).
+The shared proportion rules are unit tests. Live test: 34 of 34. Details: `docs/BOSS-RIG.md`.
+
+## v4 brief, step 1: boss rebuild (custom 3D model and animation). Status: BUILT on 1.21.11 (now superseded by v2 above)
 
 Decision (Dec 3): stay on 1.21.11 and go on past the step 0 gate. Details in `docs/BOSS-RIG.md`.
 

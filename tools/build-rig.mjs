@@ -64,13 +64,39 @@ export function solvePose(rig, frame) {
 }
 
 const f = (n) => `${Number(n.toFixed(4))}f`;
-export function transformationOf(rig, solved) {
-  const s = rig.scale;
+// A part may set `scale` (its size against the rig, default 1) and `origin` (where its pivot is in its own model,
+// default the model centre [8, 8, 8]). An origin off the centre lets a long weapon reach the full 48 model units
+// on one side of the hand.
+export function transformationOf(rig, solved, part = {}) {
+  const s = rig.scale * (part.scale ?? 1);
+  const o = (part.origin ?? [8, 8, 8]).map((v) => ((v - 8) * s) / 16);
+  const shift = qrot(solved.quat, o);
   return {
-    translation: solved.pos.map((v) => (v * s) / 16),
+    translation: solved.pos.map((v, i) => (v * rig.scale) / 16 - shift[i]),
     left_rotation: solved.quat,
     scale: [s, s, s],
   };
+}
+
+// World boxes of every element of every part, in blocks, for a frame. Used by the proportion tests.
+export function partBoxes(rig, frame) {
+  const solved = solvePose(rig, frame);
+  const out = {};
+  for (const [name, part] of Object.entries(rig.parts)) {
+    const t = transformationOf(rig, solved[name], part);
+    let lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity], vol = 0;
+    for (const e of part.elements) {
+      const [x0, y0, z0] = e.from.map((v) => (v - 8) / 16), [x1, y1, z1] = e.to.map((v) => (v - 8) / 16);
+      vol += (x1 - x0) * (y1 - y0) * (z1 - z0) * t.scale[0] ** 3;
+      for (const c of [[x0, y0, z0], [x1, y0, z0], [x0, y1, z0], [x1, y1, z0], [x0, y0, z1], [x1, y0, z1], [x0, y1, z1], [x1, y1, z1]]) {
+        const w = qrot(t.left_rotation, c.map((v, i) => v * t.scale[i])).map((v, i) => v + t.translation[i]);
+        lo = lo.map((v, i) => Math.min(v, w[i]));
+        hi = hi.map((v, i) => Math.max(v, w[i]));
+      }
+    }
+    out[name] = { lo, hi, vol };
+  }
+  return out;
 }
 
 // ---------------------------------------------------------------- texture (PNG, no dependencies)
@@ -170,8 +196,9 @@ function rigFunctions(rig) {
     'execute store result score @s rig_px run data get entity @s Pos[0] 20', 'execute store result score @s rig_pz run data get entity @s Pos[2] 20'];
   const rest = solvePose(rig, idle.frames[0]);
   for (const p of partNames) {
-    const t = transformationOf(rig, rest[p]);
-    a.push(`execute rotated ~ 0 run summon minecraft:item_display ~ ~ ~ {Tags:["rig_part","rig_of_${N}","rig_p_${p}"],teleport_duration:1,interpolation_duration:0,view_range:2.0f,item_display:"none",` +
+    const t = transformationOf(rig, rest[p], rig.parts[p]);
+    const glow = rig.parts[p].glow ? 'brightness:{sky:15,block:15},' : '';
+    a.push(`execute rotated ~ 0 run summon minecraft:item_display ~ ~ ~ {Tags:["rig_part","rig_of_${N}","rig_p_${p}"],teleport_duration:1,interpolation_duration:0,view_range:2.0f,item_display:"none",${glow}` +
       `item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"${NS}:${N}_${p}"}},` +
       `transformation:{translation:[${t.translation.map(f)}],left_rotation:[${t.left_rotation.map(f)}],scale:[${t.scale.map(f)}],right_rotation:[${FLIP.map(f)}]}}`);
   }
@@ -183,7 +210,7 @@ function rigFunctions(rig) {
       const solved = solvePose(rig, fr);
       const lines = [`# ${state}, keyframe ${i}: at tick ${fr.at}, over ${fr.dur} ticks`];
       for (const p of partNames) {
-        const t = transformationOf(rig, solved[p]);
+        const t = transformationOf(rig, solved[p], rig.parts[p]);
         lines.push(`data merge entity ${sel(p)} {start_interpolation:0,interpolation_duration:${fr.dur},transformation:{translation:[${t.translation.map(f)}],left_rotation:[${t.left_rotation.map(f)}],scale:[${t.scale.map(f)}],right_rotation:[${FLIP.map(f)}]}}`);
       }
       for (const c of fr.cmds ?? []) lines.push(c);
@@ -279,8 +306,9 @@ export function buildRig(rig) {
   files[`assets/${NS}/textures/item/${rig.name}.png`] = atlas(rig);
   const preview = {
     name: rig.name, scale: rig.scale, palette: rig.palette, tiles: rig.tiles,
-    parts: Object.fromEntries(Object.entries(rig.parts).map(([n, p]) => [n, { elements: p.elements }])),
-    states: Object.fromEntries(Object.entries(rig.states).map(([n, s]) => [n, { length: s.length, loop: s.loop, frames: s.frames.map((fr) => ({ at: fr.at, dur: fr.dur, parts: Object.fromEntries(Object.entries(solvePose(rig, fr)).map(([pn, v]) => [pn, transformationOf(rig, v)])) })) }])),
+    title: rig.title ?? rig.name,
+    parts: Object.fromEntries(Object.entries(rig.parts).map(([n, p]) => [n, { elements: p.elements, glow: !!p.glow }])),
+    states: Object.fromEntries(Object.entries(rig.states).map(([n, s]) => [n, { length: s.length, loop: s.loop, frames: s.frames.map((fr) => ({ at: fr.at, dur: fr.dur, parts: Object.fromEntries(Object.entries(solvePose(rig, fr)).map(([pn, v]) => [pn, transformationOf(rig, v, rig.parts[pn])])) })) }])),
   };
   return { files, functions: rigFunctions(rig), preview };
 }
@@ -323,6 +351,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   dispatch.push('# any other part with no core and no death animation is removed: no orphans');
   dispatch.push('execute as @e[type=minecraft:item_display,tag=rig_part,tag=!rig_dying] at @s unless entity @e[type=minecraft:zombie,tag=rig_core,distance=..2] run kill @s');
   const rdir = path.join(ROOT, 'datapack/data/arena/function/rig');
+  fs.writeFileSync(path.join(rdir, 'enrage.mcfunction'), ['# Generated. Called by boss/phase2 as the boss: plays the enrage animation of whatever rig the boss carries.', ...rigs.map((r) => `function arena:rig/${r.name}/enrage`)].join('\n') + '\n');
+  fs.writeFileSync(path.join(ROOT, 'web/rig/list.json'), JSON.stringify(rigs.map((r) => ({ name: r.name, title: r.title ?? r.name, use: r.use ?? '' }))));
   fs.writeFileSync(path.join(rdir, 'tick.mcfunction'), dispatch.join('\n') + '\n');
   fs.writeFileSync(path.join(rdir, 'clear.mcfunction'), clear.join('\n') + '\n');
   fs.mkdirSync(path.join(ROOT, 'dist'), { recursive: true });
