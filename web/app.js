@@ -167,11 +167,16 @@ function applyReplay(e) {
 
 async function startReplay() {
   $('mode').textContent = 'replay';
-  const text = await (await fetch('/replay/sample.log')).text();
+  // Relative path, so the page also works from a sub-path (GitHub Pages: /kirokiro/).
+  const text = await (await fetch('replay/sample.log')).text();
   const lines = text.split('\n');
   let i = 0;
   const step = () => {
-    if (i >= lines.length) return;
+    if (i >= lines.length) {
+      // Loop the round for judges: pause on the final state, then start over.
+      setTimeout(() => { view = { wave: 0, running: false, startedAt: 0, lastAction: '', players: {}, feed: [], votes: {} }; i = 0; step(); }, 6000);
+      return;
+    }
     const e = parseLine(lines[i++]);
     if (e) applyReplay(e);
     render();
@@ -193,7 +198,9 @@ function wireVotes() {
 }
 
 async function boot() {
-  if (new URLSearchParams(location.search).has('replay')) return startReplay();
+  // ?replay=1, or a static copy of the page (no bridge behind it) marked with <meta name="arena-mode" content="replay">.
+  const staticReplay = document.querySelector('meta[name="arena-mode"]')?.getAttribute('content') === 'replay';
+  if (staticReplay || new URLSearchParams(location.search).has('replay')) return startReplay();
   wireVotes();
   try {
     const cfg = (await (await fetch('/api/config')).json()).stdb;

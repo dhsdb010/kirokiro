@@ -14,7 +14,9 @@ Minecraft datapack -> latest.log -> bridge -> SpacetimeDB -> dashboard (WebSocke
 Three parts that do not belong together: a Minecraft datapack, a real-time database, and an LLM.
 
 ## No Minecraft? Watch the replay
-Judges can see a full round with nothing installed except Node 22.6+:
+**Online, no install:** https://dhsdb010.github.io/kirokiro/ plays a recorded round on a loop.
+
+Or run it yourself with Node 22.6+:
 
 ```bash
 npm run replay          # then open http://127.0.0.1:8787/?replay=1

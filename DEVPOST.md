@@ -69,7 +69,7 @@ Minecraft datapacks (`.mcfunction`), Node.js, TypeScript, SpacetimeDB, RCON, pla
 ## Links
 - Code: https://github.com/dhsdb010/kirokiro
 - Demo video: [ add the YouTube link ]
-- Live page: [ add a link, or say "replay mode: run `npm run replay`" ]
+- Replay page (a recorded round, no install): https://dhsdb010.github.io/kirokiro/
 
 ## Try it
 ```bash

@@ -1,22 +1,18 @@
 # Blocked / needs a human
 
-## B1. Datapack never ran in Minecraft
-No Minecraft server on this machine. The datapack is written for 1.21.9+ but was never loaded.
-Likeliest failures, in order:
-1. `spreadplayers` in `datapack/data/arena/function/wave/spawn_one.mcfunction`
-2. boss `attributes` NBT in `datapack/data/arena/function/boss/spawn.mcfunction`
-3. macro lines (`$say ...`) in `event/kill.mcfunction` and `wave/announce.mcfunction`
-Human: run `/reload`, then `/function arena:start`, and send me the first error from `latest.log`.
+## Resolved since the first version
+- **Datapack never ran in Minecraft:** it now runs on a real 1.21.11 server (Oracle Cloud). Loads with 0 errors. The bot playtest passes 12 of 12 checks: waves of 5 and 7, kills, gold, death, vote to boss.
+- **Real RCON:** works against the real server (bridge log: `RCON connected`, commands run).
+- **Dashboard never viewed in a browser:** the replay page was checked live at https://dhsdb010.github.io/kirokiro/ (wave 3, players, Director action and feed render).
+- **Kills counted non-arena zombies:** fixed. Only zombies tagged `arena_mob` count (advancement `arena:kill_arena_zombie`).
 
-## B2. Real RCON against a real server
-`bridge/src/rcon.ts` passes tests against a fake RCON server I wrote, not against Minecraft. The packet format follows the Source RCON spec, so it should work.
+## Still needs a person
+1. **Human playtest.** The bot checks that things work, not how they feel: spawn rate, difficulty, boss strength.
+2. **Oracle ingress rule.** Open TCP 25570 in the Oracle Console. Do not open 25575 (RCON), 3000 or 8787.
+3. **Real LLM.** No API key here. The Director was only tested against a hostile fake model. Set `LLM_URL`, `LLM_API_KEY`, `LLM_MODEL` in `~/.arena.env` on the server, or leave unset for random picks.
+4. **Demo video.** Needs a Minecraft client and screen recording. Follow `DEMO.md`.
+5. **Devpost submission and rules.** The rules page returned 403 to me. Read it before you submit.
 
-## B3. Dashboard never viewed in a browser
-The browser tool refuses localhost. I tested the page's data code in Node against the real SpacetimeDB (state, players, gold, Director action all came out right), but not the layout or the banner animation.
-Human: open http://127.0.0.1:8787 and http://127.0.0.1:8787/?replay=1.
-
-## B4. Real LLM never called
-No API key available. The Director was tested against a hostile fake LLM only.
-
-## B5. Playtest feel, demo video, Devpost submission
-Human only.
+## Known limits
+- The bot test needs `online-mode=false` while it runs. Turn it back on after.
+- The live dashboard is only reachable through an SSH tunnel. Only the static replay copy is public.
