@@ -14,6 +14,7 @@ tag @a remove finished
 function arena:map/gates_close
 tag @a remove ready
 team leave @a
+function arena:rig/clear
 kill @e[type=zombie,tag=arena_mob]
 kill @e[type=minecraft:item,x=5140,y=150,z=4950,dx=125,dy=120,dz=100]
 bossbar set arena:boss visible false

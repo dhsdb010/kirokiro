@@ -1,0 +1,9 @@
+# attack, keyframe 1: at tick 7, over 3 ticks
+data merge entity @e[type=minecraft:item_display,tag=rig_p_torso,tag=rig_of_rotgut,limit=1] {start_interpolation:0,interpolation_duration:3,transformation:{translation:[0f,1.725f,0f],left_rotation:[0.225f,0f,0f,0.9744f],scale:[1.15f,1.15f,1.15f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @e[type=minecraft:item_display,tag=rig_p_head,tag=rig_of_rotgut,limit=1] {start_interpolation:0,interpolation_duration:3,transformation:{translation:[0f,3.1462f,0.6932f],left_rotation:[0.3256f,0f,0f,0.9455f],scale:[1.15f,1.15f,1.15f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @e[type=minecraft:item_display,tag=rig_p_arm_l,tag=rig_of_rotgut,limit=1] {start_interpolation:0,interpolation_duration:3,transformation:{translation:[0.8625f,2.9524f,0.5987f],left_rotation:[0.0522f,-0.0273f,0.0642f,0.9962f],scale:[1.15f,1.15f,1.15f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @e[type=minecraft:item_display,tag=rig_p_arm_r,tag=rig_of_rotgut,limit=1] {start_interpolation:0,interpolation_duration:3,transformation:{translation:[-0.8625f,2.9524f,0.5987f],left_rotation:[0.0958f,0.0122f,-0.0327f,0.9948f],scale:[1.15f,1.15f,1.15f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @e[type=minecraft:item_display,tag=rig_p_leg_l,tag=rig_of_rotgut,limit=1] {start_interpolation:0,interpolation_duration:3,transformation:{translation:[0.3594f,1.725f,0f],left_rotation:[0f,0f,0f,1f],scale:[1.15f,1.15f,1.15f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @e[type=minecraft:item_display,tag=rig_p_leg_r,tag=rig_of_rotgut,limit=1] {start_interpolation:0,interpolation_duration:3,transformation:{translation:[-0.3594f,1.725f,0f],left_rotation:[0f,0f,0f,1f],scale:[1.15f,1.15f,1.15f],right_rotation:[0f,1f,0f,0f]}}
+playsound minecraft:entity.zombie.attack_iron_door hostile @a ~ ~ ~ 1.4 0.6
+particle minecraft:block{block_state:"minecraft:dirt"} ^ ^0.3 ^2.4 0.6 0.1 0.6 0.1 30

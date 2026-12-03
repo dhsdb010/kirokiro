@@ -8,6 +8,7 @@
     "test": "node --test bridge/test/*.test.ts bot/test/*.test.mjs tools/test/*.test.mjs",
     "integration": "node bridge/test/integration.ts",
     "soak": "node bridge/test/soak.ts",
-    "map": "node tools/build-map.mjs"
+    "map": "node tools/build-map.mjs",
+    "rig": "node tools/build-rig.mjs"
   }
 }

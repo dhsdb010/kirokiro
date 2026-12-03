@@ -6,6 +6,22 @@ player is a time traveler. Hidden truth: aliens are "resetting" Earth. The playe
 This is a long project. The Kiroween deadline is **Fri Dec 4, 2026, 14:00 PT**. This document sorts the full spec
 into what ships by then and what is the roadmap after.
 
+## v4 brief, step 1: boss rebuild (custom 3D model and animation). Status: BUILT on 1.21.11
+
+Decision (Dec 3): stay on 1.21.11 and go on past the step 0 gate. Details in `docs/BOSS-RIG.md`.
+
+| Item from the brief | Status |
+|---|---|
+| a) Model in named parts, one texture atlas, Java JSON item models in the resource pack, about 4 blocks tall | Built: 6 parts (torso with gravestone back, head, 2 arms with the shovel on the right, 2 legs), about 4.2 blocks. Written as data in `tools/rigs/rotgut.mjs`, not in Blockbench |
+| b) Invisible core zombie, tags, health, attributes, bossbar, phase logic unchanged, display parts | Built. Parts follow by teleport each tick, not as passengers (reason in BOSS-RIG.md) |
+| c) idle, walk, attack, enrage, hurt flash, death animations with display interpolation | Built |
+| d) Driven by the spawn function, the phase 2 trigger, hits and death; same `[ZG]` lines | Built |
+| e) At most 12 parts, one rigged boss at a time, parts removed on death and reset | Built and tested |
+| f) Tests in both maps, phase 2 mid-fight, death to Document and win, no orphans after reset, screenshots | Live test 26 of 26. Screenshots are from the browser preview, not the game client |
+| g) Generic rig: the overseer is a second data file | Built: `tools/build-rig.mjs` reads every file in `tools/rigs/` |
+
+Not checked: the look in a real game client (180 degree item display turn, texture).
+
 ## Step 0 (v4 brief): migrate to 26.3. Result: BLOCKED at the regression gate
 
 Tried on Thu Dec 3, 2026, on a second test server (`~/arena-mc263`, port 25571, RCON 25576). The live arena stays on 1.21.11.

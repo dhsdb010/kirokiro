@@ -33,6 +33,18 @@ scoreboard objectives add arena_kills dummy
 scoreboard objectives add journal trigger
 scoreboard objectives add spectate trigger
 scoreboard objectives add arena_heat dummy
+# Boss rig (custom model + animation): state, clock, attack cooldown, stillness, hurt flash, position tracking
+scoreboard objectives add rig_state dummy
+scoreboard objectives add rig_t dummy
+scoreboard objectives add rig_cd dummy
+scoreboard objectives add rig_still dummy
+scoreboard objectives add rig_hurt dummy
+scoreboard objectives add rig_px dummy
+scoreboard objectives add rig_pz dummy
+scoreboard objectives add rig_x dummy
+scoreboard objectives add rig_z dummy
+scoreboard objectives add rig_dx dummy
+scoreboard objectives add rig_dz dummy
 execute unless score #maze arena matches 0..1 run scoreboard players set #maze arena 0
 execute unless score #maze_t arena matches 0.. run scoreboard players set #maze_t arena 0
 execute unless score #maze_place arena matches 0.. run scoreboard players set #maze_place arena 0
