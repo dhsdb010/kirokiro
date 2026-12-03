@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="arena-mode" content="replay">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Frankenstein's Arena</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="banner" aria-live="polite"></div>
+<header>
+  <h1>FRANKENSTEIN'S ARENA</h1>
+  <div class="hdr"><span id="timer" class="tag">00:00</span> <span id="mode" class="tag">connecting</span></div>
+</header>
+<main>
+  <section class="card big"><div class="label">WAVE</div><div id="wave" class="num">0</div><div id="running" class="tag">idle</div></section>
+  <section class="card"><div class="label">DIRECTOR LAST ACTION</div><div id="director" class="act">waiting...</div></section>
+  <section class="card"><div class="label">PLAYERS</div><table id="players"><thead><tr><th>name</th><th>kills</th><th>deaths</th><th>gold</th></tr></thead><tbody></tbody></table></section>
+  <section class="card"><div class="label">VOTE THE NEXT CURSE</div>
+    <div class="votes">
+      <button data-c="spawn_boss">Spawn boss <b id="v-spawn_boss">0</b></button>
+      <button data-c="drop_loot">Drop loot <b id="v-drop_loot">0</b></button>
+      <button data-c="heal_all">Heal all <b id="v-heal_all">0</b></button>
+    </div>
+    <div id="votemsg" class="muted"></div>
+  </section>
+  <section class="card wide"><div class="label">FEED</div><ul id="feed"></ul></section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

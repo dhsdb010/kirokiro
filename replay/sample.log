@@ -1,0 +1,28 @@
+[14:00:00] [Server thread/INFO]: [Server] [ZG] round state=start
+[14:00:03] [Server thread/INFO]: [Server] [ZG] wave n=1
+[14:00:12] [Steve/INFO]: [Steve] [ZG] kill p=Steve w=1
+[14:00:12] [Steve/INFO]: [Steve] [ZG] gold p=Steve a=12
+[14:00:14] [Alex/INFO]: [Alex] [ZG] kill p=Alex w=1
+[14:00:14] [Alex/INFO]: [Alex] [ZG] gold p=Alex a=12
+[14:00:15] [Steve/INFO]: [Steve] [ZG] kill p=Steve w=1
+[14:00:15] [Steve/INFO]: [Steve] [ZG] gold p=Steve a=12
+this line is not an event
+[14:00:19] [Server thread/INFO]: [ZG] kill p=Steve
+[14:00:30] [Server thread/INFO]: [Server] [ZG] wave n=2
+[14:00:34] [Alex/INFO]: [Alex] [ZG] kill p=Alex w=2
+[14:00:34] [Alex/INFO]: [Alex] [ZG] gold p=Alex a=14
+[14:00:38] [Steve/INFO]: [Steve] [ZG] death p=Steve
+[14:00:40] [Server thread/INFO]: [Server] [ZG] cmd name=heal_all
+[14:00:44] [Alex/INFO]: [Alex] [ZG] kill p=Alex w=2
+[14:00:44] [Alex/INFO]: [Alex] [ZG] gold p=Alex a=14
+[14:01:00] [Server thread/INFO]: [Server] [ZG] wave n=3
+[14:01:02] [Server thread/INFO]: [Server] [ZG] cmd name=spawn_boss
+[14:01:10] [Steve/INFO]: [Steve] [ZG] kill p=Steve w=3
+[14:01:10] [Steve/INFO]: [Steve] [ZG] gold p=Steve a=16
+[14:01:15] [Alex/INFO]: [Alex] [ZG] kill p=Alex w=3
+[14:01:15] [Alex/INFO]: [Alex] [ZG] gold p=Alex a=16
+[14:01:22] [Alex/INFO]: [Alex] [ZG] death p=Alex
+[14:01:30] [Server thread/INFO]: [Server] [ZG] cmd name=drop_loot
+[14:01:40] [Steve/INFO]: [Steve] [ZG] kill p=Steve w=3
+[14:01:40] [Steve/INFO]: [Steve] [ZG] gold p=Steve a=16
+[14:01:41] [Server thread/INFO]: [Server] [ZG] round state=end
