@@ -11,6 +11,7 @@ All three zones float at y = 200, so natural terrain never gets in the way. Play
 /function arena:map/lobby
 /function arena:map/colosseum
 /function arena:map/gameover
+/function arena:map/stadium
 /function arena:lobby/enter       # take everyone to the lobby
 ```
 Building is idempotent: running a function again rebuilds that zone.
@@ -30,6 +31,10 @@ Building is idempotent: running a function again rebuilds that zone.
 | ROOM green / yellow | 5182 5042 / 5218 5042 | `map/place` |
 | PODIUM x by rank | 1: 5395, 2: 5385, 3: 5405, 4: 5415 (z 5000) | `map/podium` |
 | RETURN_BUTTON | 5400 202 5018 | `match/gameover_tick` |
+| RACE_BUTTON | 5010 202 5028 | `lobby/tick` starts `race/begin` |
+| STADIUM lanes (z of the first block of lane 1..4) | 4992, 4996, 5000, 5004 (3 wide each) | `map/race_place` |
+| STADIUM start gates | x 5554 (iron bars until GO) | `map/gates_close`, `map/gates_open` |
+| STADIUM finish arch | x 5630 | `race/tick` |
 
 ## Flow
 
@@ -55,7 +60,7 @@ game over -> win or lose, 5 s later: team kills ranked, podium, companions on pe
 | Spectator ring under the dome | Not built |
 | Per-player score signs on the podium | Not built. Results go to chat and the tab list. |
 | Fireworks and banners | Not built |
-| Panathenaic stadium (4 lanes) | Not built |
+| Panathenaic stadium: white marble U, 4 team lanes 3 wide, start gates, finish arch, seating both sides and around the curve | Built and tested. A team race with countdown, closing gates, timer and winner works. The "chase" event is not built. |
 | Giant maze: keys, traps, interactive walls, exit portal | Not built. The reset has nothing to reset for it yet. |
 | Spawn rooms "under the seating" | Rooms sit outside the wall instead, with a tunnel into the arena |
 | Companions teleport on "companion pads" at every portal | They are placed beside the player at the team spawn room |

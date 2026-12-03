@@ -37,3 +37,4 @@ execute as @a run tellraw @a [{"selector":"@s"},{"text":": "},{"score":{"name":"
 execute if score #won arena matches 1 run title @a title {"text":"VICTORY","color":"gold"}
 execute if score #won arena matches 0 run title @a title {"text":"DEFEAT","color":"dark_red"}
 tellraw @a {"text":"Press RETURN TO LOBBY to reset the game.","color":"gray"}
+execute if score #won arena matches 1 run schedule function arena:story/ending 160t

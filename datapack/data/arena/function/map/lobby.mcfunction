@@ -167,6 +167,9 @@ summon text_display 4971.6 203.5 5000.5 {Tags:["arena_sign"],text:{text:"SHOP (i
 fill 4997 201 5029 5003 204 5029 minecraft:lime_concrete
 setblock 5000 202 5028 minecraft:polished_blackstone_button[face=wall,facing=north]
 summon text_display 5000.5 203.7 5028.4 {Tags:["arena_sign"],text:{text:"START\npress the button\nor walk into the portal"},billboard:"fixed",Rotation:[180f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.6f,1.6f,1.6f]}}
+fill 5007 201 5029 5013 204 5029 minecraft:cyan_concrete
+setblock 5010 202 5028 minecraft:polished_blackstone_button[face=wall,facing=north]
+summon text_display 5010.5 203.7 5028.4 {Tags:["arena_sign"],text:{text:"RACE\nteam race in the\nPanathenaic stadium"},billboard:"fixed",Rotation:[180f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.2f,1.2f,1.2f]}}
 fill 5029 200 4996 5030 208 5004 minecraft:crying_obsidian
 fill 5029 200 4997 5030 207 5003 minecraft:air
 fill 5030 200 4997 5030 207 5003 minecraft:purple_stained_glass

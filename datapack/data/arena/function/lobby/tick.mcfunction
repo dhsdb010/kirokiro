@@ -8,6 +8,9 @@ execute as @a[tag=!companion,team=!blue] at @s if block ~ ~ ~ minecraft:blue_car
 execute as @a[tag=!companion,team=!green] at @s if block ~ ~ ~ minecraft:lime_carpet run function arena:lobby/team_green
 execute as @a[tag=!companion,team=!yellow] at @s if block ~ ~ ~ minecraft:yellow_carpet run function arena:lobby/team_yellow
 
+# RACE button: team race in the stadium
+execute if block 5010 202 5028 minecraft:polished_blackstone_button[powered=true] positioned 5010 202 5028 as @p[tag=!companion,distance=..6] run function arena:race/begin
+
 # Ready-up: the START button, the backup portal button, or walking into the portal
 execute if block 5000 202 5028 minecraft:polished_blackstone_button[powered=true] positioned 5000 202 5028 as @p[tag=!companion,distance=..8] run function arena:lobby/ready
 execute if block 5029 202 5008 minecraft:polished_blackstone_button[powered=true] positioned 5029 202 5008 as @p[tag=!companion,distance=..8] run function arena:lobby/ready

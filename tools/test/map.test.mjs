@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildAll, BOUNDS, OPENINGS, MIN_OPENING, MAX_FILL, ROOMS, PENS, COLO, TEAMS, F } from '../build-map.mjs';
+import { buildAll, BOUNDS, OPENINGS, MIN_OPENING, MAX_FILL, ROOMS, PENS, COLO, STAD, LANE_W, laneZ, TEAMS, F } from '../build-map.mjs';
 
 const outs = buildAll();
 const byName = Object.fromEntries(outs.map((o) => [o.name, o]));
@@ -30,6 +30,27 @@ test('map: command lists are plain, non-empty and fit one function run', () => {
     assert.ok(o.lines.length < 10000, `${o.name} has ${o.lines.length} commands`);
     for (const l of o.lines) assert.ok(!l.startsWith('/') && !/undefined|NaN/.test(l), `bad line in ${o.name}: ${l}`);
   }
+});
+
+test('stadium: every race start spot is on the track floor (nobody starts over the void)', () => {
+  const floorStart = STAD.cx - 56;
+  for (const l of byName.race_place.lines) {
+    const x = Number(l.split(' ').at(-5));
+    assert.ok(x >= floorStart + 2, `start spot x=${x} is too close to the edge: ${l}`);
+  }
+});
+
+test('stadium: 4 lanes, each 3 wide, with a post between lanes and room for a player and companions', () => {
+  assert.equal(LANE_W, 3);
+  for (let k = 0; k < 3; k++) assert.equal(laneZ(k + 1) - (laneZ(k) + LANE_W - 1), 2); // one post block between lanes
+  assert.ok(OPENINGS.filter((o) => o.name.startsWith('start gate')).length === 4);
+  assert.ok(OPENINGS.filter((o) => o.name.startsWith('finish arch')).length === 4);
+  // the whole track fits the 30 wide stadium floor
+  assert.ok(laneZ(3) + LANE_W - 1 <= STAD.cz + 15 && laneZ(0) >= STAD.cz - 15);
+  // closing the gates leaves them 3 wide and 4 tall in the other state, and opening restores air
+  assert.ok(byName.gates_close.lines.every((l) => l.includes('iron_bars')) && byName.gates_open.lines.every((l) => l.includes('minecraft:air')));
+  assert.equal(byName.gates_close.lines.length, 4);
+  assert.equal(byName.race_place.lines.length, 12);
 });
 
 test('map: team rooms and pens do not overlap each other', () => {

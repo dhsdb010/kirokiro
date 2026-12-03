@@ -29,6 +29,11 @@ execute unless score #tier arena matches 1.. run scoreboard players set #tier ar
 execute unless score #boss_up arena matches 0..1 run scoreboard players set #boss_up arena 0
 # Lobby and match flow. #in_match: 0 lobby, 1 in the colosseum, 2 game over zone. #map: 1 = colosseum run.
 scoreboard objectives add arena_kills dummy
+# The journal (/trigger journal set 1) and the stadium race (#race: 0 off, 1 countdown, 2 running)
+scoreboard objectives add journal trigger
+execute unless score #race arena matches 0..2 run scoreboard players set #race arena 0
+execute unless score #race_t arena matches 0.. run scoreboard players set #race_t arena 0
+execute unless score #race_place arena matches 0.. run scoreboard players set #race_place arena 0
 scoreboard players set #twenty arena 20
 execute unless score #in_match arena matches 0..2 run scoreboard players set #in_match arena 0
 execute unless score #map arena matches 0..1 run scoreboard players set #map arena 0

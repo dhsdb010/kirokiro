@@ -24,8 +24,8 @@ into what ships by then and what is the roadmap after.
 | 4 | Economy, shop, enhancement | Gold, a 4-item shop and AI shopping built. Enhancement bench and meta-currency not started. | Partly |
 | 5 | Bunker base | Not started | No |
 | 6 | Extraction zone | Not started | No |
-| 7 | Story parts 1 to 5 | Not started | Part 1 only, as a small slice |
-| 8 | Ending and easter egg | Not started | A text-only version could ship |
+| 7 | Story parts 1 to 5 | **Part 1 slice built and tested** (arrival, Document 01, journal). Parts 2 to 5 not started. See `docs/STORY.md`. | Part 1 only |
+| 8 | Ending and easter egg | **Ending card built and tested** (radio tower, Moon base signal, "TO BE CONTINUED: CHAPTER 2: MOONFALL") | Done as a text scene |
 
 ## Step 2: companion follow (built)
 

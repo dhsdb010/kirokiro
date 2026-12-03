@@ -28,6 +28,11 @@ execute as @a[tag=companion] at @s unless entity @a[tag=!companion,distance=..30
 execute if score #in_match arena matches 0 run function arena:lobby/tick
 execute if score #in_match arena matches 2 run function arena:match/gameover_tick
 
+# The race in the stadium, and the journal trigger
+execute if score #race arena matches 1.. run function arena:race/tick
+scoreboard players enable @a journal
+execute as @a[scores={journal=1..}] run function arena:story/journal
+
 # Shop: everyone may use the buy trigger. Humans and AI co-players share it.
 scoreboard players enable @a buy
 execute as @a[scores={buy=1..}] run function arena:shop/handle

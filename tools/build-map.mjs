@@ -11,11 +11,20 @@ export const TEAMS = ['red', 'blue', 'green', 'yellow'];
 export const LOBBY = { cx: 5000, cz: 5000 };
 export const COLO = { cx: 5200, cz: 5000 };
 export const OVER = { cx: 5400, cz: 5000 };
+// Panathenaic stadium: a straight track (west to east) closed by a half circle at the east end.
+// Track x from cx-50 to cx+50, 30 wide. 4 lanes, 3 wide each, a one-block post between lanes.
+export const STAD = { cx: 5600, cz: 5000 };
+export const LANE_W = 3;
+export const LANE_PITCH = 4;
+export const laneZ = (k) => STAD.cz - 8 + LANE_PITCH * k; // first block of lane k (3 blocks: laneZ .. laneZ + 2)
+export const GATE_X = STAD.cx - 46; // closed with iron bars until GO
+export const FINISH_X = STAD.cx + 30; // the finish arch
 // forceload boxes: every fill must stay inside one of these
 export const BOUNDS = {
   lobby: { x1: 4960, z1: 4960, x2: 5040, z2: 5040 },
   colosseum: { x1: 5140, z1: 4950, x2: 5260, z2: 5050 },
   gameover: { x1: 5360, z1: 4960, x2: 5440, z2: 5040 },
+  stadium: { x1: 5540, z1: 4960, x2: 5660, z2: 5040 },
 };
 // Every opening a player or companion must walk through. Rule: at least 3 wide and 3 tall.
 export const MIN_OPENING = { w: 3, h: 3 };
@@ -90,6 +99,72 @@ const sign = (o, x, y, z, yaw, text, scale = 1.2, tag = 'arena_sign') => {
   );
 };
 
+// half circle that opens toward -x (the straight part of the track attaches on its flat side)
+function halfDisk(o, cx0, cz, r, y1, y2, block) {
+  for (let z = -r; z <= r; z++) o.fill(cx0, y1, cz + z, cx0 + Math.floor(Math.sqrt(r * r - z * z) + 1e-9), y2, cz + z, block);
+}
+function halfRing(o, cx0, cz, r1, r2, y1, y2, block) {
+  for (let z = -r2; z <= r2; z++) {
+    const e2 = Math.floor(Math.sqrt(r2 * r2 - z * z) + 1e-9);
+    const e1 = Math.abs(z) <= r1 ? Math.floor(Math.sqrt(r1 * r1 - z * z) + 1e-9) : -1;
+    if (e1 < 0) o.fill(cx0, y1, cz + z, cx0 + e2, y2, cz + z, block);
+    else if (e2 > e1) o.fill(cx0 + e1 + 1, y1, cz + z, cx0 + e2, y2, cz + z, block);
+  }
+}
+
+// ---------------------------------------------------------------- stadium
+function stadium() {
+  const o = new Out('stadium', 'stadium');
+  const { cx, cz } = STAD;
+  const x0 = cx - 56, x1 = cx + 35, R = 15; // 6 extra blocks behind the gates: the team and companions line up here
+  clearBox(o, BOUNDS.stadium, F - 3, F + 16);
+  o.cmd('kill @e[type=text_display,tag=arena_sign,x=5540,y=190,z=4960,dx=120,dy=40,dz=80]');
+  o.fill(x0, F - 3, cz - R, x1, F - 2, cz + R, 'minecraft:stone_bricks');
+  halfDisk(o, x1, cz, R, F - 3, F - 2, 'minecraft:stone_bricks');
+  o.fill(x0, F - 1, cz - R, x1, F - 1, cz + R, 'minecraft:quartz_block');
+  halfDisk(o, x1, cz, R, F - 1, F - 1, 'minecraft:quartz_block');
+  // lanes: one team color each, from just behind the start gate to the finish arch
+  TEAMS.forEach((t, k) => o.fill(cx - 54, F - 1, laneZ(k), FINISH_X + 1, F - 1, laneZ(k) + 2, `minecraft:${COLOR[t]}_concrete`));
+  // white start line and finish line across all four lanes
+  o.fill(cx - 45, F - 1, laneZ(0), cx - 45, F - 1, laneZ(3) + 2, 'minecraft:white_concrete');
+  o.fill(FINISH_X, F - 1, laneZ(0), FINISH_X, F - 1, laneZ(3) + 2, 'minecraft:white_concrete');
+  // start gates (iron bars while closed) and the finish arch: posts between lanes, a beam on top
+  for (const gx of [GATE_X, FINISH_X]) {
+    for (let i = 0; i <= 4; i++) o.fill(gx, F, laneZ(0) - 1 + LANE_PITCH * i, gx, F + 5, laneZ(0) - 1 + LANE_PITCH * i, 'minecraft:quartz_pillar');
+    o.fill(gx, F + 6, laneZ(0) - 1, gx, F + 6, laneZ(3) + 3, gx === FINISH_X ? 'minecraft:gold_block' : 'minecraft:quartz_slab');
+  }
+  for (let k = 0; k < 4; k++) { opening(`start gate lane ${k + 1}`, LANE_W, 6); opening(`finish arch lane ${k + 1}`, LANE_W, 6); }
+  // marble seating on both sides of the straight (6 tiers), and around the curved end
+  for (let t = 1; t <= 6; t++) {
+    const block = t % 2 ? 'minecraft:quartz_block' : 'minecraft:smooth_quartz';
+    o.fill(x0, F - 1, cz - R - t, x1, F - 1 + t, cz - R - t, block);
+    o.fill(x0, F - 1, cz + R + t, x1, F - 1 + t, cz + R + t, block);
+    halfRing(o, x1, cz, R + t - 1, R + t, F - 1, F - 1 + t, block);
+  }
+  sign(o, FINISH_X + 0.5, F + 8.5, cz + 0.5, 90, 'PANATHENAIC STADIUM\nFINISH', 2, 'arena_sign');
+  sign(o, GATE_X + 0.5, F + 8.5, cz + 0.5, -90, 'START\nteam race: 4 lanes', 2, 'arena_sign');
+  TEAMS.forEach((t, k) => sign(o, cx - 47.4, F + 2, laneZ(k) + 1.5, -90, `LANE ${k + 1}\n${t.toUpperCase()}`, 0.9, 'arena_sign'));
+  return o;
+}
+
+function gates(closed) {
+  const o = new Out(closed ? 'gates_close' : 'gates_open', 'stadium');
+  for (let k = 0; k < 4; k++) o.fill(GATE_X, F, laneZ(k), GATE_X, F + 3, laneZ(k) + 2, closed ? 'minecraft:iron_bars' : 'minecraft:air');
+  return o;
+}
+
+// where each team starts: the human in the middle of the lane, the companions behind
+function racePlace() {
+  const o = new Out('race_place', 'stadium');
+  TEAMS.forEach((t, k) => {
+    const z = laneZ(k) + 1.5;
+    o.cmd(`tp @a[team=${t},tag=!companion] ${STAD.cx - 47.5} ${F} ${z} -90 0`);
+    o.cmd(`tp @a[team=${t},name=Mira] ${STAD.cx - 49.5} ${F} ${z} -90 0`);
+    o.cmd(`tp @a[team=${t},name=Brannock] ${STAD.cx - 51.5} ${F} ${z} -90 0`);
+  });
+  return o;
+}
+
 // ---------------------------------------------------------------- lobby
 function lobby() {
   const o = new Out('lobby', 'lobby');
@@ -144,6 +219,10 @@ function lobby() {
   o.fill(cx - 3, F + 1, cz + 29, cx + 3, F + 4, cz + 29, 'minecraft:lime_concrete');
   o.set(cx, F + 2, cz + 28, 'minecraft:polished_blackstone_button[face=wall,facing=north]');
   sign(o, cx + 0.5, F + 3.7, cz + 28.4, 180, 'START\npress the button\nor walk into the portal', 1.6);
+  // RACE: cyan panel and button for the team race in the stadium. Poll block: RACE_BUTTON
+  o.fill(cx + 7, F + 1, cz + 29, cx + 13, F + 4, cz + 29, 'minecraft:cyan_concrete');
+  o.set(cx + 10, F + 2, cz + 28, 'minecraft:polished_blackstone_button[face=wall,facing=north]');
+  sign(o, cx + 10.5, F + 3.7, cz + 28.4, 180, 'RACE\nteam race in the\nPanathenaic stadium', 1.2);
   // dimensional portal on the east side: 7 wide, 8 tall, frame of crying obsidian
   const px = cx + 30;
   o.fill(px - 1, F, cz - 4, px, F + 8, cz + 4, 'minecraft:crying_obsidian');
@@ -264,7 +343,7 @@ function placement() {
 export function buildAll() {
   const forceload = new Out('forceload', 'all');
   for (const b of Object.values(BOUNDS)) forceload.cmd(`forceload add ${b.x1} ${b.z1} ${b.x2} ${b.z2}`);
-  return [forceload, lobby(), colosseum(), gameover(), podium(), placement()];
+  return [forceload, lobby(), colosseum(), gameover(), stadium(), gates(true), gates(false), podium(), placement(), racePlace()];
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
