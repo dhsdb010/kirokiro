@@ -20,18 +20,25 @@ ENV_FILE="$HOME/.arena.env"
 say() { printf '\n== %s\n' "$*"; }
 
 say "1. Packages (Java 21, Git, curl, python3)"
-sudo apt-get update -y
-sudo apt-get install -y git curl ca-certificates python3 iptables-persistent
+# Touch apt only if something is missing (a stuck apt on the box must not block us).
+NEED=""
+for c in git curl python3; do command -v "$c" >/dev/null || NEED="$NEED $c"; done
+command -v netfilter-persistent >/dev/null || NEED="$NEED iptables-persistent"
 # Keep an existing Java 21+ (other servers may use it). Install 21 only if missing or older.
 JV=$(java -version 2>&1 | sed -n '1s/.*"\([0-9]*\).*/\1/p')
-if [ -z "${JV:-}" ] || [ "$JV" -lt 21 ]; then sudo apt-get install -y openjdk-21-jre-headless; fi
+if [ -z "${JV:-}" ] || [ "$JV" -lt 21 ]; then NEED="$NEED openjdk-21-jre-headless"; fi
+if [ -n "$NEED" ]; then sudo apt-get update -y && sudo apt-get install -y $NEED; fi
 java -version 2>&1 | head -1
 
-say "2. Node 22"
+say "2. Node 22 (user-level tarball, no apt)"
+NODE_DIR="$HOME/.local/node22"
 if ! command -v node >/dev/null || [ "$(node -p 'process.versions.node.split(".")[0]')" -lt 22 ]; then
-  curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
-  sudo apt-get install -y nodejs
+  case "$(uname -m)" in aarch64|arm64) NA=arm64 ;; x86_64) NA=x64 ;; *) echo "unknown arch"; exit 1 ;; esac
+  V=$(curl -fsSL https://nodejs.org/dist/latest-v22.x/SHASUMS256.txt | grep -o "node-v[0-9.]*-linux-$NA.tar.xz" | head -1)
+  mkdir -p "$NODE_DIR" && curl -fsSL "https://nodejs.org/dist/latest-v22.x/$V" | tar -xJ -C "$NODE_DIR" --strip-components=1
+  mkdir -p "$HOME/.local/bin" && ln -sf "$NODE_DIR/bin/node" "$HOME/.local/bin/node" && ln -sf "$NODE_DIR/bin/npm" "$HOME/.local/bin/npm"
 fi
+export PATH="$HOME/.local/bin:$NODE_DIR/bin:$PATH"
 node -v
 
 say "3. Repo"
@@ -115,7 +122,7 @@ After=arena-db.service arena-mc.service
 [Service]
 WorkingDirectory=$ARENA_DIR
 EnvironmentFile=$ENV_FILE
-ExecStart=/usr/bin/node bridge/src/index.ts
+ExecStart=$(command -v node) bridge/src/index.ts
 Restart=always
 RestartSec=3
 [Install]

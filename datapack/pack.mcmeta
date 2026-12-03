@@ -1,6 +1,7 @@
 {
   "pack": {
-    "pack_format": 107,
-    "description": "Frankenstein's Arena - zombie waves with a live bridge"
+    "description": "Frankenstein's Arena - zombie waves with a live bridge",
+    "min_format": 107,
+    "max_format": 121
   }
 }
