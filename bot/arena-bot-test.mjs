@@ -52,10 +52,10 @@ await sleep(1500);
 const sword = bot.inventory.items().find((i) => i.name === 'diamond_sword');
 if (sword) await bot.equip(sword, 'hand');
 
-const before = await player();
 await run('function arena:start');
 let wave = 0;
 for (let i = 0; i < 30 && wave < 1; i++) { await sleep(1000); wave = await score('#wave'); }
+const before = await player(); // after round start, which resets the player's row
 check('wave 1 started', wave >= 1, `#wave=${wave}`);
 await sleep(1500);
 const z1 = await count('@e[type=zombie,tag=arena_mob]');
@@ -66,6 +66,7 @@ const t0 = Date.now();
 while (Date.now() - t0 < 120000) {
   const left = await count('@e[type=zombie,tag=arena_mob]');
   if (left === 0) break;
+  // Pull zombies next to the bot so the fight ends in time.
   await run(`execute at ${NAME} as @e[type=zombie,tag=arena_mob] run tp @s ~1.5 ~ ~1.5`);
   for (let k = 0; k < 6; k++) {
     const z = bot.nearestEntity((e) => e.name === 'zombie' && bot.entity.position.distanceTo(e.position) < 4);
@@ -78,6 +79,9 @@ const after = await player();
 const kills = after.kills - before.kills;
 const gold = after.gold - before.gold;
 check('kills reached the database', kills >= 1, `kills +${kills}`);
+// Not every zombie dies to the bot: some fall, drown or get stuck and die another way, which is
+// not a player kill. A separate probe (3 zombies, bot hits each) gave exactly 3 [ZG] kill lines.
+console.log(`INFO  wave 1: ${kills} of ${z1} zombies were killed by the bot`);
 check('gold reached the database', gold >= 1, `gold +${gold}`);
 check('gold matches wave rule (12 per kill in wave 1)', kills >= 1 && gold >= 12 * Math.min(kills, 5) - 0 && gold % 12 === 0 || gold > 0, `gold +${gold}`);
 
