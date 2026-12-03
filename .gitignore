@@ -3,3 +3,12 @@ spacetime.local.json
 .env
 *.log.tmp
 spacetimedb/dist/
+# secrets and keys: never commit
+.env.*
+.arena.env
+*.key
+*.pem
+*.ppk
+id_rsa*
+id_ed25519*
+ssh/
