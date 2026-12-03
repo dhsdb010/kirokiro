@@ -28,7 +28,9 @@ execute as @a[tag=companion] at @s unless entity @a[tag=!companion,distance=..30
 execute if score #in_match arena matches 0 run function arena:lobby/tick
 execute if score #in_match arena matches 2 run function arena:match/gameover_tick
 
-# The race in the stadium, and the journal trigger
+# The giant maze, the desert heat, the race in the stadium, and the journal trigger
+execute if score #maze arena matches 1 run function arena:maze/tick
+execute if score #state arena matches 1 run function arena:heat/tick
 execute if score #race arena matches 1.. run function arena:race/tick
 scoreboard players enable @a journal
 execute as @a[scores={journal=1..}] run function arena:story/journal

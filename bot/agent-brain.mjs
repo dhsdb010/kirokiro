@@ -35,25 +35,28 @@ export const SHOP = {
   2: { name: 'shield', cost: 120 },
   3: { name: 'sharp', cost: 200 },
   4: { name: 'speed', cost: 100 },
+  5: { name: 'heat', cost: 90 },
 };
 
-// ctx: { gold, hp, hasFood, bossAlive, owned: { shield, sharp } }. Returns 0 (buy nothing) or 1..4.
+// ctx: { gold, hp, hasFood, bossAlive, owned: { heat, shield, sharp } }. Returns 0 (buy nothing) or 1..5.
+// Part 1 is the desert: the heat shield comes before the shield, so nobody keeps taking heat damage.
 export function heuristicPurchase(ctx) {
   const can = (n) => ctx.gold >= SHOP[n].cost;
   if ((!ctx.hasFood || ctx.hp < 12) && can(1)) return 1;
+  if (!ctx.owned?.heat && can(5)) return 5;
   if (!ctx.owned?.shield && can(2)) return 2;
   if (!ctx.owned?.sharp && can(3)) return 3;
   if (ctx.bossAlive && can(4)) return 4;
   return 0;
 }
 
-// Strict parse: {"item": 0..4}. Anything else is null.
+// Strict parse: {"item": 0..5}. Anything else is null.
 export function parseItem(text) {
   try {
     const m = /\{[^{}]*\}/.exec(String(text));
     if (!m) return null;
     const j = JSON.parse(m[0]);
-    return Number.isInteger(j.item) && j.item >= 0 && j.item <= 4 ? j.item : null;
+    return Number.isInteger(j.item) && j.item >= 0 && j.item <= 5 ? j.item : null;
   } catch {
     return null;
   }
@@ -65,8 +68,9 @@ export async function decidePurchase(ctx, env = process.env, fetchFn = fetch) {
   try {
     const prompt =
       `You are ${ctx.persona ?? 'an AI teammate'} in a Minecraft zombie run. Gold ${ctx.gold}, health ${ctx.hp}/20, ` +
-      `food in pack: ${ctx.hasFood}, boss alive: ${ctx.bossAlive}, own shield: ${!!ctx.owned?.shield}, own sharp sword: ${!!ctx.owned?.sharp}. ` +
-      `Shop: 1 medkit 80, 2 shield 120, 3 sharp sword 200, 4 speed boost 100, 0 buy nothing. ` +
+      `food in pack: ${ctx.hasFood}, boss alive: ${ctx.bossAlive}, own heat shield: ${!!ctx.owned?.heat}, own shield: ${!!ctx.owned?.shield}, own sharp sword: ${!!ctx.owned?.sharp}. ` +
+      `The desert heat burns anyone without a heat shield. ` +
+      `Shop: 1 medkit 80, 2 shield 120, 3 sharp sword 200, 4 speed boost 100, 5 heat shield 90, 0 buy nothing. ` +
       `Reply ONLY with JSON like {"item":2}.`;
     const r = await fetchFn(env.LLM_URL, {
       method: 'POST',

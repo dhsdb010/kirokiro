@@ -25,6 +25,7 @@ export const BOUNDS = {
   colosseum: { x1: 5140, z1: 4950, x2: 5260, z2: 5050 },
   gameover: { x1: 5360, z1: 4960, x2: 5440, z2: 5040 },
   stadium: { x1: 5540, z1: 4960, x2: 5660, z2: 5040 },
+  maze: { x1: 5750, z1: 4960, x2: 5860, z2: 5040 },
 };
 // Every opening a player or companion must walk through. Rule: at least 3 wide and 3 tall.
 export const MIN_OPENING = { w: 3, h: 3 };
@@ -43,9 +44,10 @@ export const PODIUM_X = { 1: OVER.cx - 5, 2: OVER.cx - 15, 3: OVER.cx + 5, 4: OV
 export const MAX_FILL = 32768;
 
 class Out {
-  constructor(name, zone) {
+  constructor(name, zone, dir = 'map') {
     this.name = name;
     this.zone = zone;
+    this.dir = dir; // function folder: map (builders) or maze (game logic)
     this.lines = [];
     this.fills = [];
   }
@@ -214,11 +216,15 @@ function lobby() {
   boards.forEach((b, i) => sign(o, cx - 18 + i * 12 + 0.5, F + 3.5, cz - 28.4, 0, b, 1.1));
   // shop board on the west wall
   o.fill(cx - 29, F + 1, cz - 9, cx - 29, F + 6, cz + 9, 'minecraft:black_concrete');
-  sign(o, cx - 28.4, F + 3.5, cz + 0.5, -90, 'SHOP (in a run)\n/trigger buy set 1  medkit 80\n/trigger buy set 2  shield 120\n/trigger buy set 3  sharp sword 200\n/trigger buy set 4  speed 100\nKills pay gold.', 1.1);
+  sign(o, cx - 28.4, F + 3.5, cz + 0.5, -90, 'SHOP (in a run)\n/trigger buy set 1  medkit 80\n/trigger buy set 2  shield 120\n/trigger buy set 3  sharp sword 200\n/trigger buy set 4  speed 100\n/trigger buy set 5  heat shield 90\nThe desert burns: buy heat. Kills pay gold.', 1.1);
   // START: lime panel, big button, and a sign. Poll block: START_BUTTON
   o.fill(cx - 3, F + 1, cz + 29, cx + 3, F + 4, cz + 29, 'minecraft:lime_concrete');
   o.set(cx, F + 2, cz + 28, 'minecraft:polished_blackstone_button[face=wall,facing=north]');
   sign(o, cx + 0.5, F + 3.7, cz + 28.4, 180, 'START\npress the button\nor walk into the portal', 1.6);
+  // MAZE: orange panel and button for the giant maze. Poll block: MAZE_BUTTON
+  o.fill(cx - 13, F + 1, cz + 29, cx - 7, F + 4, cz + 29, 'minecraft:orange_concrete');
+  o.set(cx - 10, F + 2, cz + 28, 'minecraft:polished_blackstone_button[face=wall,facing=north]');
+  sign(o, cx - 9.5, F + 3.7, cz + 28.4, 180, 'MAZE\nfind 3 keys of your\ncolor and escape', 1.2);
   // RACE: cyan panel and button for the team race in the stadium. Poll block: RACE_BUTTON
   o.fill(cx + 7, F + 1, cz + 29, cx + 13, F + 4, cz + 29, 'minecraft:cyan_concrete');
   o.set(cx + 10, F + 2, cz + 28, 'minecraft:polished_blackstone_button[face=wall,facing=north]');
@@ -340,17 +346,344 @@ function placement() {
   return o;
 }
 
+// ================================================================ the giant maze
+// 17 x 17 cells. A cell is 3 x 3 floor, a wall is 1 thick, so every corridor is 3 wide. Walls are 4 high.
+// The maze is a perfect maze made from a fixed seed, so it is the same every time and can be tested.
+export const MZ = { cx: 5800, cz: 5000 };
+export const MAZE_N = 17;
+export const PITCH = 4;
+const mx0 = MZ.cx - 34, mz0 = MZ.cz - 34; // x of the first wall line, z of the first wall line
+export const cellX = (i) => mx0 + 1 + PITCH * i; // first of the 3 floor blocks of cell column i
+export const cellZ = (j) => mz0 + 1 + PITCH * j;
+const key = (i, j) => `${i},${j}`;
+const parse = (k) => k.split(',').map(Number);
+export const MAZE_STARTS = { red: [0, 2], blue: [0, 6], green: [0, 10], yellow: [0, 14] };
+export const MAZE_EXIT = [16, 8];
+export const HALL_X0 = mx0 + 69; // first x block of the exit hall, just east of the maze
+export const DOOR_X = HALL_X0 + 8; // x of the 4 team doors
+export const doorZ = (k) => MZ.cz - 9 + 6 * k; // center z of door k
+const GATE_TICKS = 600; // timed gates close again after 30 seconds
+export const KEY_REFILL_TICKS = 1200; // a taken key is back in its chest after 60 seconds
+const DIRS = { E: [1, 0], W: [-1, 0], S: [0, 1], N: [0, -1] };
+const FACE = { E: 'east', W: 'west', S: 'south', N: 'north' };
+
+function rng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function genMaze(seed) {
+  const r = rng(seed);
+  const adj = new Map();
+  const vis = new Set([key(0, 0)]);
+  const link = (a, b) => {
+    if (!adj.has(a)) adj.set(a, new Set());
+    if (!adj.has(b)) adj.set(b, new Set());
+    adj.get(a).add(b);
+    adj.get(b).add(a);
+  };
+  const stack = [[0, 0]];
+  while (stack.length) {
+    const [i, j] = stack.at(-1);
+    const nb = Object.values(DIRS).map(([di, dj]) => [i + di, j + dj]).filter(([a, b]) => a >= 0 && b >= 0 && a < MAZE_N && b < MAZE_N && !vis.has(key(a, b)));
+    if (!nb.length) { stack.pop(); continue; }
+    const [a, b] = nb[Math.floor(r() * nb.length)];
+    vis.add(key(a, b));
+    link(key(i, j), key(a, b));
+    stack.push([a, b]);
+  }
+  return adj;
+}
+// breadth first search. `blocked` is a set of "a|b" edges that cannot be crossed.
+export function bfs(adj, from, blocked = new Set()) {
+  const dist = new Map([[from, 0]]);
+  const prev = new Map();
+  const q = [from];
+  while (q.length) {
+    const c = q.shift();
+    for (const n of [...adj.get(c)].sort()) {
+      if (dist.has(n) || blocked.has(`${c}|${n}`) || blocked.has(`${n}|${c}`)) continue;
+      dist.set(n, dist.get(c) + 1);
+      prev.set(n, c);
+      q.push(n);
+    }
+  }
+  return { dist, prev };
+}
+const pathTo = (prev, to) => { const p = [to]; while (prev.has(p[0])) p.unshift(prev.get(p[0])); return p; };
+const dirOf = (a, b) => { const [i, j] = parse(a), [k, l] = parse(b); return Object.entries(DIRS).find(([, d]) => d[0] === k - i && d[1] === l - j)[0]; };
+
+function buildMazeData() {
+  const exit = key(...MAZE_EXIT);
+  const starts = Object.fromEntries(Object.entries(MAZE_STARTS).map(([t, c]) => [t, key(...c)]));
+  for (let seed = 1; seed < 2000; seed++) {
+    const adj = genMaze(seed);
+    const fromExit = bfs(adj, exit);
+    const paths = Object.values(starts).map((s) => pathTo(bfs(adj, s).prev, exit));
+    // the stretch every team shares on the way to the exit
+    let shared = 0;
+    while (shared < paths[0].length && paths.every((p) => p.at(-1 - shared) === paths[0].at(-1 - shared))) shared++;
+    const deadEnds = [...adj.keys()].filter((c) => adj.get(c).size === 1);
+    if (shared < 16 || deadEnds.length < 26) continue;
+    const suffix = paths[0].slice(paths[0].length - shared); // from the merge point to the exit
+    const idx = [0.15, 0.35, 0.55, 0.75].map((f) => Math.floor(f * (suffix.length - 1)));
+    if (new Set(idx).size < 4) continue;
+    const gates = idx.map((n, g) => ({ a: suffix[n], b: suffix[n + 1], timed: g >= 2 }));
+    const gateEdges = new Set(gates.flatMap((g) => [`${g.a}|${g.b}`, `${g.b}|${g.a}`]));
+    const special = new Set([exit, ...Object.values(starts)]);
+    const used = new Set();
+    // a lever for each gate: a dead end close to the gate on the side the teams come from
+    for (const g of gates) {
+      const { dist } = bfs(adj, g.a, gateEdges);
+      const options = [...dist.entries()].filter(([c, d]) => d >= 2 && d <= 7 && adj.get(c).size === 1 && !special.has(c) && !used.has(c)).sort((x, y) => x[1] - y[1] || (x[0] < y[0] ? -1 : 1));
+      if (!options.length) { g.lever = null; break; }
+      g.lever = options[0][0];
+      used.add(g.lever);
+    }
+    if (gates.some((g) => !g.lever)) continue;
+    for (const g of gates) { // the lever sits on a wall that is closed, facing into the cell
+      const open = dirOf(g.lever, [...adj.get(g.lever)][0]);
+      g.leverSide = { E: 'W', W: 'E', N: 'S', S: 'N' }[open]; // the wall opposite the opening
+    }
+    // 12 key chests (3 per team) in other dead ends, spread from far to near
+    const keyCells = deadEnds.filter((c) => !special.has(c) && !used.has(c)).sort((x, y) => fromExit.dist.get(y) - fromExit.dist.get(x) || (x < y ? -1 : 1));
+    if (keyCells.length < 12) continue;
+    const keys = Array.from({ length: 12 }, (_, n) => ({ cell: keyCells[Math.floor((n * keyCells.length) / 12)], team: ['red', 'blue', 'green', 'yellow'][n % 4] }));
+    keys.forEach((k) => used.add(k.cell));
+    // 6 traps in straight corridor cells
+    const straight = [...adj.keys()].filter((c) => {
+      const n = [...adj.get(c)];
+      if (n.length !== 2 || special.has(c) || used.has(c)) return false;
+      const [d1, d2] = n.map((x) => dirOf(c, x));
+      return (d1 === 'E' && d2 === 'W') || (d1 === 'W' && d2 === 'E') || (d1 === 'N' && d2 === 'S') || (d1 === 'S' && d2 === 'N');
+    }).sort((x, y) => fromExit.dist.get(y) - fromExit.dist.get(x) || (x < y ? -1 : 1));
+    if (straight.length < 12) continue;
+    const traps = Array.from({ length: 6 }, (_, n) => {
+      const cell = straight[Math.floor(((n + 0.5) * straight.length) / 6)];
+      const axis = ['E', 'W'].includes(dirOf(cell, [...adj.get(cell)][0])) ? 'x' : 'z';
+      return { cell, axis, kind: n % 2 === 0 ? 'pit' : 'arrow' };
+    });
+    return { seed, adj, exit, starts, gates, keys, traps, shared };
+  }
+  throw new Error('no maze found');
+}
+export const MAZE = buildMazeData();
+export const PIT_DEPTH = [1, 2, 1]; // how many blocks the floor drops along the corridor: a dip, never more than 3 deep, one block per step
+const teamKeyItem = (t) => `minecraft:tripwire_hook[custom_name={text:"${t[0].toUpperCase()}${t.slice(1)} key",color:"${t === 'green' ? 'green' : t}"},custom_data={key:"${t}"}]`;
+export const cell3 = (c) => { const [i, j] = parse(c); return { x: cellX(i), z: cellZ(j), cx: cellX(i) + 1, cz: cellZ(j) + 1 }; };
+export function gateRegion(g) {
+  const [i, j] = parse(g.a), [k, l] = parse(g.b);
+  if (j === l) { const x = cellX(Math.min(i, k)) + 3; return [x, F, cellZ(j), x, F + 3, cellZ(j) + 2]; }
+  const z = cellZ(Math.min(j, l)) + 3; return [cellX(i), F, z, cellX(i) + 2, F + 3, z];
+}
+export function leverSpot(g) {
+  const c = cell3(g.lever);
+  return { N: [c.cx, F + 1, c.z, 'south'], S: [c.cx, F + 1, c.z + 2, 'north'], W: [c.x, F + 1, c.cz, 'east'], E: [c.x + 2, F + 1, c.cz, 'west'] }[g.leverSide];
+}
+
+function mazeBuild() {
+  const o = new Out('maze', 'maze');
+  const B = BOUNDS.maze;
+  clearBox(o, B, F - 3, F + 8);
+  o.cmd('kill @e[type=text_display,tag=arena_sign,x=5750,y=190,z=4960,dx=110,dy=40,dz=80]');
+  o.fill(mx0, F - 3, mz0, mx0 + 68, F - 2, mz0 + 68, 'minecraft:sandstone');
+  o.fill(mx0, F - 1, mz0, mx0 + 68, F - 1, mz0 + 68, 'minecraft:smooth_sandstone');
+  o.fill(mx0, F, mz0, mx0 + 68, F + 3, mz0 + 68, 'minecraft:cut_sandstone'); // solid block of wall, then carve
+  for (let i = 0; i < MAZE_N; i++) for (let j = 0; j < MAZE_N; j++) o.fill(cellX(i), F, cellZ(j), cellX(i) + 2, F + 3, cellZ(j) + 2, 'minecraft:air');
+  const done = new Set();
+  for (const [a, set] of MAZE.adj) for (const b of set) {
+    if (done.has(`${b}|${a}`)) continue;
+    done.add(`${a}|${b}`);
+    const [i, j] = parse(a), [k, l] = parse(b);
+    if (j === l) o.fill(cellX(Math.min(i, k)) + 3, F, cellZ(j), cellX(Math.min(i, k)) + 3, F + 3, cellZ(j) + 2, 'minecraft:air');
+    else o.fill(cellX(i), F, cellZ(Math.min(j, l)) + 3, cellX(i) + 2, F + 3, cellZ(Math.min(j, l)) + 3, 'minecraft:air');
+    opening('maze passage', 3, 4);
+  }
+  // team start cells: a colored floor
+  for (const t of TEAMS) { const c = cell3(MAZE.starts[t]); o.fill(c.x, F - 1, c.z, c.x + 2, F - 1, c.z + 2, `minecraft:${COLOR[t]}_concrete`); sign(o, c.cx + 0.5, F + 2.4, c.cz + 0.5, -90, `TEAM ${t.toUpperCase()}\nstart`, 1, 'arena_sign'); }
+  // the exit cell opens east into the hall
+  const ex = cell3(MAZE.exit);
+  o.fill(ex.x + 3, F, ex.z, ex.x + 3, F + 3, ex.z + 2, 'minecraft:air');
+  opening('maze exit', 3, 4);
+  // gates (closed walls), levers, key chests, traps
+  MAZE.gates.forEach((g) => {
+    o.fill(...gateRegion(g), 'minecraft:polished_blackstone_bricks');
+    const [lx, ly, lz, face] = leverSpot(g);
+    o.set(lx, ly, lz, `minecraft:lever[face=wall,facing=${face},powered=false]`);
+    opening('maze gate', 3, 4);
+  });
+  MAZE.keys.forEach((k, n) => {
+    const c = cell3(k.cell);
+    o.fill(c.x, F - 1, c.z, c.x + 2, F - 1, c.z + 2, `minecraft:${COLOR[k.team]}_concrete`);
+    const open = dirOf(k.cell, [...MAZE.adj.get(k.cell)][0]);
+    o.set(c.cx, F, c.cz, `minecraft:chest[facing=${FACE[open]}]`);
+  });
+  MAZE.traps.forEach((t) => {
+    const c = cell3(t.cell);
+    o.set(c.cx, F, c.cz, 'minecraft:stone_pressure_plate');
+    if (t.kind === 'arrow') {
+      if (t.axis === 'x') { o.set(c.cx, F + 1, c.z - 1, 'minecraft:dispenser[facing=south]'); o.set(c.cx, F + 1, c.z + 3, 'minecraft:dispenser[facing=north]'); }
+      else { o.set(c.x - 1, F + 1, c.cz, 'minecraft:dispenser[facing=east]'); o.set(c.x + 3, F + 1, c.cz, 'minecraft:dispenser[facing=west]'); }
+    }
+  });
+  // exit hall with 4 team doors, and a portal room behind each door
+  const zc = MZ.cz;
+  o.fill(HALL_X0 - 1, F - 3, zc - 12, DOOR_X + 8, F - 2, zc + 12, 'minecraft:sandstone');
+  o.fill(HALL_X0 - 1, F - 1, zc - 12, DOOR_X + 8, F - 1, zc + 12, 'minecraft:smooth_sandstone');
+  o.fill(HALL_X0, F, zc - 11, DOOR_X, F + 4, zc - 11, 'minecraft:cut_sandstone');
+  o.fill(HALL_X0, F, zc + 11, DOOR_X, F + 4, zc + 11, 'minecraft:cut_sandstone');
+  o.fill(HALL_X0, F, zc - 10, DOOR_X, F + 4, zc + 10, 'minecraft:air');
+  o.fill(DOOR_X, F, zc - 10, DOOR_X, F + 4, zc + 10, 'minecraft:cut_sandstone');
+  o.fill(HALL_X0 - 1, F, zc - 1, HALL_X0 - 1, F + 3, zc + 1, 'minecraft:air'); // the opening from the maze exit cell into the hall
+  TEAMS.forEach((t, k) => {
+    const z = doorZ(k);
+    o.fill(DOOR_X, F - 1, z - 2, DOOR_X + 7, F + 5, z + 2, 'minecraft:cut_sandstone', 'hollow');
+    o.fill(DOOR_X + 1, F, z - 1, DOOR_X + 6, F + 4, z + 1, 'minecraft:air');
+    o.fill(DOOR_X + 3, F - 1, z - 1, DOOR_X + 5, F - 1, z + 1, 'minecraft:amethyst_block'); // portal pad
+    o.fill(DOOR_X, F, z - 1, DOOR_X, F + 3, z + 1, `minecraft:${COLOR[t]}_concrete`); // the door
+    sign(o, DOOR_X - 0.6, F + 4.6, z + 0.5, 90, `${t.toUpperCase()} DOOR\n3 ${t} keys`, 1, 'arena_sign');
+    opening(`${t} maze door`, 3, 4);
+  });
+  sign(o, HALL_X0 + 3.5, F + 3.4, zc + 0.5, -90, 'EXIT HALL\nbring your 3 team keys\nto your color door', 1.4, 'arena_sign');
+  sign(o, cellX(0) + 1.5, F + 4.5, MZ.cz + 0.5, -90, 'THE GIANT MAZE\nfind 3 keys of your color\nlevers open gates, floors give way', 1.4, 'arena_sign');
+  return o;
+}
+
+function mazeMakers() {
+  const outs = [];
+  const mk = (name, dir = 'maze') => { const o = new Out(name, 'maze', dir); outs.push(o); return o; };
+  const place = mk('maze_place', 'map');
+  TEAMS.forEach((t) => {
+    const c = cell3(MAZE.starts[t]);
+    place.cmd(`tp @a[team=${t},tag=!companion] ${c.cx + 0.5} ${F} ${c.cz + 0.5} -90 0`);
+    place.cmd(`tp @a[team=${t},name=Mira] ${c.x + 0.5} ${F} ${c.cz + 0.5} -90 0`);
+    place.cmd(`tp @a[team=${t},name=Brannock] ${c.x + 2.5} ${F} ${c.cz + 0.5} -90 0`);
+    place.cmd(`spawnpoint @a[team=${t}] ${c.cx} ${F} ${c.cz}`);
+  });
+  const reset = mk('reset');
+  const tick = mk('tick');
+  tick.cmd('# Runs every tick while #maze is 1. Generated by tools/build-map.mjs. Do not edit by hand.');
+  tick.cmd('scoreboard players add #maze_t arena 1');
+  tick.cmd('execute if score #maze_t arena matches 18000.. run return run function arena:match/reset');
+  // keys
+  MAZE.keys.forEach((k, n) => {
+    const c = cell3(k.cell), N = n + 1;
+    reset.cmd(`item replace block ${c.cx} ${F} ${c.cz} container.13 with ${teamKeyItem(k.team)}`);
+    reset.cmd(`scoreboard players set #kc${N} arena 0`);
+    tick.cmd(`execute unless data block ${c.cx} ${F} ${c.cz} Items[{Slot:13b}] if score #kc${N} arena matches 0 run scoreboard players set #kc${N} arena ${KEY_REFILL_TICKS + 1}`);
+    tick.cmd(`execute if score #kc${N} arena matches 2.. run scoreboard players remove #kc${N} arena 1`);
+    tick.cmd(`execute if score #kc${N} arena matches 1 run item replace block ${c.cx} ${F} ${c.cz} container.13 with ${teamKeyItem(k.team)}`);
+    tick.cmd(`execute if score #kc${N} arena matches 1 run scoreboard players set #kc${N} arena 0`);
+  });
+  // gates: a lever opens one. The first two stay open. The last two close again after 30 seconds.
+  MAZE.gates.forEach((g, n) => {
+    const N = n + 1, region = gateRegion(g), [lx, ly, lz, face] = leverSpot(g);
+    const [x1, y1, z1, x2, y2, z2] = region;
+    reset.cmd(`fill ${x1} ${y1} ${z1} ${x2} ${y2} ${z2} minecraft:polished_blackstone_bricks`);
+    reset.cmd(`setblock ${lx} ${ly} ${lz} minecraft:lever[face=wall,facing=${face},powered=false]`);
+    reset.cmd(`scoreboard players set #gt${N} arena 0`);
+    const open = mk(`gate_${N}_open`);
+    open.cmd(`fill ${x1} ${y1} ${z1} ${x2} ${y2} ${z2} minecraft:air`);
+    open.cmd(`playsound minecraft:block.piston.extend master @a ${x1} ${y1} ${z1} 1 1`);
+    open.cmd(`scoreboard players set #gt${N} arena ${g.timed ? GATE_TICKS + 1 : -1}`);
+    open.cmd(`tellraw @a[x=5750,y=190,z=4960,dx=110,dy=40,dz=80] {"text":"A gate grinds open${g.timed ? ' (it closes again in 30 seconds)' : ''}.","color":"gray"}`);
+    tick.cmd(`execute if score #gt${N} arena matches 0 if block ${lx} ${ly} ${lz} minecraft:lever[powered=true] run function arena:maze/gate_${N}_open`);
+    if (g.timed) {
+      const close = mk(`gate_${N}_close`);
+      // never close a gate on someone standing in it
+      close.cmd(`execute if entity @a[x=${x1 - 1},y=${F},z=${z1 - 1},dx=${x2 - x1 + 2},dy=4,dz=${z2 - z1 + 2}] run return run scoreboard players set #gt${N} arena 21`);
+      close.cmd(`fill ${x1} ${y1} ${z1} ${x2} ${y2} ${z2} minecraft:polished_blackstone_bricks`);
+      close.cmd(`setblock ${lx} ${ly} ${lz} minecraft:lever[face=wall,facing=${face},powered=false]`);
+      close.cmd(`scoreboard players set #gt${N} arena 0`);
+      tick.cmd(`execute if score #gt${N} arena matches 2.. run scoreboard players remove #gt${N} arena 1`);
+      tick.cmd(`execute if score #gt${N} arena matches 1 run function arena:maze/gate_${N}_close`);
+    }
+  });
+  // traps: a pressure plate in a corridor. Pits are a dip at most 3 deep with one-block steps. Arrows fly from two dispensers.
+  MAZE.traps.forEach((t, n) => {
+    const N = n + 1, c = cell3(t.cell), fire = mk(`trap_${N}`);
+    reset.cmd(`fill ${c.x} ${F - 3} ${c.z} ${c.x + 2} ${F - 1} ${c.z + 2} minecraft:smooth_sandstone`);
+    reset.cmd(`setblock ${c.cx} ${F} ${c.cz} minecraft:stone_pressure_plate`);
+    reset.cmd(`scoreboard players set #tr${N} arena 0`);
+    if (t.kind === 'pit') {
+      fire.cmd(`setblock ${c.cx} ${F} ${c.cz} minecraft:air`);
+      for (let d = 0; d < 3; d++) {
+        const layers = PIT_DEPTH[d];
+        if (t.axis === 'x') fire.cmd(`fill ${c.x + d} ${F - layers} ${c.z} ${c.x + d} ${F - 1} ${c.z + 2} minecraft:air`);
+        else fire.cmd(`fill ${c.x} ${F - layers} ${c.z + d} ${c.x + 2} ${F - 1} ${c.z + d} minecraft:air`);
+      }
+      fire.cmd(`setblock ${c.cx} ${F - 2} ${c.cz} minecraft:cobweb`);
+      fire.cmd(`playsound minecraft:block.gravel.break master @a ${c.cx} ${F} ${c.cz} 1 0.7`);
+      fire.cmd(`scoreboard players set #tr${N} arena -1`);
+      tick.cmd(`execute if score #tr${N} arena matches 0 if block ${c.cx} ${F} ${c.cz} minecraft:stone_pressure_plate[powered=true] run function arena:maze/trap_${N}`);
+    } else {
+      for (let s = -1; s <= 1; s++) {
+        if (t.axis === 'x') {
+          fire.cmd(`summon arrow ${c.cx + s + 0.5} ${F + 1.4} ${c.z + 0.3} {Motion:[0.0d,0.0d,0.9d],pickup:0b,damage:1.0d}`);
+          fire.cmd(`summon arrow ${c.cx + s + 0.5} ${F + 1.4} ${c.z + 2.7} {Motion:[0.0d,0.0d,-0.9d],pickup:0b,damage:1.0d}`);
+        } else {
+          fire.cmd(`summon arrow ${c.x + 0.3} ${F + 1.4} ${c.cz + s + 0.5} {Motion:[0.9d,0.0d,0.0d],pickup:0b,damage:1.0d}`);
+          fire.cmd(`summon arrow ${c.x + 2.7} ${F + 1.4} ${c.cz + s + 0.5} {Motion:[-0.9d,0.0d,0.0d],pickup:0b,damage:1.0d}`);
+        }
+      }
+      fire.cmd(`playsound minecraft:block.dispenser.launch master @a ${c.cx} ${F} ${c.cz} 1 1`);
+      fire.cmd(`scoreboard players set #tr${N} arena 201`);
+      tick.cmd(`execute if score #tr${N} arena matches 0 if block ${c.cx} ${F} ${c.cz} minecraft:stone_pressure_plate[powered=true] run function arena:maze/trap_${N}`);
+      tick.cmd(`execute if score #tr${N} arena matches 2.. run scoreboard players remove #tr${N} arena 1`);
+      tick.cmd(`execute if score #tr${N} arena matches 1 run scoreboard players set #tr${N} arena 0`);
+    }
+  });
+  // team doors and exit portals
+  const hall = `x=${HALL_X0},y=${F - 5},z=${MZ.cz - 11},dx=${DOOR_X - HALL_X0},dy=12,dz=23`;
+  TEAMS.forEach((t, k) => {
+    const z = doorZ(k);
+    reset.cmd(`fill ${DOOR_X} ${F} ${z - 1} ${DOOR_X} ${F + 3} ${z + 1} minecraft:${COLOR[t]}_concrete`);
+    reset.cmd(`scoreboard players set #door_${t} arena 0`);
+    const keyTest = `minecraft:tripwire_hook[minecraft:custom_data~{key:"${t}"}]`;
+    tick.cmd(`execute if score #door_${t} arena matches 0 run scoreboard players set #k arena 0`);
+    tick.cmd(`execute if score #door_${t} arena matches 0 as @a[team=${t},tag=!companion,${hall}] store result score #k arena run clear @s ${keyTest} 0`);
+    tick.cmd(`execute if score #door_${t} arena matches 0 if score #k arena matches 3.. run function arena:maze/door_${t}_open`);
+    const open = mk(`door_${t}_open`);
+    open.cmd(`execute as @a[team=${t},tag=!companion,${hall}] run clear @s ${keyTest} 3`);
+    open.cmd(`fill ${DOOR_X} ${F} ${z - 1} ${DOOR_X} ${F + 3} ${z + 1} minecraft:air`);
+    open.cmd(`scoreboard players set #door_${t} arena 1`);
+    open.cmd(`playsound minecraft:block.iron_door.open master @a ${DOOR_X} ${F} ${z} 1 1`);
+    open.cmd(`tellraw @a {"text":"The ${t.toUpperCase()} door opens. Step on the glowing pad.","color":"${t === 'green' ? 'green' : t}"}`);
+    tick.cmd(`execute as @a[team=${t},tag=!companion,tag=!escaped,x=${DOOR_X + 3},y=${F - 2},z=${z - 1},dx=2,dy=6,dz=2] run function arena:maze/exit_${t}`);
+    const ex = mk(`exit_${t}`);
+    ex.cmd('tag @s add escaped');
+    ex.cmd('scoreboard players add #maze_place arena 1');
+    ex.cmd('scoreboard players operation #sec arena = #maze_t arena');
+    ex.cmd('scoreboard players operation #sec arena /= #twenty arena');
+    ex.cmd(`tellraw @a [{"text":"Team ${t.toUpperCase()} escaped the maze: place ","color":"${t === 'green' ? 'green' : t}"},{"score":{"name":"#maze_place","objective":"arena"}},{"text":", "},{"score":{"name":"#sec","objective":"arena"}},{"text":" s"}]`);
+    ex.cmd(`tp @a[team=${t},tag=!companion] ${OVER.cx + 0.5} ${F} ${OVER.cz - 7.5} 180 0`);
+    ex.cmd(`tp @a[team=${t},name=Mira] ${OVER.cx - 2.5} ${F} ${OVER.cz - 7.5} 180 0`);
+    ex.cmd(`tp @a[team=${t},name=Brannock] ${OVER.cx + 3.5} ${F} ${OVER.cz - 7.5} 180 0`);
+    ex.cmd('scoreboard players set #in_match arena 2');
+  });
+  reset.cmd('tag @a remove escaped');
+  reset.cmd('scoreboard players set #maze_place arena 0');
+  reset.cmd('scoreboard players set #maze_t arena 0');
+  return outs;
+}
+
 export function buildAll() {
   const forceload = new Out('forceload', 'all');
   for (const b of Object.values(BOUNDS)) forceload.cmd(`forceload add ${b.x1} ${b.z1} ${b.x2} ${b.z2}`);
-  return [forceload, lobby(), colosseum(), gameover(), stadium(), gates(true), gates(false), podium(), placement(), racePlace()];
+  return [forceload, lobby(), colosseum(), gameover(), stadium(), gates(true), gates(false), podium(), placement(), racePlace(), mazeBuild(), ...mazeMakers()];
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../datapack/data/arena/function/map');
-  fs.mkdirSync(dir, { recursive: true });
+  const base = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../datapack/data/arena/function');
   for (const o of buildAll()) {
+    const dir = path.join(base, o.dir);
+    fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, `${o.name}.mcfunction`), `# Generated by tools/build-map.mjs. Do not edit by hand.\n${o.text()}`);
-    console.log(`${o.name}: ${o.lines.length} commands`);
+    console.log(`${o.dir}/${o.name}: ${o.lines.length} commands`);
   }
 }

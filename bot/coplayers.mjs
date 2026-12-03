@@ -164,6 +164,7 @@ function startAgent(name) {
       if (d.item > 0) {
         log(`buys ${SHOP[d.item].name} (${d.source}), gold ${st.gold}`);
         st.gold -= SHOP[d.item].cost; // corrected below if the server says it failed
+        if (d.item === 5) st.owned.heat = true;
         if (d.item === 2) st.owned.shield = true;
         if (d.item === 3) st.owned.sharp = true;
         bot.chat(`/trigger buy set ${d.item}`);

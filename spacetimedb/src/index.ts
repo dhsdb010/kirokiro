@@ -127,9 +127,9 @@ export const record_event = spacetimedb.reducer(
         break;
       }
       case 'buy': {
-        if (n < 1 || n > 4) throw new SenderError('bad item');
+        if (n < 1 || n > 5) throw new SenderError('bad item');
         const who = cleanName(p);
-        addEvent(ctx, 'buy', `${who} bought ${['a medkit', 'a shield', 'a sharp sword', 'a speed boost'][n - 1]}`, tsMs);
+        addEvent(ctx, 'buy', `${who} bought ${['a medkit', 'a shield', 'a sharp sword', 'a speed boost', 'a heat shield'][n - 1]}`, tsMs);
         break;
       }
       case 'cmd': {

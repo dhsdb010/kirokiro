@@ -8,6 +8,8 @@ scoreboard players set #lobby_cd arena -1
 scoreboard players set #won arena 0
 scoreboard players set #gate arena 0
 scoreboard players set #race arena 0
+scoreboard players set #maze arena 0
+function arena:maze/reset
 tag @a remove finished
 function arena:map/gates_close
 tag @a remove ready

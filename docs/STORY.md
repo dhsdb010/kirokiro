@@ -21,7 +21,7 @@ the mothership.
 
 | Spec item | Status |
 |---|---|
-| Biome-specific gear (heat protection for the desert) | Not built |
+| Biome-specific gear: heat protection for the desert | **Built.** Shop item 5, 90 gold, 5 minutes of fire resistance. Without it, anyone in a run takes half a heart of heat damage every 20 seconds. The AI companions buy it first. Gear for Parts 2 to 5 is not built. |
 | Parts 2 to 5 (badlands, snow, ocean, mothership) and their documents | Not built |
 | Documents dropped by elite zombies, lab terminals | Only Document 01, given as the win reward |
 | The bunker, the extraction zone | Not built |

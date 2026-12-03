@@ -12,6 +12,8 @@ All three zones float at y = 200, so natural terrain never gets in the way. Play
 /function arena:map/colosseum
 /function arena:map/gameover
 /function arena:map/stadium
+/function arena:map/maze
+/function arena:maze/reset        # fill the key chests and arm the traps
 /function arena:lobby/enter       # take everyone to the lobby
 ```
 Building is idempotent: running a function again rebuilds that zone.
@@ -61,11 +63,37 @@ game over -> win or lose, 5 s later: team kills ranked, podium, companions on pe
 | Per-player score signs on the podium | Not built. Results go to chat and the tab list. |
 | Fireworks and banners | Not built |
 | Panathenaic stadium: white marble U, 4 team lanes 3 wide, start gates, finish arch, seating both sides and around the curve | Built and tested. A team race with countdown, closing gates, timer and winner works. The "chase" event is not built. |
-| Giant maze: keys, traps, interactive walls, exit portal | Not built. The reset has nothing to reset for it yet. |
+| Giant maze: 17 x 17 cells, 69 x 69 blocks, walls 4 high, every corridor 3 wide | Built and tested (see "The giant maze" below) |
+| Maze interactive walls: 4 gates opened by levers, 2 stay open, 2 close after 30 s (never on a player) | Built and tested |
+| Maze traps: pressure plates with floor dips (at most 2 deep, one-block steps) and arrow traps | Built and tested. The pit is a dip, so nobody gets stuck. Dispensers are for looks; arrows are spawned by the datapack. |
+| Maze keys: 3 per team in color-coded chests, back in the chest 60 s after taking | Built and tested |
+| Maze exit: a team's door opens only with its own 3 keys, exit pad moves the team and companions to the game over zone | Built and tested |
+| Maze entry for several humans on different teams | Each team has its own start cell. Companions follow the last human who set the team. Keys are carried by humans only. |
 | Spawn rooms "under the seating" | Rooms sit outside the wall instead, with a tunnel into the arena |
 | Companions teleport on "companion pads" at every portal | They are placed beside the player at the team spawn room |
 | One team of one human and two companions | Built. With several humans on different teams, the companions join the last team. |
 
+## The giant maze
+
+Entry: the orange MAZE button in the lobby (4990 202 5028). Build it with `/function arena:map/maze` (needs the forceload first).
+The maze is made from a fixed seed (108), so it is the same every time. `tools/test/maze.test.mjs` proves it is a perfect maze,
+every team can reach the exit, each lever can be reached before its gate, and all 12 key chests are reachable.
+
+| Part | Where |
+|---|---|
+| Team start cells (red, blue, green, yellow) | column 0, rows 2, 6, 10, 14 (west edge, x 5767, z 4975 / 4991 / 5007 / 5023) |
+| Exit cell and exit hall | cell (16, 8), then the hall at x 5835..5843, z 4989..5011 |
+| 4 team doors | x 5843, z centers 4991 (red), 4997 (blue), 5003 (green), 5009 (yellow). 3 wide, 4 tall. |
+| Exit pads behind the doors | x 5846..5848 next to each door |
+| 4 gates and levers | listed in `tools/build-map.mjs` (`MAZE.gates`). Gates 1 and 2 stay open, gates 3 and 4 close after 30 s. |
+| 12 key chests | dead ends, 3 per team color, floor in the team color (`MAZE.keys`) |
+| 6 traps | 3 pit dips and 3 arrow traps in straight corridors (`MAZE.traps`) |
+
+Rules in the datapack (`maze/` functions, generated): keys refill 60 s after a key is taken. A team door needs the human to hold
+3 keys of that color, and uses them up. The exit pad moves the whole team to the game over zone, where RETURN TO LOBBY runs the
+master reset, which closes gates and doors, resets levers, refills keys and re-arms traps.
+
 ## Tests
 - `npm test` includes `tools/test/map.test.mjs`: every opening is at least 3 x 3, every fill fits its loaded area and the size limit, rooms and pens do not overlap.
+- `bot/maze-test.mjs` runs on the server: the MAZE button, lever and gate, a timed gate that will not close on a player, the pit and arrow traps, key refill, wrong and right keys at the door, the exit pad, the reset, and the heat shield. 38 of 38 checks pass.
 - `bot/map-test.mjs` runs on the server with a stand-in player: team carpet, START, teleport with companions, wave pens, podium, RETURN, reset. 21 of 21 checks pass.

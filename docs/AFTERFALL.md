@@ -20,8 +20,8 @@ into what ships by then and what is the roadmap after.
 |---|---|---|---|
 | 1 | Version update | Already on 1.21.11 (see above) | Done |
 | 2 | Companion follow system | **Built and tested** | Done |
-| 3 | Lobby and arena v3 | **Lobby, colosseum, game over zone, teams, ready-up, portal and master reset built and tested** (see `docs/MAP.md`). Stadium and maze not built. | Partly done |
-| 4 | Economy, shop, enhancement | Gold, a 4-item shop and AI shopping built. Enhancement bench and meta-currency not started. | Partly |
+| 3 | Lobby and arena v3 | **All three zones built and tested**: lobby, colosseum, Panathenaic stadium, giant maze, game over zone, teams, ready-up, portal and master reset (see `docs/MAP.md`). Missing: spectator ring, per-player score signs, fireworks, the chase event. | Done, with small gaps |
+| 4 | Economy, shop, enhancement | Gold, a 5-item shop (including the desert heat shield) and AI shopping built. Enhancement bench and meta-currency not started. | Partly |
 | 5 | Bunker base | Not started | No |
 | 6 | Extraction zone | Not started | No |
 | 7 | Story parts 1 to 5 | **Part 1 slice built and tested** (arrival, Document 01, journal). Parts 2 to 5 not started. See `docs/STORY.md`. | Part 1 only |
