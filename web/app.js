@@ -270,6 +270,8 @@ async function boot() {
   const staticReplay = document.querySelector('meta[name="arena-mode"]')?.getAttribute('content') === 'replay';
   if (staticReplay || new URLSearchParams(location.search).has('replay')) return startReplay();
   wireVotes();
+  // ?sse=1 skips the database socket and reads the bridge stream only (useful behind a tunnel that does not forward port 3000)
+  if (new URLSearchParams(location.search).has('sse')) return startSse();
   try {
     const cfg = (await (await fetch('/api/config')).json()).stdb;
     if (!cfg) throw new Error('no db');

@@ -31,3 +31,8 @@ Datapack prints with `say`. The bridge reads only lines containing `[ZG]`.
 - Agents have no RCON and no admin commands. They never read player chat. Their chat lines come from fixed lists in `bot/agent-brain.mjs`.
 - Only server-made `[ZG]` lines are game events. A `[ZG]` line inside player chat (`<Name> ...`) is ignored by the parser.
 - A model may buy only what it can afford. Shop costs in `bot/agent-brain.mjs` must match `datapack/data/arena/function/shop/`.
+
+## Map and maze
+- The map is generated code. Change `tools/build-map.mjs`, run `npm run map`, commit the output. Never edit `map/` or `maze/` functions by hand.
+- Every opening a player or companion passes is at least 3 wide and 3 tall. Pits are shallow dips. Gates never close on a player. `npm test` checks these.
+- A companion must never be able to get stuck for good.

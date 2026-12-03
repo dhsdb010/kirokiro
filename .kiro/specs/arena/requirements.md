@@ -45,3 +45,26 @@ Category: Frankenstein (datapack + real-time database + LLM). Matches what is bu
 3. Kills SHALL pay gold. A shop with 4 items SHALL be bought with `/trigger buy set N`, for humans and AI alike.
 4. AI co-players SHALL join as normal players, choose a stance and a purchase from fixed lists, and never run commands.
 5. A `[ZG]` line typed in player chat SHALL NOT be treated as a game event.
+
+## R9. AFTERFALL game structure
+1. The game SHALL have a lobby (teams by carpet, ready-up with a 30 second countdown, a START button, a portal), a colosseum run, a stadium race, a giant maze, a game over zone with a podium, and a spectator ring.
+2. Every corridor, gate and door a player or companion must pass SHALL be at least 3 wide and 3 tall. A test SHALL check this.
+3. One master reset SHALL return everyone, companions included, to the lobby and clear teams, mobs, gates, doors, keys, traps and ready flags.
+4. The shop SHALL sell 5 items by `/trigger buy set 1..5`, including a desert heat shield. Without fire resistance a player in a run SHALL take half a heart of heat damage every 20 seconds.
+
+## R10. AI companions (follow mode)
+1. A companion SHALL walk the player's recorded trail, beside and behind the player, and never plan its own route.
+2. A companion SHALL hit the target its player hits, guard its player when the player is hurt, and never start a fight on its own.
+3. A companion more than 20 blocks behind, or stuck for 3 seconds, SHALL teleport to the player. It SHALL follow its player through a dimension change.
+4. A companion SHALL have no RCON and no admin command, SHALL never read player chat, and SHALL pick only from fixed lists (4 stances, shop items 0..5).
+5. A companion SHALL report its status to the dashboard. The bridge SHALL accept only the two companion names, fixed stances, doings and sources, number ranges, the same machine, and the shared token.
+
+## R11. The giant maze
+1. The maze SHALL be a perfect maze from a fixed seed. Every team start SHALL reach the exit. Every lever SHALL be reachable before its gate. All 12 key chests SHALL be reachable.
+2. 4 gates SHALL be opened by levers. 2 stay open, 2 close again after 30 seconds and SHALL NOT close on someone standing in them.
+3. Traps SHALL never leave anyone stuck: pits are dips at most 3 deep with one-block steps.
+4. A team door SHALL open only with 3 keys of that team's color, and use them up. A taken key SHALL come back in its chest after 60 seconds.
+
+## R12. Story, Part 1
+1. A run SHALL start with an arrival title and log lines. Winning SHALL give Document 01. `/trigger journal set 1` SHALL list what is found. A win SHALL end with the ending card.
+2. All story text SHALL be fixed in the datapack. No model writes any of it.

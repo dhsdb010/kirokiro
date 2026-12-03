@@ -43,3 +43,11 @@ A new wave or round start clears votes (one vote window per wave).
 - Unit: parser (including malformed lines), commands, director reply parsing, state folding, RCON packets, fake RCON server.
 - Integration: dashboard vote -> reducer -> bridge -> fake RCON.
 - Soak: Director against a hostile fake LLM; every queued command must be allowlisted.
+
+## AFTERFALL additions
+- `tools/build-map.mjs` writes the map and maze as datapack functions (`map/`, `maze/`). Tests in `tools/test/`.
+- `datapack/.../lobby`, `match`, `race`, `maze`, `shop`, `heat`, `story`, `spectate`, `fx`, `companion`: hand-written game logic. `map/` and `maze/` are generated.
+- `bot/` holds the companions: `agent-brain.mjs` (stance and shop decisions), `follow.mjs` (trail, formation, rescue, targets), `coplayers.mjs` (the mineflayer runner). Pure logic is unit tested. Live tests drive a stand-in player.
+- Companions teleport through the datapack: they set `/trigger rescue`, and `companion/rescue` moves only the two named companions to the nearest human, in that human's dimension.
+- Companion reports go to `POST /api/agent` on the bridge, then to the `agent` table, then to the dashboard card.
+- Server: Minecraft 1.21.11 in offline mode behind a whitelist, bound to the server's own address, reached through an SSH tunnel.

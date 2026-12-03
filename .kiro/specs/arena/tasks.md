@@ -22,3 +22,15 @@
 - [ ] Look at the dashboard in a browser
 - [ ] Record the video
 - [ ] Submit on Devpost
+
+## AFTERFALL (built after the first submission plan)
+- [x] Zombies-style run: gear tiers, supply drops, final boss with enrage, win and lose
+- [x] AI companions: follow mode, trail and formation, catch-up teleport, portals, combat rules
+- [x] Shop with 5 items and AI shopping, desert heat
+- [x] Lobby, colosseum, stadium race, giant maze, game over zone, spectator ring, fireworks, master reset
+- [x] Map generator and tests (3 wide, 3 tall, solvable maze)
+- [x] Story Part 1: arrival, Document 01, journal, ending card
+- [x] Dashboard: AI companions panel, validated reports, replay
+- [x] Closed the chat spoofing hole in the log parser
+- [ ] Story Parts 2 to 5, bunker, extraction zone, weapon enhancement, chase event, per-player score signs
+- [ ] Test with a person playing beside the companions
