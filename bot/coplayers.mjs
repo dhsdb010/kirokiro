@@ -8,7 +8,7 @@
 // Env: AGENTS="Mira,Brannock"  MC_PORT=25570  MC_VERSION=1.21.11  LLM_URL LLM_API_KEY LLM_MODEL
 import mineflayer from 'mineflayer';
 import pf from 'mineflayer-pathfinder';
-import { decideStance, pickLine, PERSONAS } from './agent-brain.mjs';
+import { decideStance, decidePurchase, pickLine, PERSONAS, SHOP } from './agent-brain.mjs';
 
 const { pathfinder, Movements, goals } = pf;
 const NAMES = (process.env.AGENTS ?? 'Mira,Brannock').split(',').map((s) => s.trim()).filter((n) => PERSONAS[n]);
@@ -22,7 +22,10 @@ let stopping = false;
 function startAgent(name) {
   const bot = mineflayer.createBot({ host: '127.0.0.1', port: PORT, username: name, version: VERSION });
   bot.loadPlugin(pathfinder);
-  const st = { stance: 'stick_with_player', decideAt: 0, attackAt: 0, sayAt: {}, eating: false, hurtSaid: false };
+  const st = {
+    stance: 'stick_with_player', decideAt: 0, attackAt: 0, sayAt: {}, eating: false, hurtSaid: false,
+    gold: 0, owned: {}, shopAt: 0,
+  };
   const log = (...a) => console.log(`[${name}]`, ...a);
 
   const say = (kind, delay = 0) => {
@@ -97,6 +100,21 @@ function startAgent(name) {
 
     // Eat on your own when hurt and no enemy is close, whatever the stance.
     if (bot.health < 13 && !st.eating && !hs.some((e) => dist(e) < 6)) void heal();
+    // Shop with the same /trigger a human uses, only when no enemy is close. The model picks an item number.
+    if (now >= st.shopAt && !st.eating && !hs.some((e) => dist(e) < 10)) {
+      st.shopAt = now + 8000;
+      const d = await decidePurchase({
+        gold: st.gold, hp: bot.health ?? 20, hasFood: !!food(), bossAlive: bossBar(), owned: st.owned, persona: name,
+      });
+      if (d.item > 0) {
+        log(`buys ${SHOP[d.item].name} (${d.source}), gold ${st.gold}`);
+        st.gold -= SHOP[d.item].cost; // corrected below if the server says it failed
+        if (d.item === 2) st.owned.shield = true;
+        if (d.item === 3) st.owned.sharp = true;
+        bot.chat(`/trigger buy set ${d.item}`);
+      }
+    }
+
     if (bot.health <= 8 && !st.hurtSaid) { st.hurtSaid = true; say('hurt'); }
     if (bot.health > 14) st.hurtSaid = false;
 
@@ -141,6 +159,12 @@ function startAgent(name) {
   // Only server-made [ZG] lines trigger chatter. Player chat is never read.
   bot.on('messagestr', (msg) => {
     let m;
+    if (/^<[^<>\s]+>/.test(msg)) return; // player chat is never read
+    // Track our own gold from the server's gold lines. A run starts everyone with 100.
+    const g = new RegExp(`\\[ZG\\] gold p=${name} a=(\\d{1,5})\\b`).exec(msg);
+    if (g) st.gold += Number(g[1]);
+    else if (/\[ZG\] round state=start/.test(msg)) { st.gold = 100; st.owned = {}; }
+    else if (/Not enough gold/.test(msg)) { st.gold = 0; st.owned = {}; } // our count was off: wait for more kills
     if ((m = /\[ZG\] wave n=(\d+)/.exec(msg))) say(Number(m[1]) === 5 ? 'boss' : 'wave', 1000);
     else if (/\[ZG\] round state=win/.test(msg)) say('win', 1500);
     else if (new RegExp(`\\[ZG\\] kill p=${name}\\b`).test(msg) && Math.random() < 0.2) say('kill');

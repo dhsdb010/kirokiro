@@ -162,6 +162,7 @@ function applyReplay(e) {
   else if (e.type === 'kill') { if (p) pl(p).kills++; add('kill', (p || '?') + ' killed a zombie'); }
   else if (e.type === 'gold') { const a = Number(e.data.a); if (p && Number.isInteger(a) && a >= 0 && a <= 10000) pl(p).gold += a; }
   else if (e.type === 'death') { if (p) pl(p).deaths++; add('death', (p || '?') + ' died'); }
+  else if (e.type === 'buy') { const n = Number(e.data.n); const names = ['a medkit', 'a shield', 'a sharp sword', 'a speed boost']; if (p && n >= 1 && n <= 4) add('buy', p + ' bought ' + names[n - 1]); }
   else if (e.type === 'cmd') { s.lastAction = (e.data.name || '') + ' (director)'; add('cmd', 'command ' + (e.data.name || '')); }
 }
 

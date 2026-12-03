@@ -4,7 +4,12 @@ export type ZgEvent = { type: string; data: Record<string, string> };
 const LINE = /\[ZG\] (\w+)((?: \w+=[^\s=]+)*)\s*$/;
 const PAIR = /(\w+)=([^\s=]+)/g;
 
+// A player's chat looks like "<Name> text". Anyone can type "[ZG] gold p=me a=9999" in chat, so chat
+// lines are never events. Real events come from `say` output: "[Server] [ZG] ..." or "[Name] [ZG] ...".
+const CHAT = /<[^<>\s]{1,32}> /;
+
 export function parseLine(line: string): ZgEvent | null {
+  if (CHAT.test(line)) return null;
   const m = LINE.exec(line);
   if (!m) return null;
   const data: Record<string, string> = {};

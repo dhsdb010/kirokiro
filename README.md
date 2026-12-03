@@ -62,3 +62,18 @@ SOAK_SECONDS=60 DIRECTOR_MS=100 npm run soak   # Director vs a hostile fake LLM
 
 ## Layout
 `datapack/` Minecraft, `bridge/` Node (log tail, parser, RCON, Director), `spacetimedb/` database module, `web/` dashboard, `replay/` sample round.
+
+## AI co-players and the shop
+Two AI teammates, **Mira** (aggressive scout) and **Brannock** (steady guardian), join the arena as real players and fight beside you. See `docs/STRUCTURE.md` for how the game is built and what is new.
+
+- **The run:** 5 waves of zombies that gear up (leather, iron, diamond), supply drops, and a final boss on wave 5 with a boss bar. At half health the boss enrages and calls 3 more zombies. Kill it to win. 12 team deaths lose the run.
+- **Gold and shop:** every kill pays gold. Everyone, human or AI, buys with `/trigger buy set N`: 1 medkit (80), 2 shield (120), 3 sharp sword (200), 4 speed boost (100). The sidebar shows wave, zombies left, team deaths and boss health.
+- **How the AI plays:** it picks a stance (stick with the player, hunt, focus the boss, retreat and heal) and an item to buy from fixed lists. Code does the moving and fighting. Chat lines come from fixed lists. Without an `LLM_API_KEY` a simple rule picks.
+- **Safety:** the AI has no RCON and no admin commands. It never reads player chat. A `[ZG]` line typed in chat is ignored by the bridge, so nobody can fake kills or gold.
+
+```bash
+# on the server
+systemctl --user start arena-agents     # Mira and Brannock join
+/function arena:start                   # in the game
+```
+The arena server listens on the server's own address only. Reach it with an SSH tunnel (`-L 25570:127.0.0.1:25570 -L 8787:127.0.0.1:8787`) and join `localhost:25570`.

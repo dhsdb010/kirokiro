@@ -25,3 +25,9 @@ Datapack prints with `say`. The bridge reads only lines containing `[ZG]`.
 - Every parser or command rule gets a unit test. Tests run on save (hook).
 - Secrets come from env vars. Never commit them.
 - Keep it small: one board, four commands.
+
+## AI co-players (hard rules)
+- The model picks only from fixed lists: one stance (`stick_with_player`, `hunt_nearest`, `focus_boss`, `retreat_heal`) and one shop item number 0..4. Anything else falls back to a plain rule.
+- Agents have no RCON and no admin commands. They never read player chat. Their chat lines come from fixed lists in `bot/agent-brain.mjs`.
+- Only server-made `[ZG]` lines are game events. A `[ZG]` line inside player chat (`<Name> ...`) is ignored by the parser.
+- A model may buy only what it can afford. Shop costs in `bot/agent-brain.mjs` must match `datapack/data/arena/function/shop/`.

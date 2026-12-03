@@ -1,6 +1,8 @@
 // Round state folded from events. Same reducer feeds live mode and replay mode (R4.3).
 import type { ZgEvent } from './parser.ts';
 
+export const SHOP_NAMES = ['a medkit', 'a shield', 'a sharp sword', 'a speed boost'];
+
 export type FeedItem = { ts: number; type: string; text: string };
 export type State = {
   wave: number;
@@ -57,6 +59,12 @@ export function applyEvent(s: State, e: ZgEvent, ts = Date.now()): State {
       if (p) player(s, p).deaths++;
       push(s, 'death', `${p ?? '?'} died`, ts);
       break;
+    case 'buy': {
+      const n = Number(e.data.n);
+      if (p && Number.isInteger(n) && n >= 1 && n <= 4) push(s, 'buy', `${p} bought ${SHOP_NAMES[n - 1]}`, ts);
+      else s.skipped++;
+      break;
+    }
     case 'cmd':
       s.lastAction = e.data.name ?? '';
       push(s, 'cmd', `command ${e.data.name ?? ''}`.trim(), ts);

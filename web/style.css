@@ -22,7 +22,7 @@ button:focus-visible { outline:2px solid var(--red); outline-offset:2px; }
 .muted { color:var(--dim); margin-top:8px; min-height:1.5em; }
 ul { list-style:none; margin:0; padding:0; max-height:300px; overflow:auto; }
 li { padding:3px 0; border-bottom:1px dashed var(--line); }
-li.kill { color:var(--fg); } li.death { color:var(--red); } li.wave { color:#ffd166; } li.cmd { color:#9bb7ff; }
+li.kill { color:var(--fg); } li.death { color:var(--red); } li.wave { color:#ffd166; } li.cmd { color:#9bb7ff; } li.buy { color:#ffb86b; }
 @media (prefers-reduced-motion: no-preference) { .num { animation:pulse 3s ease-in-out infinite; } }
 @keyframes pulse { 50% { text-shadow:0 0 28px #ff4d4dcc; } }
 

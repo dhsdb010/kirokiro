@@ -4,6 +4,12 @@ scoreboard objectives add arena dummy
 # Kills are counted by advancement arena:kill_arena_zombie (arena zombies only), not a scoreboard.
 scoreboard objectives remove arena_zk
 scoreboard objectives add arena_deaths deathCount
+# Gold per player, the shop trigger (/trigger buy set 1..4), and the sidebar.
+scoreboard objectives add arena_gold dummy
+scoreboard objectives add buy trigger
+scoreboard objectives add arena_hud dummy {"text":"ZOMBIES RUN","color":"red"}
+scoreboard objectives setdisplay sidebar arena_hud
+scoreboard objectives setdisplay list arena_gold
 
 # #state: 0 = stopped, 1 = running      #wave: current wave      #delay: ticks before next wave
 # #tier: zombie gear tier 1..4          #deaths: team deaths this round

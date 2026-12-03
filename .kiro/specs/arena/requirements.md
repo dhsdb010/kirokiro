@@ -38,3 +38,10 @@ Category: Frankenstein (datapack + real-time database + LLM). Matches what is bu
 ## R7. Delivery
 1. README, `DEMO.md`, and a replay mode a judge can run with Node only.
 2. The write-up SHALL name the Kiro features used.
+
+## R8. Zombies-style run and AI co-players
+1. A run SHALL have 5 waves of `2 + wave` zombies with gear tiers, a final boss on wave 5, win on boss kill and lose at 12 team deaths.
+2. The final boss SHALL enrage once at half health and call 3 zombies.
+3. Kills SHALL pay gold. A shop with 4 items SHALL be bought with `/trigger buy set N`, for humans and AI alike.
+4. AI co-players SHALL join as normal players, choose a stance and a purchase from fixed lists, and never run commands.
+5. A `[ZG]` line typed in player chat SHALL NOT be treated as a game event.

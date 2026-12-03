@@ -13,6 +13,24 @@ test('parser: real log line', () => {
 test('parser: line with player prefix and no pairs', () => {
   assert.deepEqual(parseLine('[Steve] [ZG] death'), { type: 'death', data: {} });
 });
+test('parser: a [ZG] line typed in player chat is ignored (no spoofing)', () => {
+  assert.equal(parseLine('[20:11:37] [Server thread/INFO]: [Not Secure] <Eve> [ZG] gold p=Eve a=9999'), null);
+  assert.equal(parseLine('[Not Secure] <Eve> hello [ZG] kill p=Eve w=1'), null);
+  // the same text made by the server itself still counts
+  assert.deepEqual(parseLine('[Not Secure] [Mira] [ZG] kill p=Mira w=2'), { type: 'kill', data: { p: 'Mira', w: '2' } });
+  assert.deepEqual(parseLine('[Not Secure] [Rcon] [ZG] round state=win'), { type: 'round', data: { state: 'win' } });
+});
+
+test('state: buy events are range checked', () => {
+  const s = initialState();
+  applyEvent(s, { type: 'buy', data: { p: 'Mira', n: '2' } }, 1);
+  applyEvent(s, { type: 'buy', data: { p: 'Mira', n: '9' } }, 2);
+  applyEvent(s, { type: 'buy', data: { n: '1' } }, 3);
+  assert.equal(s.feed.filter((f) => f.type === 'buy').length, 1);
+  assert.equal(s.feed.at(-1).text, 'Mira bought a shield');
+  assert.equal(s.skipped, 2);
+});
+
 test('parser: junk returns null', () => {
   assert.equal(parseLine('hello world'), null);
   assert.equal(parseLine('[ZG] kill p=a b'), null);

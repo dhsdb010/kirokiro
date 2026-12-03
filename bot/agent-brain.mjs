@@ -29,6 +29,61 @@ export const PERSONAS = {
   },
 };
 
+// The shop. Same four items a human buys with /trigger buy set N. Costs must match the datapack.
+export const SHOP = {
+  1: { name: 'medkit', cost: 80 },
+  2: { name: 'shield', cost: 120 },
+  3: { name: 'sharp', cost: 200 },
+  4: { name: 'speed', cost: 100 },
+};
+
+// ctx: { gold, hp, hasFood, bossAlive, owned: { shield, sharp } }. Returns 0 (buy nothing) or 1..4.
+export function heuristicPurchase(ctx) {
+  const can = (n) => ctx.gold >= SHOP[n].cost;
+  if ((!ctx.hasFood || ctx.hp < 12) && can(1)) return 1;
+  if (!ctx.owned?.shield && can(2)) return 2;
+  if (!ctx.owned?.sharp && can(3)) return 3;
+  if (ctx.bossAlive && can(4)) return 4;
+  return 0;
+}
+
+// Strict parse: {"item": 0..4}. Anything else is null.
+export function parseItem(text) {
+  try {
+    const m = /\{[^{}]*\}/.exec(String(text));
+    if (!m) return null;
+    const j = JSON.parse(m[0]);
+    return Number.isInteger(j.item) && j.item >= 0 && j.item <= 4 ? j.item : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function decidePurchase(ctx, env = process.env, fetchFn = fetch) {
+  const fallback = heuristicPurchase(ctx);
+  if (!env.LLM_API_KEY || !env.LLM_URL) return { item: fallback, source: 'heuristic' };
+  try {
+    const prompt =
+      `You are ${ctx.persona ?? 'an AI teammate'} in a Minecraft zombie run. Gold ${ctx.gold}, health ${ctx.hp}/20, ` +
+      `food in pack: ${ctx.hasFood}, boss alive: ${ctx.bossAlive}, own shield: ${!!ctx.owned?.shield}, own sharp sword: ${!!ctx.owned?.sharp}. ` +
+      `Shop: 1 medkit 80, 2 shield 120, 3 sharp sword 200, 4 speed boost 100, 0 buy nothing. ` +
+      `Reply ONLY with JSON like {"item":2}.`;
+    const r = await fetchFn(env.LLM_URL, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${env.LLM_API_KEY}` },
+      body: JSON.stringify({ model: env.LLM_MODEL ?? 'gpt-4o-mini', messages: [{ role: 'user', content: prompt }], max_tokens: 20 }),
+      signal: AbortSignal.timeout(6000),
+    });
+    const j = await r.json();
+    const item = parseItem(j?.choices?.[0]?.message?.content ?? '');
+    // The model may pick only something it can afford. Otherwise the rule decides.
+    if (item === null || (item > 0 && ctx.gold < SHOP[item].cost)) return { item: fallback, source: 'heuristic' };
+    return { item, source: 'model' };
+  } catch {
+    return { item: fallback, source: 'heuristic' };
+  }
+}
+
 export function pickLine(persona, kind, rand = Math.random) {
   const list = PERSONAS[persona]?.lines?.[kind];
   if (!list || list.length === 0) return null;
