@@ -7,6 +7,9 @@ scoreboard objectives add arena_deaths deathCount
 # Gold per player, the shop trigger (/trigger buy set 1..4), and the sidebar.
 scoreboard objectives add arena_gold dummy
 scoreboard objectives add buy trigger
+# Companion help: /trigger rescue set 1, and a cooldown so it cannot be spammed.
+scoreboard objectives add rescue trigger
+scoreboard objectives add arena_cd dummy
 scoreboard objectives add arena_hud dummy {"text":"ZOMBIES RUN","color":"red"}
 scoreboard objectives setdisplay sidebar arena_hud
 scoreboard objectives setdisplay list arena_gold

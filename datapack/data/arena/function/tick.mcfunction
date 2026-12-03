@@ -14,6 +14,16 @@ execute store result storage arena:tmp g int 1 run scoreboard players get #gold 
 # 사망 이벤트 (death events): one line per death, and the team death count goes up
 execute as @a[scores={arena_deaths=1..}] run function arena:event/death
 
+# AI companions: mark them by name, answer rescue requests, and bring them through portals.
+# (A name is only usable by a whitelisted account, so a stranger cannot pose as a companion.)
+tag @a[name=Mira,tag=!companion] add companion
+tag @a[name=Brannock,tag=!companion] add companion
+scoreboard players enable @a rescue
+scoreboard players set @a[tag=!companion,scores={rescue=1..}] rescue 0
+scoreboard players remove @a[scores={arena_cd=1..}] arena_cd 1
+execute as @a[tag=companion,scores={rescue=1..}] run function arena:companion/rescue
+execute as @a[tag=companion] at @s unless entity @a[tag=!companion,distance=..300] if entity @a[tag=!companion,gamemode=!spectator] run function arena:companion/rescue
+
 # Shop: everyone may use the buy trigger. Humans and AI co-players share it.
 scoreboard players enable @a buy
 execute as @a[scores={buy=1..}] run function arena:shop/handle

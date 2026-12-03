@@ -9,11 +9,14 @@
 import mineflayer from 'mineflayer';
 import pf from 'mineflayer-pathfinder';
 import { decideStance, decidePurchase, pickLine, PERSONAS, SHOP } from './agent-brain.mjs';
+import { Trail, StuckTracker, formationTarget, shouldRescue, chooseTarget, GAP, SIDE, FAR_LIMIT } from './follow.mjs';
 
 const { pathfinder, Movements, goals } = pf;
 const NAMES = (process.env.AGENTS ?? 'Mira,Brannock').split(',').map((s) => s.trim()).filter((n) => PERSONAS[n]);
 const PORT = Number(process.env.MC_PORT ?? 25570);
 const VERSION = process.env.MC_VERSION ?? '1.21.11';
+// follow = walk the player's breadcrumb trail in formation (default). squad = old free-roaming pathfinder mode.
+const MODE = process.env.MODE === 'squad' ? 'squad' : 'follow';
 const SWORDS = ['netherite_sword', 'diamond_sword', 'iron_sword', 'stone_sword', 'wooden_sword'];
 const FOOD = ['golden_apple', 'cooked_beef'];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -25,6 +28,7 @@ function startAgent(name) {
   const st = {
     stance: 'stick_with_player', decideAt: 0, attackAt: 0, sayAt: {}, eating: false, hurtSaid: false,
     gold: 0, owned: {}, shopAt: 0,
+    trail: new Trail(), stuck: new StuckTracker(), rescueAt: 0, playerTarget: null, humanSwingAt: 0, defendAt: 0,
   };
   const log = (...a) => console.log(`[${name}]`, ...a);
 
@@ -77,6 +81,56 @@ function startAgent(name) {
     bot.pathfinder.setGoal(new goals.GoalFollow(entity, range), true);
   }
 
+  const stopMoving = () => { for (const c of ['forward', 'sprint', 'jump']) bot.setControlState(c, false); };
+
+  // Walk straight at a point. Jump when blocked. No route planning: the point is on the player's own trail.
+  function steerTo(pos, { sprint = false, stopDist = 0.8 } = {}) {
+    const me = bot.entity.position;
+    const dx = pos.x - me.x;
+    const dz = pos.z - me.z;
+    if (Math.hypot(dx, dz) < stopDist) { stopMoving(); return; }
+    bot.look(Math.atan2(-dx, -dz), 0, true);
+    bot.setControlState('forward', true);
+    bot.setControlState('sprint', sprint);
+    bot.setControlState('jump', bot.entity.isCollidedHorizontally || pos.y - me.y > 0.8);
+  }
+
+  // Follow mode: stand on the player's trail, beside and behind. Fight what the player fights.
+  // Returns the enemy to hit this tick, or null.
+  function followMove(hs, hu, now) {
+    if (!hu) {
+      // No human to follow (a lobby or a test): fight what is near, otherwise wait.
+      const t = nearest(hs);
+      if (t) { steerTo(t.position, { sprint: true, stopDist: 2.2 }); return t; }
+      stopMoving();
+      return null;
+    }
+    st.trail.push(hu.position);
+    const me = bot.entity.position;
+    const dHuman = dist(hu);
+    const spot = formationTarget(st.trail.points, hu.position, GAP, SIDE[name] ?? 1.6);
+    st.stuck.update(me, Math.hypot(spot.x - me.x, spot.z - me.z) > 1.5, now);
+    if (shouldRescue({ distToHuman: dHuman, stuckMs: st.stuck.stuckMs(now), sinceRescueMs: now - st.rescueAt })) {
+      st.rescueAt = now;
+      log(`rescue (${dHuman > FAR_LIMIT ? 'far' : 'stuck'})`);
+      st.trail.clear();
+      st.stuck.reset(now);
+      stopMoving();
+      bot.chat('/trigger rescue set 1'); // the datapack teleports us to the player's side
+      return null;
+    }
+    const target = chooseTarget({
+      stance: st.stance,
+      enemies: hs.map((e) => ({ id: e.id, pos: e.position, boss: isBoss(e), ent: e })),
+      human: hu.position,
+      playerTargetId: st.playerTarget && now - st.playerTarget.at < 8000 ? st.playerTarget.id : null,
+      defendActive: now - st.defendAt < 3000,
+    });
+    if (target) { steerTo(target.pos, { sprint: true, stopDist: 2.2 }); return target.ent; }
+    steerTo(spot, { sprint: dHuman > 4.5, stopDist: 0.9 });
+    return null;
+  }
+
   async function step() {
     if (!bot.entity) return;
     const hs = hostiles();
@@ -119,7 +173,10 @@ function startAgent(name) {
     if (bot.health > 14) st.hurtSaid = false;
 
     let target = null;
-    if (st.stance === 'retreat_heal') {
+    if (MODE === 'follow') {
+      if (st.stance === 'retreat_heal') void heal();
+      target = followMove(hs, hu, now);
+    } else if (st.stance === 'retreat_heal') {
       void heal();
       if (hu) follow(hu, 3);
     } else if (st.stance === 'stick_with_player' && hu) {
@@ -147,11 +204,23 @@ function startAgent(name) {
     mv.canDig = false; // never break blocks
     mv.allowSprinting = true;
     bot.pathfinder.setMovements(mv);
-    log(`joined (${PERSONAS[name].style})`);
+    log(`joined (${PERSONAS[name].style}) mode=${MODE}`);
+    // What the player attacks becomes our target. When the player is hurt we defend.
+    bot.on('entitySwingArm', (e) => {
+      if (e !== bot.entity && e.type === 'player' && !isAgent(e.username)) st.humanSwingAt = Date.now();
+    });
+    bot.on('entityHurt', (e) => {
+      const now = Date.now();
+      if (e.type === 'player' && !isAgent(e.username)) { st.defendAt = now; return; }
+      if (e.name === 'zombie' && now - st.humanSwingAt < 600) {
+        const hu = nearest(humans());
+        if (hu && e.position.distanceTo(hu.position) < 6) st.playerTarget = { id: e.id, at: now };
+      }
+    });
     setInterval(() => { void equipBest(); }, 3000);
     const loop = async () => {
       try { await step(); } catch (e) { log('step error', e.message); }
-      if (!stopping) setTimeout(loop, 300);
+      if (!stopping) setTimeout(loop, 150);
     };
     loop();
   });
