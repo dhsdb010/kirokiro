@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AFTERFALL: boss model preview</title>
+<style>
+  :root { --bg:#0b0a10; --fg:#b6f2c0; --dim:#5d7a63; --line:#24323a; --red:#ff4d4d; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.5 ui-monospace,Menlo,Consolas,monospace; }
+  header { padding:16px 24px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; }
+  h1 { margin:0; font-size:18px; letter-spacing:.2em; }
+  main { display:flex; gap:24px; padding:20px 24px; flex-wrap:wrap; }
+  canvas { background:#12111a; border:1px solid var(--line); }
+  .side { min-width:240px; }
+  button { background:transparent; color:var(--fg); border:1px solid var(--fg); padding:6px 10px; font:inherit; margin:0 6px 6px 0; cursor:pointer; }
+  button.on { background:#3cff7a33; }
+  button:focus-visible { outline:2px solid var(--red); outline-offset:2px; }
+  .dim { color:var(--dim); }
+  #state { font-size:22px; color:var(--red); letter-spacing:.15em; }
+</style>
+</head>
+<body>
+<header><h1>ROTGUT THE GRAVEDIGGER</h1><span class="dim">boss model and animation preview</span></header>
+<main>
+  <canvas id="c" width="720" height="620" aria-label="The boss model in the selected animation"></canvas>
+  <div class="side">
+    <div class="dim">STATE</div>
+    <div id="state">idle</div>
+    <div id="tick" class="dim">tick 0</div>
+    <p id="buttons"></p>
+    <p class="dim">The same parts, poses and timings the datapack plays in the game. Drawn here from <code>web/rig/rotgut.json</code>, which <code>tools/build-rig.mjs</code> writes from <code>tools/rigs/rotgut.mjs</code>. The game client renders the resource pack textures; this view uses flat colours.</p>
+  </div>
+</main>
+<script src="boss.js"></script>
+</body>
+</html>
