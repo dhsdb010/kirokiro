@@ -64,15 +64,20 @@ test('rescue: far or stuck, with a cooldown', () => {
   assert.equal(shouldRescue({ distToHuman: 50, stuckMs: 9000, sinceRescueMs: 1000 }), false);
 });
 
-test('target: the player\'s target first, then who hurt the player, then the stance rule', () => {
+test('target: only the player\'s target, a guard duty, or self-defence. Never a fight of its own', () => {
   const human = { x: 0, y: 64, z: 0 };
-  const e = (id, x, boss = false) => ({ id, pos: { x, y: 64, z: 0 }, boss });
-  const enemies = [e(1, 3), e(2, 9), e(3, 12, true)];
-  assert.equal(chooseTarget({ stance: 'stick_with_player', enemies, human, playerTargetId: 2 }).id, 2);
-  assert.equal(chooseTarget({ stance: 'stick_with_player', enemies, human }).id, 1);
-  assert.equal(chooseTarget({ stance: 'stick_with_player', enemies: [e(2, 9)], human }), null); // beyond the leash
-  assert.equal(chooseTarget({ stance: 'hunt_nearest', enemies: [e(2, 9)], human }).id, 2);
-  assert.equal(chooseTarget({ stance: 'focus_boss', enemies, human }).id, 3);
-  assert.equal(chooseTarget({ stance: 'retreat_heal', enemies, human, playerTargetId: 1, defendActive: true }), null);
-  assert.equal(chooseTarget({ stance: 'stick_with_player', enemies: [e(5, 5)], human, defendActive: true }).id, 5);
+  const self = { x: -3, y: 64, z: 0 };
+  const e = (id, x) => ({ id, pos: { x, y: 64, z: 0 } });
+  const enemies = [e(1, 3), e(2, 9), e(3, 12)];
+  // what the player is hitting comes first
+  assert.equal(chooseTarget({ stance: 'hunt_nearest', enemies, human, self, playerTargetId: 2 }).id, 2);
+  // enemies near the player, but the player is not fighting and not hurt: stay in formation
+  for (const stance of ['stick_with_player', 'hunt_nearest', 'focus_boss']) assert.equal(chooseTarget({ stance, enemies, human, self }), null);
+  // the player is hurt: hit the nearest enemy to the player
+  assert.equal(chooseTarget({ stance: 'stick_with_player', enemies, human, self, defendActive: true }).id, 1);
+  assert.equal(chooseTarget({ stance: 'stick_with_player', enemies: [e(2, 9)], human, self, defendActive: true }), null); // too far to guard
+  // self-defence: an enemy right beside the companion
+  assert.equal(chooseTarget({ stance: 'stick_with_player', enemies: [e(7, -4.5)], human, self }).id, 7);
+  // healing companions fight nothing
+  assert.equal(chooseTarget({ stance: 'retreat_heal', enemies, human, self, playerTargetId: 1, defendActive: true }), null);
 });

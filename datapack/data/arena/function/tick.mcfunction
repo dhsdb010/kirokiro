@@ -24,6 +24,10 @@ scoreboard players remove @a[scores={arena_cd=1..}] arena_cd 1
 execute as @a[tag=companion,scores={rescue=1..}] run function arena:companion/rescue
 execute as @a[tag=companion] at @s unless entity @a[tag=!companion,distance=..300] if entity @a[tag=!companion,gamemode=!spectator] run function arena:companion/rescue
 
+# Lobby loop (teams, ready-up, countdown) and the game over loop (return button)
+execute if score #in_match arena matches 0 run function arena:lobby/tick
+execute if score #in_match arena matches 2 run function arena:match/gameover_tick
+
 # Shop: everyone may use the buy trigger. Humans and AI co-players share it.
 scoreboard players enable @a buy
 execute as @a[scores={buy=1..}] run function arena:shop/handle

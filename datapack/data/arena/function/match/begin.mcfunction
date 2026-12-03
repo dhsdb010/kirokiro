@@ -1,0 +1,16 @@
+# All humans are ready, or the countdown ended. The team goes through the portal into the colosseum,
+# companions included, and the run starts. Single-human squads: the companions join that human's team.
+scoreboard players set #in_match arena 1
+scoreboard players set #map arena 1
+scoreboard players set #lobby_cd arena -1
+scoreboard players set #gate arena 0
+tag @a remove ready
+team join red @a[tag=!companion,team=]
+execute if entity @a[tag=!companion,team=red] run team join red @a[tag=companion]
+execute if entity @a[tag=!companion,team=blue] run team join blue @a[tag=companion]
+execute if entity @a[tag=!companion,team=green] run team join green @a[tag=companion]
+execute if entity @a[tag=!companion,team=yellow] run team join yellow @a[tag=companion]
+function arena:map/place
+time set day
+function arena:start
+tellraw @a {"text":"The portal opens. Survive 5 waves and kill the final boss.","color":"gold"}

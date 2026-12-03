@@ -27,5 +27,25 @@ execute unless score #delay arena matches 0.. run scoreboard players set #delay 
 execute unless score #deaths arena matches 0.. run scoreboard players set #deaths arena 0
 execute unless score #tier arena matches 1.. run scoreboard players set #tier arena 1
 execute unless score #boss_up arena matches 0..1 run scoreboard players set #boss_up arena 0
+# Lobby and match flow. #in_match: 0 lobby, 1 in the colosseum, 2 game over zone. #map: 1 = colosseum run.
+scoreboard objectives add arena_kills dummy
+scoreboard players set #twenty arena 20
+execute unless score #in_match arena matches 0..2 run scoreboard players set #in_match arena 0
+execute unless score #map arena matches 0..1 run scoreboard players set #map arena 0
+execute unless score #lobby_cd arena matches -1.. run scoreboard players set #lobby_cd arena -1
+execute unless score #won arena matches 0..1 run scoreboard players set #won arena 0
+execute unless score #gate arena matches 0.. run scoreboard players set #gate arena 0
+team add red
+team add blue
+team add green
+team add yellow
+team modify red color red
+team modify blue color blue
+team modify green color green
+team modify yellow color yellow
+team modify red friendlyFire false
+team modify blue friendlyFire false
+team modify green friendlyFire false
+team modify yellow friendlyFire false
 # Fails with "already exists" on a reload. That is fine.
 bossbar add arena:boss {"text":"Rotgut the Gravedigger","color":"red"}

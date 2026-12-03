@@ -1,4 +1,6 @@
 # The final boss and the boss wave are dead. The team wins.
+scoreboard players set #won arena 1
+execute if score #map arena matches 1 run schedule function arena:match/finish 100t
 say [ZG] round state=win
 scoreboard players set #state arena 0
 scoreboard players set #boss_up arena 0

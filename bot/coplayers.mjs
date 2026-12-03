@@ -28,7 +28,7 @@ function startAgent(name) {
   const st = {
     stance: 'stick_with_player', decideAt: 0, attackAt: 0, sayAt: {}, eating: false, hurtSaid: false,
     gold: 0, owned: {}, shopAt: 0,
-    trail: new Trail(), stuck: new StuckTracker(), rescueAt: 0, playerTarget: null, humanSwingAt: 0, defendAt: 0,
+    hold: false, trail: new Trail(), stuck: new StuckTracker(), rescueAt: 0, playerTarget: null, humanSwingAt: 0, defendAt: 0,
   };
   const log = (...a) => console.log(`[${name}]`, ...a);
 
@@ -123,6 +123,7 @@ function startAgent(name) {
       stance: st.stance,
       enemies: hs.map((e) => ({ id: e.id, pos: e.position, boss: isBoss(e), ent: e })),
       human: hu.position,
+      self: me,
       playerTargetId: st.playerTarget && now - st.playerTarget.at < 8000 ? st.playerTarget.id : null,
       defendActive: now - st.defendAt < 3000,
     });
@@ -173,7 +174,9 @@ function startAgent(name) {
     if (bot.health > 14) st.hurtSaid = false;
 
     let target = null;
-    if (MODE === 'follow') {
+    if (st.hold) {
+      stopMoving(); // results screen: stay put
+    } else if (MODE === 'follow') {
       if (st.stance === 'retreat_heal') void heal();
       target = followMove(hs, hu, now);
     } else if (st.stance === 'retreat_heal') {
@@ -232,10 +235,12 @@ function startAgent(name) {
     // Track our own gold from the server's gold lines. A run starts everyone with 100.
     const g = new RegExp(`\\[ZG\\] gold p=${name} a=(\\d{1,5})\\b`).exec(msg);
     if (g) st.gold += Number(g[1]);
-    else if (/\[ZG\] round state=start/.test(msg)) { st.gold = 100; st.owned = {}; }
+    else if (/\[ZG\] round state=start/.test(msg)) { st.gold = 100; st.owned = {}; st.hold = false; }
     else if (/Not enough gold/.test(msg)) { st.gold = 0; st.owned = {}; } // our count was off: wait for more kills
     if ((m = /\[ZG\] wave n=(\d+)/.exec(msg))) say(Number(m[1]) === 5 ? 'boss' : 'wave', 1000);
-    else if (/\[ZG\] round state=win/.test(msg)) say('win', 1500);
+    else if (/\[ZG\] round state=win/.test(msg)) { st.hold = true; say('win', 1500); }
+    else if (/\[ZG\] round state=lose/.test(msg)) st.hold = true; // stand on the podium pedestal until the lobby reopens
+    else if (/^\[AFTERFALL\] lobby open/.test(msg)) st.hold = false;
     else if (new RegExp(`\\[ZG\\] kill p=${name}\\b`).test(msg) && Math.random() < 0.2) say('kill');
   });
 

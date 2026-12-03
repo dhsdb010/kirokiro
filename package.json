@@ -5,8 +5,9 @@
   "scripts": {
     "start": "node bridge/src/index.ts",
     "replay": "STDB=off REPLAY=1 node bridge/src/index.ts",
-    "test": "node --test bridge/test/*.test.ts bot/test/*.test.mjs",
+    "test": "node --test bridge/test/*.test.ts bot/test/*.test.mjs tools/test/*.test.mjs",
     "integration": "node bridge/test/integration.ts",
-    "soak": "node bridge/test/soak.ts"
+    "soak": "node bridge/test/soak.ts",
+    "map": "node tools/build-map.mjs"
   }
 }

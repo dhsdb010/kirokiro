@@ -84,26 +84,23 @@ export function shouldRescue({ distToHuman, stuckMs, sinceRescueMs }) {
   return distToHuman > FAR_LIMIT || stuckMs >= STUCK_MS;
 }
 
-// How far from the player a companion may go to fight, by stance. 0 means do not fight.
-export const LEASH = { stick_with_player: 4, hunt_nearest: 10, focus_boss: 14, retreat_heal: 0 };
+// Companions never start a fight on their own. They hit what the player is hitting, and they guard the player
+// when the player is hurt. The only other case is self-defence: an enemy right next to the companion.
+// `enemies` need { id, pos }. `human` and `self` are positions. Returns an enemy or null.
+export const SELF_DEFENCE = 2.5;
 
-// Pick what to attack. Order: what the player is hitting, whoever hurt the player, then the stance rule.
-// `enemies` need { id, pos, boss }. `human` is the player's position.
-export function chooseTarget({ stance, enemies, human, playerTargetId, defendActive }) {
+export function chooseTarget({ stance, enemies, human, self, playerTargetId, defendActive }) {
   if (stance === 'retreat_heal') return null;
-  const near = (e, r) => dist3(e.pos, human) < r;
-  const byDist = (a, b) => dist3(a.pos, human) - dist3(b.pos, human);
-  const hit = enemies.find((e) => e.id === playerTargetId && near(e, 16));
+  const near = (e, r, from) => dist3(e.pos, from) < r;
+  const hit = enemies.find((e) => e.id === playerTargetId && near(e, 16, human));
   if (hit) return hit;
   if (defendActive) {
-    const attacker = enemies.filter((e) => near(e, 6)).sort(byDist)[0];
+    const attacker = enemies.filter((e) => near(e, 6, human)).sort((a, b) => dist3(a.pos, human) - dist3(b.pos, human))[0];
     if (attacker) return attacker;
   }
-  const leash = LEASH[stance] ?? 4;
-  if (leash === 0) return null;
-  if (stance === 'focus_boss') {
-    const boss = enemies.find((e) => e.boss && near(e, leash + 6));
-    if (boss) return boss;
+  if (self) {
+    const adjacent = enemies.filter((e) => near(e, SELF_DEFENCE, self)).sort((a, b) => dist3(a.pos, self) - dist3(b.pos, self))[0];
+    if (adjacent) return adjacent;
   }
-  return enemies.filter((e) => near(e, leash)).sort(byDist)[0] ?? null;
+  return null;
 }

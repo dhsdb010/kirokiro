@@ -20,7 +20,7 @@ into what ships by then and what is the roadmap after.
 |---|---|---|---|
 | 1 | Version update | Already on 1.21.11 (see above) | Done |
 | 2 | Companion follow system | **Built and tested** | Done |
-| 3 | Lobby and arena v2 (teams, ready-up, portal, colosseum, race, maze, podium) | Not started | No. Needs a built map. |
+| 3 | Lobby and arena v3 | **Lobby, colosseum, game over zone, teams, ready-up, portal and master reset built and tested** (see `docs/MAP.md`). Stadium and maze not built. | Partly done |
 | 4 | Economy, shop, enhancement | Gold, a 4-item shop and AI shopping built. Enhancement bench and meta-currency not started. | Partly |
 | 5 | Bunker base | Not started | No |
 | 6 | Extraction zone | Not started | No |
@@ -33,8 +33,9 @@ into what ships by then and what is the roadmap after.
 |---|---|---|
 | Follow the player's recorded trail | The player's position is recorded as breadcrumbs. The companion walks the trail, not its own route. | Mira averaged 2.0 blocks from the player, Brannock 5.2 |
 | Formation offset | Each companion stands 3.2 blocks back on the trail and 1.6 blocks to one side (Mira left, Brannock right) | Never ahead of the player (0 of 96 samples) |
-| Attack the player's target | The target is the zombie the player just hit | Unit-tested rules; not tried in a live fight |
-| Defend the player | When the player is hurt, the companion hits the nearest enemy next to the player | Unit-tested rules; not tried in a live fight |
+| Attack the player's target | The target is the zombie the player just hit. Companions never start a fight on their own. | Unit-tested rules; not tried in a live fight |
+| Defend the player | When the player is hurt, the companion hits the nearest enemy next to the player. Self-defence only if an enemy is within 2.5 blocks of the companion. | Unit-tested rules; not tried in a live fight |
+| Hold still on the podium | After a win or loss the companions stay on their pedestals until the lobby reopens | 21 of 21 map flow checks |
 | 20+ blocks behind, or stuck 3 s | The companion sets `/trigger rescue`. A datapack function teleports it beside the player. | 60-block jump: both beside the player within 0.5 s |
 | Teleport through portals | If no human is in the companion's dimension, the datapack teleports it to the human's dimension | Both followed into the Nether within 0.5 s |
 

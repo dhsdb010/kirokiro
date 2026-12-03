@@ -1,0 +1,21 @@
+# MASTER RESET. Run by the RETURN TO LOBBY button, or by hand: /function arena:match/reset
+# Ends the run, clears teams and ready flags, removes mobs and drops, and returns everyone, companions included,
+# to the lobby. Not built yet, so nothing to reset: maze keys, maze walls, traps (planned, see docs/AFTERFALL.md).
+function arena:stop
+scoreboard players set #in_match arena 0
+scoreboard players set #map arena 0
+scoreboard players set #lobby_cd arena -1
+scoreboard players set #won arena 0
+scoreboard players set #gate arena 0
+tag @a remove ready
+team leave @a
+kill @e[type=zombie,tag=arena_mob]
+kill @e[type=minecraft:item,x=5140,y=150,z=4950,dx=125,dy=120,dz=100]
+bossbar set arena:boss visible false
+scoreboard players set @a arena_gold 0
+scoreboard players set @a arena_kills 0
+effect clear @a
+function arena:lobby/enter
+title @a title {"text":"Back in the lobby","color":"green"}
+# The companions hold still on the podium until they see this line
+tellraw @a {"text":"[AFTERFALL] lobby open","color":"gray"}
