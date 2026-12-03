@@ -1,0 +1,5 @@
+# Reward of advancement arena:kill_arena_zombie. Runs as the killer, once per arena zombie kill.
+# Only zombies tagged arena_mob count; normal night zombies do not.
+# 아레나 좀비만 킬로 계산 (only arena zombies count as kills)
+advancement revoke @s only arena:kill_arena_zombie
+function arena:event/kill with storage arena:tmp

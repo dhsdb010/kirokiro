@@ -8,8 +8,8 @@ scoreboard players operation #gold arena *= #two arena
 scoreboard players add #gold arena 10
 execute store result storage arena:tmp g int 1 run scoreboard players get #gold arena
 
-# 킬 이벤트 (kill events): one kill line + one gold line PER KILL (kill_all counts the score down)
-execute as @a[scores={arena_zk=1..}] run function arena:event/kill_all
+# 킬 이벤트 (kill events) come from advancement arena:kill_arena_zombie -> arena:event/on_kill,
+# one per arena zombie kill. The storage values above must be fresh, so they are set every tick.
 
 # 사망 이벤트 (death events)
 execute as @a[scores={arena_deaths=1..}] run say [ZG] death p=@s

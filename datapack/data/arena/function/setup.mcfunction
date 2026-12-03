@@ -1,7 +1,8 @@
 # Declare every objective here. A missing objective makes later lines fail silently.
 # 모든 점수판을 여기서 선언 (Declare all scoreboards here)
 scoreboard objectives add arena dummy
-scoreboard objectives add arena_zk minecraft.killed:minecraft.zombie
+# Kills are counted by advancement arena:kill_arena_zombie (arena zombies only), not a scoreboard.
+scoreboard objectives remove arena_zk
 scoreboard objectives add arena_deaths deathCount
 
 # #state: 0 = stopped, 1 = running

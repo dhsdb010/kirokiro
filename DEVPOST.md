@@ -39,7 +39,7 @@ Letting a model near a server console is how prompt injection becomes a server t
 - 15 unit tests: parser (including malformed lines), command rules, Director reply parsing, state, and an RCON client checked against a fake RCON server.
 - An integration test: a dashboard vote travels through the database and the bridge and reaches a fake RCON server as exactly one validated command.
 - **A headless bot playtest.** A bot joins a real Minecraft 1.21.11 server, fights two waves, dies once, and casts a spectator vote. It checks the wave sizes, the kill, gold and death records in the database, and that the vote spawns a boss in the game. 12 of 12 checks pass.
-- While reading the bot results we found that two kills in the same game tick would be logged as one. We fixed it with a per-kill loop in `datapack/data/arena/function/event/kill_all.mcfunction`.
+- The bot test caught a real bug: kills were counted from a vanilla statistic, so normal night zombies near the arena counted too. Kills now come from an advancement that only fires for zombies tagged `arena_mob` (`datapack/data/arena/advancement/kill_arena_zombie.json`). A probe where the bot kills 3 arena zombies and 2 normal ones logs exactly 3 kills.
 
 ## How we used Kiro
 - **Specs:** `.kiro/specs/arena/` (requirements, design, tasks) drove the build, and we kept them in step with what exists.
