@@ -107,6 +107,25 @@ summon text_display 5385.5 208 5000.5 {Tags:["arena_sign"],text:{text:"2ND PLACE
 summon text_display 5405.5 208 5000.5 {Tags:["arena_sign"],text:{text:"3RD PLACE"},billboard:"fixed",Rotation:[0f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.6f,1.6f,1.6f]}}
 summon text_display 5415.5 208 5000.5 {Tags:["arena_sign"],text:{text:"4TH PLACE"},billboard:"fixed",Rotation:[0f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.6f,1.6f,1.6f]}}
 summon text_display 5400.5 211 4990 {Tags:["arena_sign"],text:{text:"GAME OVER"},billboard:"fixed",Rotation:[0f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[3f,3f,3f]}}
+setblock 5380 200 5011 minecraft:quartz_pillar
+setblock 5380 201 5011 minecraft:smooth_quartz_slab
+setblock 5385 200 5011 minecraft:quartz_pillar
+setblock 5385 201 5011 minecraft:smooth_quartz_slab
+setblock 5390 200 5011 minecraft:quartz_pillar
+setblock 5390 201 5011 minecraft:smooth_quartz_slab
+setblock 5395 200 5011 minecraft:quartz_pillar
+setblock 5395 201 5011 minecraft:smooth_quartz_slab
+setblock 5400 200 5011 minecraft:quartz_pillar
+setblock 5400 201 5011 minecraft:smooth_quartz_slab
+setblock 5405 200 5011 minecraft:quartz_pillar
+setblock 5405 201 5011 minecraft:smooth_quartz_slab
+setblock 5410 200 5011 minecraft:quartz_pillar
+setblock 5410 201 5011 minecraft:smooth_quartz_slab
+setblock 5415 200 5011 minecraft:quartz_pillar
+setblock 5415 201 5011 minecraft:smooth_quartz_slab
+setblock 5420 200 5011 minecraft:quartz_pillar
+setblock 5420 201 5011 minecraft:smooth_quartz_slab
+summon text_display 5400.5 205.2 5011.5 {Tags:["arena_sign"],text:{text:"SCORES"},billboard:"fixed",Rotation:[180f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.4f,1.4f,1.4f]}}
 fill 5397 201 5019 5403 204 5019 minecraft:red_concrete
 setblock 5400 202 5018 minecraft:polished_blackstone_button[face=wall,facing=north]
 summon text_display 5400.5 203.7 5018.4 {Tags:["arena_sign"],text:{text:"RETURN TO LOBBY\nresets the whole game"},billboard:"fixed",Rotation:[180f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.3f,1.3f,1.3f]}}

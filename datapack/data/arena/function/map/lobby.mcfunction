@@ -170,6 +170,9 @@ summon text_display 5000.5 203.7 5028.4 {Tags:["arena_sign"],text:{text:"START\n
 fill 4987 201 5029 4993 204 5029 minecraft:orange_concrete
 setblock 4990 202 5028 minecraft:polished_blackstone_button[face=wall,facing=north]
 summon text_display 4990.5 203.7 5028.4 {Tags:["arena_sign"],text:{text:"MAZE\nfind 3 keys of your\ncolor and escape"},billboard:"fixed",Rotation:[180f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.2f,1.2f,1.2f]}}
+fill 5017 201 5029 5023 204 5029 minecraft:purple_concrete
+setblock 5020 202 5028 minecraft:polished_blackstone_button[face=wall,facing=north]
+summon text_display 5020.5 203.7 5028.4 {Tags:["arena_sign"],text:{text:"CHASE\ncarry the relic to the arch\nbefore you are caught"},billboard:"fixed",Rotation:[180f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.1f,1.1f,1.1f]}}
 fill 5007 201 5029 5013 204 5029 minecraft:cyan_concrete
 setblock 5010 202 5028 minecraft:polished_blackstone_button[face=wall,facing=north]
 summon text_display 5010.5 203.7 5028.4 {Tags:["arena_sign"],text:{text:"RACE\nteam race in the\nPanathenaic stadium"},billboard:"fixed",Rotation:[180f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.2f,1.2f,1.2f]}}

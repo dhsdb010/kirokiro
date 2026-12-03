@@ -6,6 +6,17 @@ player is a time traveler. Hidden truth: aliens are "resetting" Earth. The playe
 This is a long project. The Kiroween deadline is **Fri Dec 4, 2026, 14:00 PT**. This document sorts the full spec
 into what ships by then and what is the roadmap after.
 
+## v4 brief, step 2: arena gaps. Status: BUILT on 1.21.11
+
+| Item | What was built |
+|---|---|
+| Per-player score boards in the game over zone | 9 pedestals in a row between the podium and the RETURN button. After a colosseum run or a maze escape, every player gets a board: name, kills, waves survived, keys found, gold. Humans first, the companions' boards beside them. The text is filled in from each player's own scores when the board is placed. The reset removes the boards. |
+| Waves survived | +1 for everyone still in the run when a wave is cleared, and +1 on the win |
+| Keys found | counted in the maze when the keys a human holds go up. Using keys at the door does not lower it |
+| Chase in the Panathenaic stadium | the purple CHASE button. The presser's team runs: the presser carries the Relic (glowing). The runners start past the gates, the hunters behind them. After a 3 s head start the gates open. A hit on the carrier = caught (hunters win). The carrier through the finish arch = escaped (runners win). 60 s limit. Every other team with a human hunts. With no other human team, 3 mutant hounds hunt, so it works solo. The companions follow the carrier on the trail and can take hits for it. |
+
+Live test `bot/chase-score-test.mjs`: 20 of 20 (a hound caught a carrier who stood still after 24 s; a sprinting carrier escaped in 14 s with the companions at most 6.4 blocks behind). All other live suites still pass: 132 checks. Not in the brief but needed: only one event (race, maze or chase) can run at a time.
+
 ## Boss models v2: three bosses on one rig. Status: BUILT on 1.21.11
 
 Crusher (mid boss, in the game), Rotgut v2 (final boss, in the game) and the Overseer (Part 5, data and tests only).

@@ -62,9 +62,10 @@ game over -> win or lose, 5 s later: team kills ranked, podium, companions on pe
 | Master reset | Built and tested (teams, mobs, drops, gold, kills, positions, ready flags) |
 | Every corridor and gate 3 wide, 3 tall | Gates and tunnels are 5 wide, 4 tall. Checked by `tools/test/map.test.mjs`. |
 | Spectator ring under the dome: a raised band 4 to 5 wide with a glass railing, for voters and eliminated players | Built and tested. Reached with `/trigger spectate set 1` (leave with `set 2`). There is no stairway, so the ring is for teleport only. Players are put in adventure mode there. |
-| Per-player score signs on the podium | Not built. Results go to chat and the tab list. |
+| Per-player score boards in the game over zone | Built and tested. 9 pedestals at z 5011, x 5380 + 5n. Kills, waves survived, keys found, gold. |
+| Chase event in the stadium | Built and tested. CHASE button at 5020 202 5028. Runners start past the gates (x 5559), hunters behind (x 5552), hounds at x 5548 when there are no human hunters. |
 | Fireworks over the winning platform, banners on the top 3 platforms | Built and tested. Fireworks also fire when a team wins the stadium race and when a team escapes the maze. |
-| Panathenaic stadium: white marble U, 4 team lanes 3 wide, start gates, finish arch, seating both sides and around the curve | Built and tested. A team race with countdown, closing gates, timer and winner works. The "chase" event is not built. |
+| Panathenaic stadium: white marble U, 4 team lanes 3 wide, start gates, finish arch, seating both sides and around the curve | Built and tested: the team race and the relic chase. |
 | Giant maze: 17 x 17 cells, 69 x 69 blocks, walls 4 high, every corridor 3 wide | Built and tested (see "The giant maze" below) |
 | Maze interactive walls: 4 gates opened by levers, 2 stay open, 2 close after 30 s (never on a player) | Built and tested |
 | Maze traps: pressure plates with floor dips (at most 2 deep, one-block steps) and arrow traps | Built and tested. The pit is a dip, so nobody gets stuck. Dispensers are for looks; arrows are spawned by the datapack. |

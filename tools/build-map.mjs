@@ -41,6 +41,9 @@ export const ROOMS = {
 };
 export const PENS = { N: [COLO.cx, COLO.cz - 41], S: [COLO.cx, COLO.cz + 41], W: [COLO.cx - 51, COLO.cz], E: [COLO.cx + 51, COLO.cz] };
 export const PODIUM_X = { 1: OVER.cx - 5, 2: OVER.cx - 15, 3: OVER.cx + 5, 4: OVER.cx + 15 }; // rank -> x
+export const BOARD_SLOTS = 9;
+export const BOARD_Z = OVER.cz + 11;
+export const boardX = (n) => OVER.cx - 20 + 5 * n;
 export const MAX_FILL = 32768;
 
 class Out {
@@ -167,6 +170,32 @@ function racePlace() {
   return o;
 }
 
+// chase: the runner team (tag chase_run) starts past the gates in its own lane, its companions just behind it,
+// still past the gates. Everyone else uses race_place (behind the closed gates). Hounds start behind the gates.
+export const CHASE_HOUNDS = 3;
+export const HOUND_SPEED = 0.36;
+function chasePlace() {
+  const o = new Out('chase_place', 'stadium');
+  TEAMS.forEach((t, k) => {
+    const z = laneZ(k) + 1.5;
+    o.cmd(`tp @a[team=${t},tag=chase_run,tag=!companion] ${GATE_X + 5.5} ${F} ${z} -90 0`);
+    o.cmd(`tp @a[team=${t},tag=chase_run,name=Mira] ${GATE_X + 3.5} ${F} ${z} -90 0`);
+    o.cmd(`tp @a[team=${t},tag=chase_run,name=Brannock] ${GATE_X + 1.5} ${F} ${z} -90 0`);
+  });
+  return o;
+}
+function chaseHounds() {
+  return TEAMS.map((t, k) => {
+    const o = new Out(`chase_hounds_${t}`, 'stadium');
+    for (let i = 0; i < CHASE_HOUNDS; i++) {
+      o.cmd(`summon minecraft:husk ${GATE_X - 5.5 - i} ${F} ${laneZ(k) + 0.5 + i} {Tags:["chase_hound"],PersistenceRequired:1b,CustomName:"Hound",` +
+        `attributes:[{id:"minecraft:movement_speed",base:${HOUND_SPEED}},{id:"minecraft:follow_range",base:100},{id:"minecraft:attack_damage",base:1}]}`);
+    }
+    o.cmd('effect give @e[type=minecraft:husk,tag=chase_hound] minecraft:fire_resistance infinite 0 true');
+    return o;
+  });
+}
+
 // ---------------------------------------------------------------- lobby
 function lobby() {
   const o = new Out('lobby', 'lobby');
@@ -225,6 +254,10 @@ function lobby() {
   o.fill(cx - 13, F + 1, cz + 29, cx - 7, F + 4, cz + 29, 'minecraft:orange_concrete');
   o.set(cx - 10, F + 2, cz + 28, 'minecraft:polished_blackstone_button[face=wall,facing=north]');
   sign(o, cx - 9.5, F + 3.7, cz + 28.4, 180, 'MAZE\nfind 3 keys of your\ncolor and escape', 1.2);
+  // CHASE: purple panel and button for the chase in the stadium. Poll block: CHASE_BUTTON
+  o.fill(cx + 17, F + 1, cz + 29, cx + 23, F + 4, cz + 29, 'minecraft:purple_concrete');
+  o.set(cx + 20, F + 2, cz + 28, 'minecraft:polished_blackstone_button[face=wall,facing=north]');
+  sign(o, cx + 20.5, F + 3.7, cz + 28.4, 180, 'CHASE\ncarry the relic to the arch\nbefore you are caught', 1.1);
   // RACE: cyan panel and button for the team race in the stadium. Poll block: RACE_BUTTON
   o.fill(cx + 7, F + 1, cz + 29, cx + 13, F + 4, cz + 29, 'minecraft:cyan_concrete');
   o.set(cx + 10, F + 2, cz + 28, 'minecraft:polished_blackstone_button[face=wall,facing=north]');
@@ -319,6 +352,14 @@ function gameover() {
   const place = ['1ST', '2ND', '3RD', '4TH'];
   for (let r = 1; r <= 4; r++) sign(o, PODIUM_X[r] + 0.5, F + 8, cz + 0.5, 0, `${place[r - 1]} PLACE`, 1.6, 'arena_sign');
   sign(o, cx + 0.5, F + 11, cz - 10, 0, 'GAME OVER', 3, 'arena_sign');
+  // score board row between the podium and the RETURN button: one pedestal per player (humans first, then companions).
+  // The boards themselves are text displays placed by arena:score/boards. BOARD_SLOT n: x = 5380 + 5n, z 5011
+  for (let n = 0; n < BOARD_SLOTS; n++) {
+    const bx = boardX(n);
+    o.set(bx, F, BOARD_Z, 'minecraft:quartz_pillar');
+    o.set(bx, F + 1, BOARD_Z, 'minecraft:smooth_quartz_slab');
+  }
+  sign(o, cx + 0.5, F + 5.2, BOARD_Z + 0.5, 180, 'SCORES', 1.4, 'arena_sign');
   // RETURN TO LOBBY button. Poll block: RETURN_BUTTON
   o.fill(cx - 3, F + 1, cz + 19, cx + 3, F + 4, cz + 19, 'minecraft:red_concrete');
   o.set(cx, F + 2, cz + 18, 'minecraft:polished_blackstone_button[face=wall,facing=north]');
@@ -675,6 +716,7 @@ function mazeMakers() {
     ex.cmd(`tp @a[team=${t},name=Brannock] ${OVER.cx + 3.5} ${F} ${OVER.cz - 7.5} 180 0`);
     ex.cmd('scoreboard players set #in_match arena 2');
     ex.cmd('function arena:fx/podium');
+    ex.cmd('function arena:score/boards');
   });
   reset.cmd('tag @a remove escaped');
   reset.cmd('scoreboard players set #maze_place arena 0');
@@ -685,7 +727,7 @@ function mazeMakers() {
 export function buildAll() {
   const forceload = new Out('forceload', 'all');
   for (const b of Object.values(BOUNDS)) forceload.cmd(`forceload add ${b.x1} ${b.z1} ${b.x2} ${b.z2}`);
-  return [forceload, lobby(), colosseum(), gameover(), stadium(), gates(true), gates(false), podium(), placement(), racePlace(), mazeBuild(), ...mazeMakers()];
+  return [forceload, lobby(), colosseum(), gameover(), stadium(), gates(true), gates(false), podium(), placement(), racePlace(), chasePlace(), ...chaseHounds(), mazeBuild(), ...mazeMakers()];
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

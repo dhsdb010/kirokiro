@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildAll, BOUNDS, OPENINGS, MIN_OPENING, MAX_FILL, ROOMS, PENS, COLO, STAD, LANE_W, laneZ, TEAMS, F } from '../build-map.mjs';
+import { buildAll, BOUNDS, OPENINGS, MIN_OPENING, MAX_FILL, ROOMS, PENS, COLO, STAD, LANE_W, laneZ, TEAMS, F, GATE_X, FINISH_X, BOARD_SLOTS, BOARD_Z, boardX } from '../build-map.mjs';
 
 const outs = buildAll();
 const byName = Object.fromEntries(outs.map((o) => [o.name, o]));
@@ -51,6 +51,37 @@ test('stadium: 4 lanes, each 3 wide, with a post between lanes and room for a pl
   assert.ok(byName.gates_close.lines.every((l) => l.includes('iron_bars')) && byName.gates_open.lines.every((l) => l.includes('minecraft:air')));
   assert.equal(byName.gates_close.lines.length, 4);
   assert.equal(byName.race_place.lines.length, 12);
+});
+
+test('chase: the runner team and its companions start past the gates, on the track floor; hounds start behind the gates', () => {
+  const xs = (lines) => lines.map((l) => Number(l.split(' ').at(-5)));
+  for (const x of xs(byName.chase_place.lines)) {
+    assert.ok(x > GATE_X + 1, `runner spot x=${x} is not past the gate at ${GATE_X}`);
+    assert.ok(x < FINISH_X - 40, 'runners start far from the arch');
+  }
+  for (const t of TEAMS) {
+    const o = byName[`chase_hounds_${t}`];
+    const summons = o.lines.filter((l) => l.startsWith('summon minecraft:husk'));
+    assert.equal(summons.length, 3);
+    for (const l of summons) {
+      const x = Number(l.split(' ')[2]);
+      assert.ok(x < GATE_X && x >= STAD.cx - 54, `hound x=${x} must be behind the gate and on the floor`);
+    }
+  }
+});
+
+test('score boards: one pedestal per slot inside the game over zone, clear of the podium and the RETURN wall', () => {
+  assert.equal(BOARD_SLOTS, 9);
+  for (let n = 0; n < BOARD_SLOTS; n++) {
+    const x = boardX(n);
+    assert.ok(x > BOUNDS.gameover.x1 && x < BOUNDS.gameover.x2);
+    assert.ok(byName.gameover.lines.includes(`setblock ${x} ${F} ${BOARD_Z} minecraft:quartz_pillar`));
+  }
+  assert.ok(BOARD_Z > 5002 && BOARD_Z < 5018, 'between the podium (z 4998..5002) and the RETURN wall (z 5019)');
+});
+
+test('lobby: START, RACE, MAZE and CHASE buttons on the south wall', () => {
+  for (const x of [5000, 5010, 4990, 5020]) assert.ok(byName.lobby.lines.some((l) => l.startsWith(`setblock ${x} ${F + 2} 5028 minecraft:polished_blackstone_button`)), `button at ${x}`);
 });
 
 test('map: team rooms and pens do not overlap each other', () => {

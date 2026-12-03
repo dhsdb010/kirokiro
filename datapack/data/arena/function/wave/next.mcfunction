@@ -1,4 +1,6 @@
 # Start the next wave: zombies = 2 + wave. The boss wave has 4 zombies and the final boss.
+# The wave before this one was survived by everyone still in the run (the dead respawn, the team lives on)
+execute if score #wave arena matches 1.. run scoreboard players add @a[gamemode=!spectator] arena_waves 1
 scoreboard players add #wave arena 1
 scoreboard players set #delay arena -1
 

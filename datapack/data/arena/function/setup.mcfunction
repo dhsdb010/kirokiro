@@ -33,6 +33,16 @@ scoreboard objectives add arena_kills dummy
 scoreboard objectives add journal trigger
 scoreboard objectives add spectate trigger
 scoreboard objectives add arena_heat dummy
+# Score boards (waves survived, keys found) and the stadium chase (#chase: 0 off, 1 head start, 2 running, 3 finished)
+scoreboard objectives add arena_waves dummy
+scoreboard objectives add arena_keys dummy
+scoreboard objectives add arena_keyc dummy
+scoreboard objectives add arena_keyp dummy
+scoreboard objectives add arena_keyd dummy
+scoreboard objectives add chase_dmg minecraft.custom:minecraft.damage_taken
+scoreboard players set #five arena 5
+execute unless score #chase arena matches 0..3 run scoreboard players set #chase arena 0
+execute unless score #chase_t arena matches 0.. run scoreboard players set #chase_t arena 0
 # Boss rig (custom model + animation): state, clock, attack cooldown, stillness, hurt flash, position tracking
 scoreboard objectives add rig_state dummy
 scoreboard objectives add rig_t dummy

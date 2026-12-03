@@ -10,7 +10,12 @@ execute if entity @a[tag=!companion,team=red] run team join red @a[tag=companion
 execute if entity @a[tag=!companion,team=blue] run team join blue @a[tag=companion]
 execute if entity @a[tag=!companion,team=green] run team join green @a[tag=companion]
 execute if entity @a[tag=!companion,team=yellow] run team join yellow @a[tag=companion]
+execute if score #chase arena matches 1.. run return run tellraw @s {"text":"A chase is running.","color":"gray"}
 function arena:maze/reset
+scoreboard players set @a arena_keys 0
+scoreboard players set @a arena_keyp 0
+scoreboard players set @a arena_kills 0
+scoreboard players set @a arena_waves 0
 execute as @a run function arena:player/loadout
 function arena:map/maze_place
 time set day

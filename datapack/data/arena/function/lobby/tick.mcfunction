@@ -11,6 +11,9 @@ execute as @a[tag=!companion,team=!yellow] at @s if block ~ ~ ~ minecraft:yellow
 # MAZE button: the giant maze
 execute if block 4990 202 5028 minecraft:polished_blackstone_button[powered=true] positioned 4990 202 5028 as @p[tag=!companion,distance=..6] run function arena:maze/begin
 
+# CHASE button: the relic chase in the stadium
+execute if block 5020 202 5028 minecraft:polished_blackstone_button[powered=true] positioned 5020 202 5028 as @p[tag=!companion,distance=..6] run function arena:chase/begin
+
 # RACE button: team race in the stadium
 execute if block 5010 202 5028 minecraft:polished_blackstone_button[powered=true] positioned 5010 202 5028 as @p[tag=!companion,distance=..6] run function arena:race/begin
 

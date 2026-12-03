@@ -33,6 +33,8 @@ function arena:rig/tick
 
 # The giant maze, the desert heat, the race in the stadium, and the journal trigger
 execute if score #maze arena matches 1 run function arena:maze/tick
+execute if score #maze arena matches 1 run function arena:score/keys_tick
+execute if score #chase arena matches 1.. run function arena:chase/tick
 execute if score #state arena matches 1 run function arena:heat/tick
 execute if score #race arena matches 1.. run function arena:race/tick
 scoreboard players enable @a spectate

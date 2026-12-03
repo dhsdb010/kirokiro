@@ -9,3 +9,4 @@ tp @a[team=green,name=Mira] 5397.5 200 4992.5 180 0
 tp @a[team=green,name=Brannock] 5403.5 200 4992.5 180 0
 scoreboard players set #in_match arena 2
 function arena:fx/podium
+function arena:score/boards

@@ -10,6 +10,19 @@ scoreboard players set #gate arena 0
 scoreboard players set #race arena 0
 scoreboard players set #maze arena 0
 function arena:maze/reset
+scoreboard players set #chase arena 0
+schedule clear arena:chase/release
+schedule clear arena:chase/end
+kill @e[type=minecraft:husk,tag=chase_hound]
+clear @a minecraft:heart_of_the_sea
+tag @a remove chase_run
+tag @a remove chase_carrier
+effect clear @a minecraft:glowing
+kill @e[type=minecraft:text_display,tag=score_board]
+scoreboard players set @a arena_waves 0
+scoreboard players set @a arena_keys 0
+clear @a minecraft:tripwire_hook
+scoreboard players set @a arena_keyp 0
 tag @a remove finished
 function arena:map/gates_close
 tag @a remove ready

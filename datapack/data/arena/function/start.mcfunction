@@ -7,6 +7,8 @@ scoreboard players set #tier arena 1
 scoreboard players set #boss_up arena 0
 scoreboard players set @a arena_gold 100
 scoreboard players set @a arena_kills 0
+scoreboard players set @a arena_waves 0
+scoreboard players set @a arena_keys 0
 scoreboard players set #won arena 0
 function arena:story/arrival
 # Every player, human or AI co-player, starts with the same kit.
