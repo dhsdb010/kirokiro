@@ -55,7 +55,7 @@ Letting a model near a server console is how prompt injection becomes a server t
 ## Accomplishments we are proud of
 - A model-driven game director with a hard, tested safety boundary.
 - A full round that can be tested with no human playing.
-- Replay mode, so anyone can see it working with nothing installed but a browser.
+- Replay mode, so anyone can see a full round with only Node and a browser, no Minecraft.
 
 ## What we learned
 Put the safety rule in code, not in the prompt. The model picks from a list, and the list is the policy.
