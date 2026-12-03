@@ -25,6 +25,11 @@ const { server, broadcast } = createServer({
   replayDir: path.join(root, 'replay'),
   getState: () => state,
   stdbHint: stdb ? { host: stdb.base.replace(/^http/, 'ws'), db: stdb.db } : null,
+  async onAgent(info) {
+    state.agents[info.name] = info;
+    broadcast();
+    if (stdb) await stdb.call('set_agent', [info.name, info.stance, info.doing, info.hp, info.gold, info.source]);
+  },
   async onVote(voter, choice) {
     if (stdb) return stdb.call('cast_vote', [voter, choice]);
     state.votes[choice] = (state.votes[choice] ?? 0) + 1;

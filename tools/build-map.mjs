@@ -210,7 +210,7 @@ function lobby() {
   const boards = [
     'GAME RULES\nYou and 2 AI companions\nsurvive 5 waves, then\nkill the final boss.\n12 team deaths lose.\nPick a team, press START.',
     'WAVE SYSTEM\nWaves 1-4: more zombies,\nbetter gear each wave\n(leather, iron, diamond).\nWave 5: the final boss.\nSupply drop every wave.',
-    'SPECTATOR VOTING\nWatchers open the web\ndashboard and vote:\nspawn boss, drop loot,\nor heal everyone.\nThe Director adds more.',
+    'SPECTATOR VOTING\nWatchers open the web\ndashboard and vote:\nspawn boss, drop loot,\nor heal everyone.\nWatch live: /trigger spectate set 1',
     'YOUR COMPANIONS\nMira and Brannock walk\nyour trail, beside you.\nThey hit what you hit and\nguard you when hurt.\nLost? They teleport to you.',
   ];
   boards.forEach((b, i) => sign(o, cx - 18 + i * 12 + 0.5, F + 3.5, cz - 28.4, 0, b, 1.1));
@@ -259,6 +259,12 @@ function colosseum() {
   const dome = (k) => ({ a: Math.floor(44 * Math.sqrt(1 - (k / 10) ** 2)), b: Math.floor(34 * Math.sqrt(1 - (k / 10) ** 2)) });
   for (let k = 0; k <= 8; k++) ring(o, cx, cz, dome(k + 1).a, dome(k + 1).b, dome(k).a, dome(k).b, F + 14 + k, F + 14 + k, 'minecraft:glass');
   ellipse(o, cx, cz, dome(9).a, dome(9).b, F + 23, F + 23, 'minecraft:glass');
+  // spectator ring under the dome: a raised band, 5 wide, on top of the top seats. A glass railing on the inner edge.
+  // Reached with /trigger spectate set 1. RING_SPOT 5200.5 209 4969.5 (north side of the ring)
+  ring(o, cx, cz, 38, 28, 43, 33, F + 5, F + 8, 'minecraft:smooth_sandstone');
+  ring(o, cx, cz, 38, 28, 39, 29, F + 9, F + 9, 'minecraft:glass');
+  opening('spectator ring', 4, 10);
+  sign(o, cx + 0.5, F + 12, cz - 31.6, 0, 'SPECTATOR RING\nfor voters and eliminated players\n/trigger spectate set 2 = leave', 1.4, 'arena_sign');
   // 4 team spawn rooms outside the wall, each with a 5-wide tunnel to the arena floor
   for (const t of TEAMS) {
     const [rx, rz] = ROOMS[t];
@@ -307,6 +313,9 @@ function gameover() {
   }
   const p4 = PODIUM_X[4];
   o.fill(p4 - 4, F - 1, cz - 2, p4 + 4, F - 1, cz + 2, 'minecraft:stone');
+  // banners on the corners of the top 3 platforms (gold, silver, bronze)
+  const banner = { 1: 'yellow', 2: 'light_gray', 3: 'orange' };
+  for (let r = 1; r <= 3; r++) for (const dx of [-4, 4]) for (const dz of [-2, 2]) o.set(PODIUM_X[r] + dx, F + 4 - r, cz + dz, `minecraft:${banner[r]}_banner[rotation=0]`);
   const place = ['1ST', '2ND', '3RD', '4TH'];
   for (let r = 1; r <= 4; r++) sign(o, PODIUM_X[r] + 0.5, F + 8, cz + 0.5, 0, `${place[r - 1]} PLACE`, 1.6, 'arena_sign');
   sign(o, cx + 0.5, F + 11, cz - 10, 0, 'GAME OVER', 3, 'arena_sign');
@@ -665,6 +674,7 @@ function mazeMakers() {
     ex.cmd(`tp @a[team=${t},name=Mira] ${OVER.cx - 2.5} ${F} ${OVER.cz - 7.5} 180 0`);
     ex.cmd(`tp @a[team=${t},name=Brannock] ${OVER.cx + 3.5} ${F} ${OVER.cz - 7.5} 180 0`);
     ex.cmd('scoreboard players set #in_match arena 2');
+    ex.cmd('function arena:fx/podium');
   });
   reset.cmd('tag @a remove escaped');
   reset.cmd('scoreboard players set #maze_place arena 0');

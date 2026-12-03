@@ -28,6 +28,7 @@ function startAgent(name) {
   const st = {
     stance: 'stick_with_player', decideAt: 0, attackAt: 0, sayAt: {}, eating: false, hurtSaid: false,
     gold: 0, owned: {}, shopAt: 0,
+    doing: 'idle', source: 'heuristic', reportAt: 0, shopUntil: 0, rescueUntil: 0,
     hold: false, trail: new Trail(), stuck: new StuckTracker(), rescueAt: 0, playerTarget: null, humanSwingAt: 0, defendAt: 0,
   };
   const log = (...a) => console.log(`[${name}]`, ...a);
@@ -112,6 +113,7 @@ function startAgent(name) {
     st.stuck.update(me, Math.hypot(spot.x - me.x, spot.z - me.z) > 1.5, now);
     if (shouldRescue({ distToHuman: dHuman, stuckMs: st.stuck.stuckMs(now), sinceRescueMs: now - st.rescueAt })) {
       st.rescueAt = now;
+      st.rescueUntil = now + 2500;
       log(`rescue (${dHuman > FAR_LIMIT ? 'far' : 'stuck'})`);
       st.trail.clear();
       st.stuck.reset(now);
@@ -130,6 +132,19 @@ function startAgent(name) {
     if (target) { steerTo(target.pos, { sprint: true, stopDist: 2.2 }); return target.ent; }
     steerTo(spot, { sprint: dHuman > 4.5, stopDist: 0.9 });
     return null;
+  }
+
+  async function report() {
+    try {
+      await fetch(`${process.env.BRIDGE_URL ?? 'http://127.0.0.1:8787'}/api/agent`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-agent-token': process.env.AGENT_TOKEN ?? '' },
+        body: JSON.stringify({ name, stance: st.stance, doing: st.doing, hp: Math.round(bot.health ?? 20), gold: Math.max(0, st.gold), source: st.source }),
+        signal: AbortSignal.timeout(1500),
+      });
+    } catch {
+      /* the dashboard is optional: never let it slow the game down */
+    }
   }
 
   async function step() {
@@ -151,6 +166,7 @@ function startAgent(name) {
       const d = await decideStance(ctx);
       if (d.stance !== st.stance) log(`stance ${st.stance} -> ${d.stance} (${d.source})`);
       st.stance = d.stance;
+      st.source = d.source;
     }
 
     // Eat on your own when hurt and no enemy is close, whatever the stance.
@@ -163,6 +179,7 @@ function startAgent(name) {
       });
       if (d.item > 0) {
         log(`buys ${SHOP[d.item].name} (${d.source}), gold ${st.gold}`);
+        st.shopUntil = now + 3000;
         st.gold -= SHOP[d.item].cost; // corrected below if the server says it failed
         if (d.item === 5) st.owned.heat = true;
         if (d.item === 2) st.owned.shield = true;
@@ -194,6 +211,13 @@ function startAgent(name) {
       target = nearest(hs);
       if (target) follow(target, 2);
       else if (hu) follow(hu, 3);
+    }
+
+    // Tell the dashboard what we are doing. The bridge checks every field against fixed lists.
+    st.doing = st.hold ? 'holding' : st.eating ? 'healing' : now < st.shopUntil ? 'shopping' : now < st.rescueUntil ? 'rescuing' : target ? 'fighting' : hu ? 'following' : 'idle';
+    if (now >= st.reportAt) {
+      st.reportAt = now + 1500;
+      void report();
     }
 
     if (target && dist(target) < 3.4 && now >= st.attackAt && !st.eating) {

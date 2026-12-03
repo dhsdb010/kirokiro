@@ -34,6 +34,7 @@ tellraw @a [{"text":"Blue: ","color":"blue"},{"score":{"name":"#sc_blue","object
 tellraw @a [{"text":"Green: ","color":"green"},{"score":{"name":"#sc_green","objective":"arena"}},{"text":" kills, place "},{"score":{"name":"#rk_green","objective":"arena"}}]
 tellraw @a [{"text":"Yellow: ","color":"yellow"},{"score":{"name":"#sc_yellow","objective":"arena"}},{"text":" kills, place "},{"score":{"name":"#rk_yellow","objective":"arena"}}]
 execute as @a run tellraw @a [{"selector":"@s"},{"text":": "},{"score":{"name":"@s","objective":"arena_kills"}},{"text":" kills, "},{"score":{"name":"@s","objective":"arena_gold"}},{"text":" gold"}]
+execute if score #won arena matches 1 run function arena:fx/podium
 execute if score #won arena matches 1 run title @a title {"text":"VICTORY","color":"gold"}
 execute if score #won arena matches 0 run title @a title {"text":"DEFEAT","color":"dark_red"}
 tellraw @a {"text":"Press RETURN TO LOBBY to reset the game.","color":"gray"}

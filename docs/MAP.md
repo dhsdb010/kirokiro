@@ -34,6 +34,8 @@ Building is idempotent: running a function again rebuilds that zone.
 | PODIUM x by rank | 1: 5395, 2: 5385, 3: 5405, 4: 5415 (z 5000) | `map/podium` |
 | RETURN_BUTTON | 5400 202 5018 | `match/gameover_tick` |
 | RACE_BUTTON | 5010 202 5028 | `lobby/tick` starts `race/begin` |
+| RING_SPOT (spectator ring) | 5200.5 209 4969.5 | `spectate/watch` |
+| PODIUM fireworks | 5395 203 5000 | `fx/podium` (3 bursts) |
 | STADIUM lanes (z of the first block of lane 1..4) | 4992, 4996, 5000, 5004 (3 wide each) | `map/race_place` |
 | STADIUM start gates | x 5554 (iron bars until GO) | `map/gates_close`, `map/gates_open` |
 | STADIUM finish arch | x 5630 | `race/tick` |
@@ -59,9 +61,9 @@ game over -> win or lose, 5 s later: team kills ranked, podium, companions on pe
 | Game over zone: podium with 4 platforms, companion pedestals, RETURN button, team results in chat | Built and tested |
 | Master reset | Built and tested (teams, mobs, drops, gold, kills, positions, ready flags) |
 | Every corridor and gate 3 wide, 3 tall | Gates and tunnels are 5 wide, 4 tall. Checked by `tools/test/map.test.mjs`. |
-| Spectator ring under the dome | Not built |
+| Spectator ring under the dome: a raised band 4 to 5 wide with a glass railing, for voters and eliminated players | Built and tested. Reached with `/trigger spectate set 1` (leave with `set 2`). There is no stairway, so the ring is for teleport only. Players are put in adventure mode there. |
 | Per-player score signs on the podium | Not built. Results go to chat and the tab list. |
-| Fireworks and banners | Not built |
+| Fireworks over the winning platform, banners on the top 3 platforms | Built and tested. Fireworks also fire when a team wins the stadium race and when a team escapes the maze. |
 | Panathenaic stadium: white marble U, 4 team lanes 3 wide, start gates, finish arch, seating both sides and around the curve | Built and tested. A team race with countdown, closing gates, timer and winner works. The "chase" event is not built. |
 | Giant maze: 17 x 17 cells, 69 x 69 blocks, walls 4 high, every corridor 3 wide | Built and tested (see "The giant maze" below) |
 | Maze interactive walls: 4 gates opened by levers, 2 stay open, 2 close after 30 s (never on a player) | Built and tested |

@@ -77,3 +77,9 @@ systemctl --user start arena-agents     # Mira and Brannock join
 /function arena:start                   # in the game
 ```
 The arena server listens on the server's own address only. Reach it with an SSH tunnel (`-L 25570:127.0.0.1:25570 -L 8787:127.0.0.1:8787`) and join `localhost:25570`.
+
+## The dashboard shows the AI companions
+The **AI COMPANIONS** card lists Mira and Brannock live: what they are doing (following the trail, fighting, eating, shopping, holding on the podium, teleporting to you), their stance, health, gold, and who chose the stance (the AI model, a rule of thumb, or a safety rule).
+They report to the bridge, which accepts only the two names, fixed stances and doings, and number ranges, from the same machine, with a shared token (`AGENT_TOKEN` in `~/.arena.env`). Nothing a companion sends can put free text on the page. The replay page shows what they would report.
+
+Watch a run live: `/trigger spectate set 1` puts you on the spectator ring under the colosseum dome (`set 2` to leave).

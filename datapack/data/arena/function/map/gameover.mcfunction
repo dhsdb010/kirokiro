@@ -90,6 +90,18 @@ fill 5391 200 4998 5399 202 5002 minecraft:gold_block
 fill 5381 200 4998 5389 201 5002 minecraft:iron_block
 fill 5401 200 4998 5409 200 5002 minecraft:copper_block
 fill 5411 199 4998 5419 199 5002 minecraft:stone
+setblock 5391 203 4998 minecraft:yellow_banner[rotation=0]
+setblock 5391 203 5002 minecraft:yellow_banner[rotation=0]
+setblock 5399 203 4998 minecraft:yellow_banner[rotation=0]
+setblock 5399 203 5002 minecraft:yellow_banner[rotation=0]
+setblock 5381 202 4998 minecraft:light_gray_banner[rotation=0]
+setblock 5381 202 5002 minecraft:light_gray_banner[rotation=0]
+setblock 5389 202 4998 minecraft:light_gray_banner[rotation=0]
+setblock 5389 202 5002 minecraft:light_gray_banner[rotation=0]
+setblock 5401 201 4998 minecraft:orange_banner[rotation=0]
+setblock 5401 201 5002 minecraft:orange_banner[rotation=0]
+setblock 5409 201 4998 minecraft:orange_banner[rotation=0]
+setblock 5409 201 5002 minecraft:orange_banner[rotation=0]
 summon text_display 5395.5 208 5000.5 {Tags:["arena_sign"],text:{text:"1ST PLACE"},billboard:"fixed",Rotation:[0f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.6f,1.6f,1.6f]}}
 summon text_display 5385.5 208 5000.5 {Tags:["arena_sign"],text:{text:"2ND PLACE"},billboard:"fixed",Rotation:[0f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.6f,1.6f,1.6f]}}
 summon text_display 5405.5 208 5000.5 {Tags:["arena_sign"],text:{text:"3RD PLACE"},billboard:"fixed",Rotation:[0f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.6f,1.6f,1.6f]}}

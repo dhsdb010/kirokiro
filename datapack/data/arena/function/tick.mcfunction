@@ -32,6 +32,8 @@ execute if score #in_match arena matches 2 run function arena:match/gameover_tic
 execute if score #maze arena matches 1 run function arena:maze/tick
 execute if score #state arena matches 1 run function arena:heat/tick
 execute if score #race arena matches 1.. run function arena:race/tick
+scoreboard players enable @a spectate
+execute as @a[tag=!companion,scores={spectate=1..}] run function arena:spectate/go
 scoreboard players enable @a journal
 execute as @a[scores={journal=1..}] run function arena:story/journal
 

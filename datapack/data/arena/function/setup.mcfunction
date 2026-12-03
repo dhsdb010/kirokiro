@@ -31,6 +31,7 @@ execute unless score #boss_up arena matches 0..1 run scoreboard players set #bos
 scoreboard objectives add arena_kills dummy
 # The journal (/trigger journal set 1) and the stadium race (#race: 0 off, 1 countdown, 2 running)
 scoreboard objectives add journal trigger
+scoreboard objectives add spectate trigger
 scoreboard objectives add arena_heat dummy
 execute unless score #maze arena matches 0..1 run scoreboard players set #maze arena 0
 execute unless score #maze_t arena matches 0.. run scoreboard players set #maze_t arena 0

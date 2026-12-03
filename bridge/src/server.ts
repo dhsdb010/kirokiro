@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { isCommandName } from './commands.ts';
 import type { State } from './state.ts';
+import { validateAgent, agentAllowed, type AgentInfo } from './agent.ts';
 
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -17,6 +18,7 @@ export function createServer(opts: {
   replayDir: string;
   getState: () => State;
   onVote: (voter: string, choice: string) => boolean | Promise<boolean>;
+  onAgent: (info: AgentInfo) => void | Promise<void>;
   stdbHint: { host: string; db: string } | null;
 }) {
   const clients = new Set<http.ServerResponse>();
@@ -42,6 +44,31 @@ export function createServer(opts: {
     if (url.pathname === '/api/state') {
       res.writeHead(200, { 'content-type': 'application/json' });
       res.end(JSON.stringify(opts.getState()));
+      return;
+    }
+    // The AI companions report their status here. Same machine only, shared token, every field checked.
+    if (url.pathname === '/api/agent' && req.method === 'POST') {
+      if (!agentAllowed(req.socket.remoteAddress, req.headers['x-agent-token'] as string | undefined, process.env.AGENT_TOKEN)) {
+        res.writeHead(403);
+        res.end();
+        return;
+      }
+      let body = '';
+      req.on('data', (d) => {
+        body += d;
+        if (body.length > 500) req.destroy();
+      });
+      req.on('end', async () => {
+        try {
+          const info = validateAgent(JSON.parse(body));
+          if (info) await opts.onAgent(info);
+          res.writeHead(info ? 200 : 400);
+          res.end();
+        } catch {
+          res.writeHead(400);
+          res.end();
+        }
+      });
       return;
     }
     if (url.pathname === '/api/vote' && req.method === 'POST') {

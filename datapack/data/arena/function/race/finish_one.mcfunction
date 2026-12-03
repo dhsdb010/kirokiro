@@ -7,3 +7,4 @@ tellraw @a [{"selector":"@s","color":"aqua"},{"text":" finished in place ","colo
 execute if score #race_place arena matches 1 run title @a title {"text":"WINNER","color":"gold","bold":true}
 execute if score #race_place arena matches 1 run title @a subtitle [{"selector":"@s","color":"aqua"}]
 execute if score #race_place arena matches 1 run playsound minecraft:entity.player.levelup master @a ~ ~ ~ 1 1
+execute if score #race_place arena matches 1 run function arena:fx/finish

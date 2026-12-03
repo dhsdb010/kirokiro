@@ -20,6 +20,7 @@ bossbar set arena:boss visible false
 scoreboard players set @a arena_gold 0
 scoreboard players set @a arena_kills 0
 effect clear @a
+gamemode survival @a[gamemode=adventure]
 function arena:lobby/enter
 title @a title {"text":"Back in the lobby","color":"green"}
 # The companions hold still on the podium until they see this line

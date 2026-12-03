@@ -8,3 +8,4 @@ tp @a[team=red,tag=!companion] 5400.5 200 4992.5 180 0
 tp @a[team=red,name=Mira] 5397.5 200 4992.5 180 0
 tp @a[team=red,name=Brannock] 5403.5 200 4992.5 180 0
 scoreboard players set #in_match arena 2
+function arena:fx/podium

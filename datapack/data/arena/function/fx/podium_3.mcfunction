@@ -1,0 +1,1 @@
+summon firework_rocket 5395.5 203 5000.5 {LifeTime:30,FireworksItem:{id:"minecraft:firework_rocket",count:1,components:{"minecraft:fireworks":{flight_duration:2,explosions:[{shape:"large_ball",colors:[I;16766720,16711680,255],fade_colors:[I;16777215],has_trail:true,has_twinkle:true}]}}}}

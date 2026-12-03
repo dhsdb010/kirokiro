@@ -43,6 +43,19 @@ const vote = table(
   },
 );
 
+// The two AI companions, as they report themselves. Every field is checked in set_agent.
+const agent = table(
+  { name: 'agent', public: true },
+  {
+    name: t.string().primaryKey(),
+    stance: t.string(),
+    doing: t.string(),
+    hp: t.u32(),
+    gold: t.u32(),
+    source: t.string(),
+  },
+);
+
 const command = table(
   { name: 'command', public: true },
   {
@@ -54,7 +67,7 @@ const command = table(
   },
 );
 
-const spacetimedb = schema({ round, player, event, vote, command });
+const spacetimedb = schema({ round, player, event, vote, command, agent });
 export default spacetimedb;
 
 const COMMANDS = ['spawn_boss', 'drop_loot', 'taunt', 'heal_all'];
@@ -141,6 +154,21 @@ export const record_event = spacetimedb.reducer(
       default:
         throw new SenderError('unknown kind');
     }
+  },
+);
+
+const AGENTS = ['Mira', 'Brannock'];
+const STANCES = ['stick_with_player', 'hunt_nearest', 'focus_boss', 'retreat_heal'];
+const DOING = ['idle', 'following', 'fighting', 'healing', 'shopping', 'holding', 'rescuing'];
+const SOURCES = ['model', 'heuristic', 'rule'];
+export const set_agent = spacetimedb.reducer(
+  { name: t.string(), stance: t.string(), doing: t.string(), hp: t.u32(), gold: t.u32(), source: t.string() },
+  (ctx, { name, stance, doing, hp, gold, source }) => {
+    if (!AGENTS.includes(name) || !STANCES.includes(stance) || !DOING.includes(doing) || !SOURCES.includes(source)) throw new SenderError('bad agent');
+    if (hp > 40 || gold > 100000) throw new SenderError('bad agent numbers');
+    const row = { name, stance, doing, hp, gold, source };
+    if (ctx.db.agent.name.find(name)) ctx.db.agent.name.update(row);
+    else ctx.db.agent.insert(row);
   },
 );
 

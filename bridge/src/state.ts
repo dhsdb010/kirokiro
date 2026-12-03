@@ -1,5 +1,6 @@
 // Round state folded from events. Same reducer feeds live mode and replay mode (R4.3).
 import type { ZgEvent } from './parser.ts';
+import type { AgentInfo } from './agent.ts';
 
 export const SHOP_NAMES = ['a medkit', 'a shield', 'a sharp sword', 'a speed boost', 'a heat shield'];
 
@@ -11,12 +12,13 @@ export type State = {
   players: Record<string, { kills: number; deaths: number; gold: number }>;
   feed: FeedItem[];
   votes: Record<string, number>;
+  agents: Record<string, AgentInfo>;
   lastAction: string;
   skipped: number;
 };
 
 export function initialState(): State {
-  return { wave: 0, running: false, startedAt: 0, players: {}, feed: [], votes: {}, lastAction: '', skipped: 0 };
+  return { wave: 0, running: false, startedAt: 0, players: {}, feed: [], votes: {}, agents: {}, lastAction: '', skipped: 0 };
 }
 
 function player(s: State, name: string) {

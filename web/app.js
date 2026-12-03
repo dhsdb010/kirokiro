@@ -9,8 +9,53 @@ const LINE = /\[ZG\] (\w+)((?: \w+=[^\s=]+)*)\s*$/;
 
 // ---- view model -------------------------------------------------------------
 // { wave, running, startedAt, lastAction, players:{name:{kills,deaths,gold}}, feed:[{type,text}], votes:{choice:n} }
-let view = { wave: 0, running: false, startedAt: 0, lastAction: '', players: {}, feed: [], votes: {} };
+let view = { wave: 0, running: false, startedAt: 0, lastAction: '', players: {}, feed: [], votes: {}, agents: {} };
 let shownWave = 0;
+
+// What the AI companions report. Labels are fixed here, so the page never shows free text from a companion.
+const STANCE_LABEL = { stick_with_player: 'sticks with the player', hunt_nearest: 'hunting', focus_boss: 'on the boss', retreat_heal: 'falling back to heal' };
+const DOING_LABEL = { idle: 'idle', following: 'following the trail', fighting: 'fighting', healing: 'eating', shopping: 'shopping', holding: 'holding on the podium', rescuing: 'teleporting to you' };
+const SOURCE_LABEL = { model: 'AI model', heuristic: 'rule of thumb', rule: 'safety rule' };
+
+function renderAgents(agents) {
+  const box = $('agents');
+  box.replaceChildren();
+  const names = Object.keys(agents).sort();
+  if (!names.length) {
+    const p = document.createElement('div');
+    p.className = 'muted';
+    p.textContent = 'No companions online.';
+    box.appendChild(p);
+    return;
+  }
+  for (const name of names) {
+    const a = agents[name];
+    const row = document.createElement('div');
+    row.className = 'agent';
+    const head = document.createElement('div');
+    head.className = 'agent-head';
+    const n = document.createElement('b');
+    n.textContent = name;
+    const src = document.createElement('span');
+    src.className = 'tag small';
+    src.textContent = 'decided by: ' + (SOURCE_LABEL[a.source] || '?');
+    head.append(n, src);
+    const line = document.createElement('div');
+    line.className = 'agent-line';
+    line.textContent = (STANCE_LABEL[a.stance] || '?') + ', ' + (DOING_LABEL[a.doing] || '?');
+    const bar = document.createElement('div');
+    bar.className = 'hp';
+    const fill = document.createElement('i');
+    fill.style.width = Math.max(0, Math.min(100, (Number(a.hp) / 20) * 100)) + '%';
+    if (Number(a.hp) <= 8) fill.className = 'low';
+    bar.appendChild(fill);
+    const meta = document.createElement('div');
+    meta.className = 'muted';
+    meta.textContent = 'health ' + Math.round(Number(a.hp)) + ' / 20, gold ' + Number(a.gold);
+    row.append(head, line, bar, meta);
+    box.appendChild(row);
+  }
+}
 
 function render() {
   const s = view;
@@ -30,6 +75,7 @@ function render() {
     tr.insertCell().textContent = v.gold;
   }
   for (const c of CHOICES) $('v-' + c).textContent = s.votes[c] || 0;
+  renderAgents(s.agents || {});
   const ul = $('feed');
   ul.replaceChildren();
   for (const f of s.feed.slice().reverse()) {
@@ -57,8 +103,8 @@ setInterval(() => {
 }, 500);
 
 // ---- source 1: SpacetimeDB ---------------------------------------------------
-const KEYS = { round: 'id', player: 'name', event: 'id', vote: 'id', command: 'id' };
-const tables = { round: new Map(), player: new Map(), event: new Map(), vote: new Map(), command: new Map() };
+const KEYS = { round: 'id', player: 'name', event: 'id', vote: 'id', command: 'id', agent: 'name' };
+const tables = { round: new Map(), player: new Map(), event: new Map(), vote: new Map(), command: new Map(), agent: new Map() };
 
 // Initial rows arrive as JSON objects, later updates as positional arrays. Normalise both.
 const COLS = {
@@ -67,6 +113,7 @@ const COLS = {
   event: ['id', 'kind', 'text', 'ts_ms'],
   vote: ['id', 'wave', 'voter', 'choice'],
   command: ['id', 'cmd', 'phrase', 'source', 'status'],
+  agent: ['name', 'stance', 'doing', 'hp', 'gold', 'source'],
 };
 function rowOf(table, json) {
   const v = JSON.parse(json);
@@ -104,6 +151,7 @@ function fromTables() {
     players,
     feed: events.map((e) => ({ type: e.kind, text: e.text })),
     votes,
+    agents: Object.fromEntries([...tables.agent.values()].map((a) => [a.name, a])),
   };
   render();
 }
@@ -135,7 +183,7 @@ function startSse() {
   es.onerror = () => { $('mode').textContent = 'reconnecting'; };
   es.onmessage = (m) => {
     const s = JSON.parse(m.data);
-    view = { wave: s.wave, running: s.running, startedAt: s.startedAt, lastAction: s.lastAction, players: s.players, feed: s.feed, votes: s.votes };
+    view = { wave: s.wave, running: s.running, startedAt: s.startedAt, lastAction: s.lastAction, players: s.players, feed: s.feed, votes: s.votes, agents: s.agents || {} };
     render();
   };
 }
@@ -149,7 +197,26 @@ function parseLine(line) {
   return { type: m[1], data };
 }
 
+// Replay mode has no companions online, so the page shows what they would report: a stance that follows the wave,
+// health that drops with each death, and gold that grows with kills.
+function replayAgents(s) {
+  const deaths = Object.values(s.players).reduce((n, p) => n + p.deaths, 0);
+  const kills = Object.values(s.players).reduce((n, p) => n + p.kills, 0);
+  const hp = Math.max(6, 20 - 5 * deaths);
+  const stance = hp <= 8 ? 'retreat_heal' : s.wave >= 3 ? 'focus_boss' : s.wave === 2 ? 'hunt_nearest' : 'stick_with_player';
+  const last = s.feed.length ? s.feed[s.feed.length - 1].type : '';
+  const doing = !s.running ? 'holding' : stance === 'retreat_heal' ? 'healing' : last === 'kill' || last === 'death' ? 'fighting' : 'following';
+  s.agents = {
+    Mira: { name: 'Mira', stance, doing, hp, gold: 100 + kills * 14, source: stance === 'retreat_heal' ? 'rule' : 'heuristic' },
+    Brannock: { name: 'Brannock', stance: s.wave >= 3 ? 'focus_boss' : 'stick_with_player', doing, hp: Math.min(20, hp + 3), gold: 100 + kills * 10, source: 'heuristic' },
+  };
+}
 function applyReplay(e) {
+  applyReplayInner(e);
+  replayAgents(view);
+}
+
+function applyReplayInner(e) {
   const s = view;
   const p = e.data.p;
   const add = (type, text) => { s.feed.push({ type, text }); if (s.feed.length > 40) s.feed.shift(); };
@@ -175,7 +242,7 @@ async function startReplay() {
   const step = () => {
     if (i >= lines.length) {
       // Loop the round for judges: pause on the final state, then start over.
-      setTimeout(() => { view = { wave: 0, running: false, startedAt: 0, lastAction: '', players: {}, feed: [], votes: {} }; i = 0; step(); }, 6000);
+      setTimeout(() => { view = { wave: 0, running: false, startedAt: 0, lastAction: '', players: {}, feed: [], votes: {}, agents: {} }; i = 0; step(); }, 6000);
       return;
     }
     const e = parseLine(lines[i++]);
