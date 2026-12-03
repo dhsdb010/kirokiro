@@ -1,7 +1,12 @@
 {
   "pack": {
-    "description": "Frankenstein's Arena - zombie waves with a live bridge",
-    "min_format": 107,
+    "description": "AFTERFALL - zombie waves, AI companions, a live bridge",
+    "min_format": 94,
     "max_format": 121
+  },
+  "overlays": {
+    "entries": [
+      { "min_format": 121, "max_format": 121, "directory": "afterfall_26_3" }
+    ]
   }
 }

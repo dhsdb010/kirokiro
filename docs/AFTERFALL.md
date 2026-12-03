@@ -6,6 +6,27 @@ player is a time traveler. Hidden truth: aliens are "resetting" Earth. The playe
 This is a long project. The Kiroween deadline is **Fri Dec 4, 2026, 14:00 PT**. This document sorts the full spec
 into what ships by then and what is the roadmap after.
 
+## Step 0 (v4 brief): migrate to 26.3. Result: BLOCKED at the regression gate
+
+Tried on Thu Dec 3, 2026, on a second test server (`~/arena-mc263`, port 25571, RCON 25576). The live arena stays on 1.21.11.
+
+| Check | Result |
+|---|---|
+| Server Java | OpenJDK 25.0.3. Meets the Java 25 requirement for 26.3. |
+| Datapack on vanilla 26.3 | **Broke**: the server refused to start ("Registry loading errors" in `arena:kill_arena_zombie`). 26.3 changed advancement entity conditions: one object instead of a list, `type` instead of `condition`, `minecraft:entity_type` in the predicate, and no NBT check in vanilla's own files. |
+| Fix | A datapack **overlay**: `pack.mcmeta` now covers formats 94 (1.21.11) to 121 (26.3). The 26.3 versions of the advancement and kill logic live in `datapack/afterfall_26_3/` and load only on 26.3. The arena check moved into the reward function (the dead zombie still has its `arena_mob` tag and health 0). |
+| After the fix | 26.3 starts clean. `setup`, `map/lobby` and a wave run work over RCON. 1.21.11 still loads its own files: the kill probe gives 3 of 3, and the lobby-to-podium flow passes 21 of 21. |
+| RCON and `[ZG]` log lines on 26.3 | RCON works on 26.3. Log lines were not re-checked with players, because no bot could stay on the server. |
+| **AI companions on 26.3** | **Blocked.** mineflayer 4.39 (the newest) supports up to 26.1, and vanilla 26.3 rejects 26.1 clients. Paper 26.3 (build 273) with ViaVersion and ViaBackwards 5.12.3 lets a 26.1 bot join, but the server drops it within about a second ("Invalid move player packet received"). |
+| Regression gate | **Failed.** The companion and live tests need bots, and bots cannot stay on 26.3. Per the brief, work stops here. Steps 1 to 6 are not started. |
+
+Ways forward:
+1. Keep the arena on 1.21.11 until mineflayer supports 26.3. The datapack already runs on both, so the switch is a server jar swap and a test run.
+2. Rewrite the companions as datapack-driven entities, which need no client protocol. This is a redesign of a working system and takes days.
+3. Find and fix the movement packet that ViaBackwards translates wrongly from 26.1. The time cost is unknown.
+
+26.3 content (cushions, straw beds, poplar, abandoned camps, wool and concrete stairs) is not used yet. It needs the 26.3 server.
+
 ## Platform
 
 | Item | Decision |

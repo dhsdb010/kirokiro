@@ -10,13 +10,13 @@ const check = (name, pass, detail = '') => {
   console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? '  (' + detail + ')' : ''}`);
 };
 
-const rcon = new Rcon('127.0.0.1', 25575, process.env.RCON_PASSWORD);
+const rcon = new Rcon('127.0.0.1', Number(process.env.RCON_PORT ?? 25575), process.env.RCON_PASSWORD);
 await rcon.connect();
 const run = (c) => rcon.command(c);
 await run('function arena:stop');
 await run('whitelist add Walker');
 
-const walker = mineflayer.createBot({ host: '127.0.0.1', port: Number(process.env.MC_PORT ?? 25570), username: 'Walker', version: '1.21.11' });
+const walker = mineflayer.createBot({ host: '127.0.0.1', port: Number(process.env.MC_PORT ?? 25570), username: 'Walker', version: process.env.MC_VERSION ?? '1.21.11' });
 walker.on('error', (e) => console.log('walker error', e.message));
 await new Promise((res, rej) => { walker.once('spawn', res); setTimeout(() => rej(new Error('walker did not spawn')), 30000); });
 await sleep(1500);
