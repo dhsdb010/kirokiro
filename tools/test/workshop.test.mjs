@@ -1,0 +1,44 @@
+// Static checks of the workshop, Echoes and loadout functions (the live test is bot/workshop-test.mjs).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const F = (p) => fs.readFileSync(new URL(`../../datapack/data/arena/function/${p}.mcfunction`, import.meta.url), 'utf8');
+
+test('workshop: cost table is 4/0, 8/0, 12/1, 16/2, 24/4', () => {
+  const s = F('workshop/cost');
+  const want = { 1: [4, 0], 2: [8, 0], 3: [12, 1], 4: [16, 2], 5: [24, 4] };
+  for (const [tier, [scrap, mut]] of Object.entries(want)) {
+    assert.match(s, new RegExp(`af_next matches ${tier} run scoreboard players set @s af_cscrap ${scrap}\\b`));
+    if (mut) assert.match(s, new RegExp(`af_next matches ${tier} run scoreboard players set @s af_cmut ${mut}\\b`));
+  }
+});
+
+test('workshop: ENHANCE refuses without a preview of the same tier, and pays before it applies', () => {
+  const s = F('workshop/confirm');
+  const lines = s.split('\n');
+  const guard = lines.findIndex((l) => l.includes('unless score @s af_pv matches 1 run return'));
+  const pay = lines.findIndex((l) => l.includes('workshop/pay'));
+  const apply = lines.findIndex((l) => l.includes('workshop/apply'));
+  assert.ok(guard > 0 && guard < pay && pay < apply);
+  assert.match(s, /unless score @s af_pvt = @s af_tier run scoreboard players set @s af_pv 0/);
+  assert.match(F('workshop/preview'), /scoreboard players set @s af_pv 1/);
+});
+
+test('workshop: an enhanced sword gets +1.2 damage, its tier, and af_keep', () => {
+  const s = F('workshop/apply');
+  assert.match(s, /amount:1\.2/);
+  assert.match(s, /af_tier:\$\(n\),af_keep:1b/);
+});
+
+test('loadout: the run start clears only items without af_keep', () => {
+  const s = F('player/loadout');
+  assert.match(s, /^clear @s \*\[!minecraft:custom_data~\{af_keep:1b\}\]$/m);
+  assert.doesNotMatch(s, /^clear @s$/m);
+  for (const p of ['loot/scrap', 'loot/mutagen', 'loadout/buy']) assert.match(F(p), /af_keep:1b/, p);
+});
+
+test('echoes: every award prints the balance for the bridge', () => {
+  assert.match(F('echo/add'), /function arena:echo\/report/);
+  assert.match(F('echo/say'), /^\$say \[ZG\] echo p=@s a=\$\(b\)$/m);
+  for (const p of ['win', 'chase/escaped', 'story/document', 'echo/placement', 'maze/exit_red', 'loadout/buy']) assert.match(F(p), /echo\/(add|report)/, p);
+});

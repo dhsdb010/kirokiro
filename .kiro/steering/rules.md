@@ -12,6 +12,10 @@ Datapack prints with `say`. The bridge reads only lines containing `[ZG]`.
 - `[ZG] gold p=<player> a=<amount>`
 - `[ZG] death p=<player>`
 - `[ZG] cmd name=<command>`
+- `[ZG] buy p=<player> n=<1..5>`
+- `[ZG] enhance p=<player> n=<new tier 1..5>`
+- `[ZG] echo p=<player> a=<Echo balance 0..100000>` (the balance, not the change)
+- `[ZG] chase result=escaped|caught`
 
 ## Director rules (hard)
 - Allowlist: `spawn_boss`, `drop_loot`, `taunt`, `heal_all`. Nothing else.
@@ -36,3 +40,4 @@ Datapack prints with `say`. The bridge reads only lines containing `[ZG]`.
 - The map is generated code. Change `tools/build-map.mjs`, run `npm run map`, commit the output. Never edit `map/` or `maze/` functions by hand.
 - Every opening a player or companion passes is at least 3 wide and 3 tall. Pits are shallow dips. Gates never close on a player. `npm test` checks these.
 - A companion must never be able to get stuck for good.
+- The only command the bridge builds from game data is the Echo restore on join: a checked name (`[A-Za-z0-9_]{1,16}`) and a whole number 0..100000, and it can only raise a score.

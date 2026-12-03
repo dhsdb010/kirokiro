@@ -32,5 +32,8 @@
 - [x] Story Part 1: arrival, Document 01, journal, ending card
 - [x] Dashboard: AI companions panel, validated reports, replay
 - [x] Closed the chat spoofing hole in the log parser
-- [ ] Story Parts 2 to 5, bunker, extraction zone, weapon enhancement, chase event, per-player score signs
+- [x] Three boss models on one display-entity rig (Crusher, Rotgut v2, Overseer data), proportion rules as tests
+- [x] Relic chase in the stadium, per-player score boards in the game over zone
+- [x] Enhancement workshop (preview, then enhance; Scrap and Mutagen), Echoes meta currency in SpacetimeDB, loadout shop, restore on join
+- [ ] Story Parts 2 to 5, bunker, extraction zone
 - [ ] Test with a person playing beside the companions

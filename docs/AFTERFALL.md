@@ -6,6 +6,26 @@ player is a time traveler. Hidden truth: aliens are "resetting" Earth. The playe
 This is a long project. The Kiroween deadline is **Fri Dec 4, 2026, 14:00 PT**. This document sorts the full spec
 into what ships by then and what is the roadmap after.
 
+## v4 brief, step 3: economy (workshop + meta currency). Status: BUILT on 1.21.11
+
+The bunker does not exist yet, so the workshop and the loadout shop stand in the lobby (south wall, west of MAZE;
+west wall, south of the shop board). They move to the bunker in step 4.
+
+| Item | What was built |
+|---|---|
+| Enhancement workshop | Hold a sword, press PREVIEW (4975 202 5028) or `/trigger enhance set 1`: chat shows the tier now and next, the damage now and after (for example `5.0 -> 6.2`), the cost, and what you carry. ENHANCE (4979 202 5028) or `/trigger enhance set 2` only works after a preview of the same tier. It takes the materials, adds a +1.2 attack damage modifier, writes the tier into the sword (lore `Enhanced +N`, glint). Tiers 1 to 5. Lobby only. |
+| Costs (Scrap / Mutagen) | +1: 4/0, +2: 8/0, +3: 12/1, +4: 16/2, +5: 24/4 |
+| Scrap | 1 per arena zombie kill, to the human who killed it. A stopgap source until the extraction zone (step 5) |
+| Mutagen | 1 to every human when a boss (Crusher or Rotgut) is killed, by anyone; 2 more each on the win |
+| Echoes (meta currency) | Earned: win 10, team place 6/4/2/1, maze escape 5 (whole team), chase escape 5 (carrier), Document 01 the first time 8. Spent in the LOADOUT SHOP: `/trigger loadout set 1` iron sword 15, `2` chainmail chestplate 10, `3` three golden apples 6 |
+| Persistence | Every balance change prints `[ZG] echo p=<name> a=<balance>`. The bridge writes it to SpacetimeDB table `profile` (also the best workshop tier). When a player joins, the bridge sends one fixed RCON command that restores the saved balance, and it only ever raises the score. Game money (gold) stays per match. |
+| What survives a run start | `player/loadout` no longer clears everything: items marked `af_keep` (enhanced swords, Scrap, Mutagen, loadout gear) stay. No spare stone sword if you already carry a kept sword; armor slots already filled are left alone. Items still drop on death (no keepInventory). |
+
+Safety: the restore command takes a name that must match `[A-Za-z0-9_]{1,16}` and a whole number 0..100000, or nothing is sent. Chat lines never count as events or joins.
+26.3 overlay: the boss Mutagen drop is decided in `event/credit` there (the 26.3 advancement cannot check tags).
+
+Live test `bot/workshop-test.mjs`: 31 of 31 (button and trigger paths, refusals, damage 5.0 -> 6.2 -> 7.4, the Mutagen gate at +3, Scrap and Mutagen from real kills, the SpacetimeDB row, the loadout shop, the run start, restore on rejoin). Unit tests: 109.
+
 ## v4 brief, step 2: arena gaps. Status: BUILT on 1.21.11
 
 | Item | What was built |

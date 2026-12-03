@@ -1,0 +1,3 @@
+# Macro: $(n) is the new tier (1..5). af_keep: the sword survives the start of a run (player/loadout).
+# Adds one +1.2 attack damage modifier per tier on top of the sword's own damage.
+$item modify entity @s weapon.mainhand [{function:"minecraft:set_attributes",replace:false,modifiers:[{attribute:"minecraft:attack_damage",id:"afterfall:enhance_tier_$(n)",amount:1.2,operation:"add_value",slot:"mainhand"}]},{function:"minecraft:set_custom_data",tag:{af_tier:$(n),af_keep:1b}},{function:"minecraft:set_lore",mode:"replace_all",lore:[{text:"Enhanced +$(n)",color:"gold",italic:false},{text:"AFTERFALL workshop",color:"dark_gray",italic:false}]},{function:"minecraft:set_components",components:{"minecraft:enchantment_glint_override":true}}]

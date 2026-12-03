@@ -27,6 +27,7 @@ execute if score #sc_red arena > #sc_yellow arena run scoreboard players add #rk
 execute if score #sc_blue arena > #sc_yellow arena run scoreboard players add #rk_yellow arena 1
 execute if score #sc_green arena > #sc_yellow arena run scoreboard players add #rk_yellow arena 1
 function arena:map/podium
+function arena:echo/placement
 function arena:score/boards
 # Results in chat
 tellraw @a {"text":"===== RESULTS =====","color":"gold"}

@@ -46,6 +46,12 @@ execute as @a[scores={journal=1..}] run function arena:story/journal
 scoreboard players enable @a buy
 execute as @a[scores={buy=1..}] run function arena:shop/handle
 
+# Enhancement workshop and loadout shop (lobby, humans only): /trigger enhance set 1|2, /trigger loadout set 1..3
+scoreboard players enable @a[tag=!companion] enhance
+scoreboard players enable @a[tag=!companion] loadout
+execute as @a[tag=!companion,scores={enhance=1..}] run function arena:workshop/handle
+execute as @a[tag=!companion,scores={loadout=1..}] run function arena:loadout/handle
+
 # Wave logic runs only while a round is active
 execute if score #state arena matches 1 run function arena:wave/tick
 execute if score #state arena matches 1 run function arena:hud/update

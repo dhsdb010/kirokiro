@@ -79,5 +79,29 @@ team modify red friendlyFire false
 team modify blue friendlyFire false
 team modify green friendlyFire false
 team modify yellow friendlyFire false
+# Enhancement workshop (lobby): /trigger enhance set 1 = preview, 2 = confirm. Tier, next tier, cost, damage x10,
+# materials carried (Scrap, Mutagen), and the previewed tier (af_pv 1 + af_pvt) so ENHANCE never runs unseen.
+scoreboard objectives add enhance trigger
+scoreboard objectives add af_tier dummy
+scoreboard objectives add af_next dummy
+scoreboard objectives add af_cscrap dummy
+scoreboard objectives add af_cmut dummy
+scoreboard objectives add af_dmg dummy
+scoreboard objectives add af_ndmg dummy
+scoreboard objectives add af_dmgi dummy
+scoreboard objectives add af_dmgd dummy
+scoreboard objectives add af_ndmgi dummy
+scoreboard objectives add af_ndmgd dummy
+scoreboard objectives add af_scrap dummy
+scoreboard objectives add af_mut dummy
+scoreboard objectives add af_pv dummy
+scoreboard objectives add af_pvt dummy
+scoreboard players set #ten arena 10
+# Echoes: the meta currency. Kept across runs (and in SpacetimeDB). /trigger loadout set 1..3 spends it in the lobby.
+scoreboard objectives add af_echo dummy
+scoreboard objectives add loadout trigger
+# Lobby workshop buttons: pressed now / last tick (a button stays powered 1 s; act on the press only)
+execute unless score #wsb1p arena matches 0..1 run scoreboard players set #wsb1p arena 0
+execute unless score #wsb2p arena matches 0..1 run scoreboard players set #wsb2p arena 0
 # Fails with "already exists" on a reload. That is fine.
 bossbar add arena:boss {"text":"Rotgut the Gravedigger","color":"red"}

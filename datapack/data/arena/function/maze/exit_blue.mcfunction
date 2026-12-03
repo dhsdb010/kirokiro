@@ -4,6 +4,7 @@ scoreboard players add #maze_place arena 1
 scoreboard players operation #sec arena = #maze_t arena
 scoreboard players operation #sec arena /= #twenty arena
 tellraw @a [{"text":"Team BLUE escaped the maze: place ","color":"blue"},{"score":{"name":"#maze_place","objective":"arena"}},{"text":", "},{"score":{"name":"#sec","objective":"arena"}},{"text":" s"}]
+execute as @a[team=blue,tag=!companion] run function arena:echo/add {a:5,why:"maze escape"}
 tp @a[team=blue,tag=!companion] 5400.5 200 4992.5 180 0
 tp @a[team=blue,name=Mira] 5397.5 200 4992.5 180 0
 tp @a[team=blue,name=Brannock] 5403.5 200 4992.5 180 0

@@ -17,6 +17,15 @@ execute if block 5020 202 5028 minecraft:polished_blackstone_button[powered=true
 # RACE button: team race in the stadium
 execute if block 5010 202 5028 minecraft:polished_blackstone_button[powered=true] positioned 5010 202 5028 as @p[tag=!companion,distance=..6] run function arena:race/begin
 
+# WORKSHOP buttons: PREVIEW 4975 202 5028, ENHANCE 4979 202 5028. A button stays powered for a second,
+# so only the tick it turns on counts (one preview per press).
+execute store success score #wsb1 arena if block 4975 202 5028 minecraft:polished_blackstone_button[powered=true]
+execute store success score #wsb2 arena if block 4979 202 5028 minecraft:polished_blackstone_button[powered=true]
+execute if score #wsb1 arena matches 1 if score #wsb1p arena matches 0 positioned 4975 202 5028 as @p[tag=!companion,distance=..6] run function arena:workshop/preview
+execute if score #wsb2 arena matches 1 if score #wsb2p arena matches 0 positioned 4979 202 5028 as @p[tag=!companion,distance=..6] run function arena:workshop/confirm
+scoreboard players operation #wsb1p arena = #wsb1 arena
+scoreboard players operation #wsb2p arena = #wsb2 arena
+
 # Ready-up: the START button, the backup portal button, or walking into the portal
 execute if block 5000 202 5028 minecraft:polished_blackstone_button[powered=true] positioned 5000 202 5028 as @p[tag=!companion,distance=..8] run function arena:lobby/ready
 execute if block 5029 202 5008 minecraft:polished_blackstone_button[powered=true] positioned 5029 202 5008 as @p[tag=!companion,distance=..8] run function arena:lobby/ready

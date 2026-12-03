@@ -15,10 +15,13 @@ export type State = {
   agents: Record<string, AgentInfo>;
   lastAction: string;
   skipped: number;
+  // Echo balance per player (meta currency, kept across rounds) and the top workshop tier each one reached
+  echoes: Record<string, number>;
+  tiers: Record<string, number>;
 };
 
 export function initialState(): State {
-  return { wave: 0, running: false, startedAt: 0, players: {}, feed: [], votes: {}, agents: {}, lastAction: '', skipped: 0 };
+  return { wave: 0, running: false, startedAt: 0, players: {}, feed: [], votes: {}, agents: {}, lastAction: '', skipped: 0, echoes: {}, tiers: {} };
 }
 
 function player(s: State, name: string) {
@@ -65,6 +68,21 @@ export function applyEvent(s: State, e: ZgEvent, ts = Date.now()): State {
       const n = Number(e.data.n);
       if (p && Number.isInteger(n) && n >= 1 && n <= 5) push(s, 'buy', `${p} bought ${SHOP_NAMES[n - 1]}`, ts);
       else s.skipped++;
+      break;
+    }
+    case 'echo': {
+      // a is the new balance, a whole number 0..100000. Not reset by a new round.
+      const a = Number(e.data.a);
+      if (p && Number.isInteger(a) && a >= 0 && a <= 100000) s.echoes[p] = a;
+      else s.skipped++;
+      break;
+    }
+    case 'enhance': {
+      const n = Number(e.data.n);
+      if (p && Number.isInteger(n) && n >= 1 && n <= 5) {
+        s.tiers[p] = Math.max(s.tiers[p] ?? 0, n);
+        push(s, 'enhance', `${p} enhanced a sword to +${n}`, ts);
+      } else s.skipped++;
       break;
     }
     case 'cmd':

@@ -67,7 +67,18 @@ const command = table(
   },
 );
 
-const spacetimedb = schema({ round, player, event, vote, command, agent });
+// Meta progress that outlives a match: the Echo balance and the best workshop tier reached.
+// Game money (player.gold) stays per match and is reset at round start; this table is not.
+const profile = table(
+  { name: 'profile', public: true },
+  {
+    name: t.string().primaryKey(),
+    echoes: t.u32(),
+    bestTier: t.u32(),
+  },
+);
+
+const spacetimedb = schema({ round, player, event, vote, command, agent, profile });
 export default spacetimedb;
 
 const COMMANDS = ['spawn_boss', 'drop_loot', 'taunt', 'heal_all'];
@@ -143,6 +154,24 @@ export const record_event = spacetimedb.reducer(
         if (n < 1 || n > 5) throw new SenderError('bad item');
         const who = cleanName(p);
         addEvent(ctx, 'buy', `${who} bought ${['a medkit', 'a shield', 'a sharp sword', 'a speed boost', 'a heat shield'][n - 1]}`, tsMs);
+        break;
+      }
+      case 'echo': {
+        // a is the new balance printed by the datapack
+        if (a > 100000) throw new SenderError('bad echoes');
+        const who = cleanName(p);
+        const pr = ctx.db.profile.name.find(who);
+        if (pr) ctx.db.profile.name.update({ ...pr, echoes: a });
+        else ctx.db.profile.insert({ name: who, echoes: a, bestTier: 0 });
+        break;
+      }
+      case 'enhance': {
+        if (n < 1 || n > 5) throw new SenderError('bad tier');
+        const who = cleanName(p);
+        const pr = ctx.db.profile.name.find(who);
+        if (pr) ctx.db.profile.name.update({ ...pr, bestTier: Math.max(pr.bestTier, n) });
+        else ctx.db.profile.insert({ name: who, echoes: 0, bestTier: n });
+        addEvent(ctx, 'enhance', `${who} enhanced a sword to +${n}`, tsMs);
         break;
       }
       case 'cmd': {

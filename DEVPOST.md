@@ -15,12 +15,15 @@ AFTERFALL is a story-driven survival game. After a nuclear war the world mutated
 
 **Part 1 (the desert) is playable end to end:**
 - A temple lobby with team carpets, ready-up, rules boards and a portal.
-- A **colosseum** under a glass dome: 5 waves out of four wave pens, zombies that gear up wave by wave, a supply drop every wave, and a final boss that enrages at half health and calls for help.
-- A **stadium** with a team race down 3-wide lanes.
+- A **colosseum** under a glass dome: 5 waves out of four wave pens, zombies that gear up wave by wave, a supply drop every wave, a mid boss the Director or a vote can call in, and a final boss that enrages at half health and calls for help.
+- **Three bosses with custom 3D models and animations**, built from display entities and a resource pack, no mods: **Crusher** the Mutant Brute (one giant overgrown arm, a rusted blade, glowing growths), **Rotgut** the Gravedigger (a shovel longer than his body, a broken tombstone, one red eye), and **the Overseer** for Part 5 (model only so far). The models are written as data, and their proportion rules (torso at least twice the head, arms to the knees, one glow point, at most 12 parts) are unit tests. A browser preview shows each one walking, attacking, enraging and dying.
+- A **stadium** with a team race down 3-wide lanes, and a **relic chase**: carry the glowing relic to the finish arch before a hunter lands a hit. Alone, three mutant hounds hunt you.
 - A **giant maze**: levers open gates (two close again after 30 seconds, never on a player), floors give way, arrows fly, and every team needs 3 keys of its own color to open its door.
-- A **game over zone**: podium by team kills, fireworks, banners, and a RETURN button that resets everything.
+- A **game over zone**: podium by team kills, fireworks, banners, a score board per player (kills, waves survived, keys found, gold), and a RETURN button that resets everything.
 - A **spectator ring** under the dome for watchers.
 - Gold from kills, a five-item shop, and **desert heat**: without a heat shield the sun burns you.
+- An **enhancement workshop**: hold a sword, press PREVIEW to see the cost and the damage before and after, then ENHANCE. Five tiers, paid in Scrap (from kills) and Mutagen (from bosses). Enhanced swords and materials carry over to the next run.
+- **Echoes**, a currency that outlives the match. You earn them by winning, placing, escaping the maze or the chase, and finding Document 01, and spend them on starting gear in a loadout shop. They are saved in SpacetimeDB and come back when you rejoin. Gold stays per match.
 - A story told in fragments: arrival lines, a **Document 01** reward, a journal, and an **ending card** (a radio tower, a signal from a base on the far side of the Moon, "TO BE CONTINUED: CHAPTER 2: MOONFALL").
 
 Spectators open a web dashboard and vote for the next curse (spawn a boss, drop loot, heal). Every 20 seconds an AI Director adds one of its own.
@@ -45,7 +48,8 @@ AI companions join the server as normal players: no RCON, no admin commands.
 - **Datapack:** waves, gear tiers, shop, heat, boss, race, maze logic, teams, reset, story. It prints one `[ZG] ...` log line per event, because a datapack cannot talk to the network.
 - **The map is code.** A generator (`tools/build-map.mjs`) writes the lobby, colosseum, stadium, maze and game over zone as `fill` commands. The maze comes from a fixed seed, and tests prove it is solvable.
 - **Bridge** (Node + TypeScript, no dependencies): tails the log, parses events, writes to the database, sends queued commands to the server over RCON with its own small RCON client, and serves the dashboard.
-- **SpacetimeDB:** 6 tables, reducers that range-check every input, live updates over a WebSocket.
+- **SpacetimeDB:** 7 tables (one holds each player's Echoes and best workshop tier across sessions), reducers that range-check every input, live updates over a WebSocket.
+- **Boss rig:** a generator (`tools/build-rig.mjs`) turns each model file into item-display parts, a resource pack, keyframe animation functions, and the browser preview. The parts follow an invisible zombie that does the fighting, so vanilla combat still works.
 - **Companions** (mineflayer): a breadcrumb trail, a formation offset, catch-up teleports through a datapack function, and a brain that is pure, tested code.
 - **Dashboard:** plain HTML, CSS and JavaScript, with a fallback to server-sent events and a replay mode.
 
@@ -56,12 +60,13 @@ Letting a model near a server is how prompt injection becomes a takeover. So:
 - Companions never read player chat. Their chat lines come from fixed lists.
 - **We found and closed a hole:** any player could type `[ZG] gold p=me a=9999` in chat and the bridge would have believed it. The parser now ignores chat lines. There are tests.
 - Companion reports to the dashboard are checked against fixed lists and number ranges, from the same machine, with a shared token.
+- Restoring a player's Echoes is one fixed command. The bridge checks the name and the number first, and the command can only raise a balance, never lower it.
 - A 10-minute soak test fed the Director hostile replies (injection text, broken JSON, silent timeouts). Every command stayed on the allowlist.
 
 ## How we tested it
-- **57 unit tests:** parser and chat spoofing, command rules, Director and companion decisions, the shop, trail and formation math, the rules for the map and maze, validation of reports.
+- **109 unit tests:** parser and chat spoofing, command rules, Director and companion decisions, the shop, trail and formation math, the rules for the map and maze, validation of reports, the boss proportion rules, workshop costs and the Echo restore checks.
 - **Maze proofs:** it is a perfect maze, every team can reach the exit, every lever is reachable before its gate, all 12 key chests are reachable, every gate is 3 wide and 4 tall.
-- **Live tests on the real server**, driven by a stand-in player bot: the full match flow lobby to podium and reset (21 of 21 checks), the stadium race and story pieces (17 of 17), the maze, the heat shield and the reset (38 of 38), companions following, teleporting 60 blocks and through a dimension change (8 of 8), the spectator ring, fireworks and the companions' reports (14 of 14).
+- **Live tests on the real server**, driven by a stand-in player bot: the full match flow lobby to podium and reset (21 of 21 checks), the stadium race and story pieces (17 of 17), the maze, the heat shield and the reset (38 of 38), companions following, teleporting 60 blocks and through a dimension change (8 of 8), the spectator ring, fireworks and the companions' reports (14 of 14), the boss models (34 of 34), the chase and the score boards (20 of 20), and the workshop, Echoes and restore on rejoin (31 of 31). 183 live checks in all.
 - The tests found real bugs: a companion that fell off the track floor, a companion that walked off his podium pedestal, normal zombies counted as kills, and a Director boss that would have spawned on the dome roof.
 
 ## How we used Kiro
@@ -85,7 +90,7 @@ Letting a model near a server is how prompt injection becomes a takeover. So:
 Put the safety rule in code, not in the prompt. The model picks from a list, and the list is the policy.
 
 ## What is not built yet (honest list)
-Parts 2 to 5 of the story (badlands, snow, ocean, the mothership), the bunker base, the extraction zone, weapon enhancement, a "chase" event, and per-player score signs. They are in the roadmap in `docs/AFTERFALL.md`. The playable game today is Part 1.
+Parts 2 to 5 of the story (badlands, snow, ocean, the mothership), the bunker base, and the extraction zone. Until the bunker exists, the workshop and the loadout shop stand in the lobby, and Scrap comes from arena kills instead of extraction runs. The Overseer is a model, not yet a fight. They are in the roadmap in `docs/AFTERFALL.md`. The playable game today is Part 1.
 We have tested the companions with a stand-in player, not yet with a person playing alongside them.
 
 ## What's next
@@ -97,6 +102,7 @@ Minecraft datapacks (`.mcfunction`), Node.js, TypeScript, SpacetimeDB, RCON, min
 ## Links
 - Code: https://github.com/dhsdb010/kirokiro
 - Replay page (a recorded round, no install): https://dhsdb010.github.io/kirokiro/
+- Boss preview: https://dhsdb010.github.io/kirokiro/boss.html?rig=crusher (also `rig=rotgut`, `rig=overseer`)
 - Demo video: [ add the YouTube link ]
 
 ## Try it

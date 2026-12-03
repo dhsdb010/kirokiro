@@ -13,6 +13,7 @@ import { direct } from './director.ts';
 import { Rcon } from './rcon.ts';
 import { createServer } from './server.ts';
 import { Stdb, toReducerArgs } from './stdb.ts';
+import { joinedName, profileQuery, restoreCommand } from './profile.ts';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const state = initialState();
@@ -38,7 +39,29 @@ const { server, broadcast } = createServer({
   },
 });
 
+// A player joined: put their saved Echo balance back (SpacetimeDB first, else what this bridge saw).
+async function restoreEchoes(name: string) {
+  let saved: unknown = state.echoes[name];
+  const q = profileQuery(name);
+  if (stdb && q) {
+    const row = (await stdb.sql(q))[0];
+    if (row) saved = row.echoes;
+  }
+  if (saved === undefined) return;
+  const cmd = restoreCommand(name, saved);
+  if (!cmd) return;
+  if (dryRun || !rcon) return console.log(`[dry-run restore] ${cmd}`);
+  try {
+    await rcon.command(cmd);
+    console.log(`[restore] ${name} af_echo ${saved}`);
+  } catch (err) {
+    console.error('restore failed:', (err as Error).message);
+  }
+}
+
 function ingest(line: string) {
+  const joined = joinedName(line);
+  if (joined) setTimeout(() => void restoreEchoes(joined), 1500); // after the join tick has run
   const e = parseLine(line);
   if (!e) return;
   const ts = Date.now();

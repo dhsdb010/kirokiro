@@ -258,6 +258,17 @@ function lobby() {
   o.fill(cx + 17, F + 1, cz + 29, cx + 23, F + 4, cz + 29, 'minecraft:purple_concrete');
   o.set(cx + 20, F + 2, cz + 28, 'minecraft:polished_blackstone_button[face=wall,facing=north]');
   sign(o, cx + 20.5, F + 3.7, cz + 28.4, 180, 'CHASE\ncarry the relic to the arch\nbefore you are caught', 1.1);
+  // WORKSHOP: gray panel, PREVIEW and ENHANCE buttons, a smithing table. Poll blocks: WS_PREVIEW, WS_ENHANCE
+  o.fill(cx - 27, F + 1, cz + 29, cx - 19, F + 4, cz + 29, 'minecraft:gray_concrete');
+  o.set(cx - 25, F + 2, cz + 28, 'minecraft:polished_blackstone_button[face=wall,facing=north]');
+  o.set(cx - 21, F + 2, cz + 28, 'minecraft:polished_blackstone_button[face=wall,facing=north]');
+  o.set(cx - 23, F, cz + 28, 'minecraft:smithing_table');
+  sign(o, cx - 22.5, F + 3.9, cz + 28.4, 180, 'ENHANCEMENT WORKSHOP\nhold a sword\nPREVIEW (left), ENHANCE (right)\n+1.2 damage a tier, up to +5\npaid in Scrap and Mutagen', 0.9);
+  sign(o, cx - 24.5, F + 2.6, cz + 28.4, 180, 'PREVIEW', 0.7);
+  sign(o, cx - 20.5, F + 2.6, cz + 28.4, 180, 'ENHANCE', 0.7);
+  // LOADOUT SHOP board on the west wall, south of the shop board
+  o.fill(cx - 29, F + 1, cz + 12, cx - 29, F + 6, cz + 24, 'minecraft:black_concrete');
+  sign(o, cx - 28.4, F + 3.5, cz + 18.5, -90, 'LOADOUT SHOP (Echoes)\n/trigger loadout set 1  iron sword 15\n/trigger loadout set 2  chainmail 10\n/trigger loadout set 3  3 golden apples 6\nEchoes stay between sessions.\nEarn them: win, place, maze, chase.', 1.1);
   // RACE: cyan panel and button for the team race in the stadium. Poll block: RACE_BUTTON
   o.fill(cx + 7, F + 1, cz + 29, cx + 13, F + 4, cz + 29, 'minecraft:cyan_concrete');
   o.set(cx + 10, F + 2, cz + 28, 'minecraft:polished_blackstone_button[face=wall,facing=north]');
@@ -711,6 +722,7 @@ function mazeMakers() {
     ex.cmd('scoreboard players operation #sec arena = #maze_t arena');
     ex.cmd('scoreboard players operation #sec arena /= #twenty arena');
     ex.cmd(`tellraw @a [{"text":"Team ${t.toUpperCase()} escaped the maze: place ","color":"${t === 'green' ? 'green' : t}"},{"score":{"name":"#maze_place","objective":"arena"}},{"text":", "},{"score":{"name":"#sec","objective":"arena"}},{"text":" s"}]`);
+    ex.cmd(`execute as @a[team=${t},tag=!companion] run function arena:echo/add {a:5,why:"maze escape"}`);
     ex.cmd(`tp @a[team=${t},tag=!companion] ${OVER.cx + 0.5} ${F} ${OVER.cz - 7.5} 180 0`);
     ex.cmd(`tp @a[team=${t},name=Mira] ${OVER.cx - 2.5} ${F} ${OVER.cz - 7.5} 180 0`);
     ex.cmd(`tp @a[team=${t},name=Brannock] ${OVER.cx + 3.5} ${F} ${OVER.cz - 7.5} 180 0`);

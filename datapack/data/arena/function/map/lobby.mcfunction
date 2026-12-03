@@ -173,6 +173,15 @@ summon text_display 4990.5 203.7 5028.4 {Tags:["arena_sign"],text:{text:"MAZE\nf
 fill 5017 201 5029 5023 204 5029 minecraft:purple_concrete
 setblock 5020 202 5028 minecraft:polished_blackstone_button[face=wall,facing=north]
 summon text_display 5020.5 203.7 5028.4 {Tags:["arena_sign"],text:{text:"CHASE\ncarry the relic to the arch\nbefore you are caught"},billboard:"fixed",Rotation:[180f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.1f,1.1f,1.1f]}}
+fill 4973 201 5029 4981 204 5029 minecraft:gray_concrete
+setblock 4975 202 5028 minecraft:polished_blackstone_button[face=wall,facing=north]
+setblock 4979 202 5028 minecraft:polished_blackstone_button[face=wall,facing=north]
+setblock 4977 200 5028 minecraft:smithing_table
+summon text_display 4977.5 203.9 5028.4 {Tags:["arena_sign"],text:{text:"ENHANCEMENT WORKSHOP\nhold a sword\nPREVIEW (left), ENHANCE (right)\n+1.2 damage a tier, up to +5\npaid in Scrap and Mutagen"},billboard:"fixed",Rotation:[180f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.9f,0.9f,0.9f]}}
+summon text_display 4975.5 202.6 5028.4 {Tags:["arena_sign"],text:{text:"PREVIEW"},billboard:"fixed",Rotation:[180f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.7f,0.7f,0.7f]}}
+summon text_display 4979.5 202.6 5028.4 {Tags:["arena_sign"],text:{text:"ENHANCE"},billboard:"fixed",Rotation:[180f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.7f,0.7f,0.7f]}}
+fill 4971 201 5012 4971 206 5024 minecraft:black_concrete
+summon text_display 4971.6 203.5 5018.5 {Tags:["arena_sign"],text:{text:"LOADOUT SHOP (Echoes)\n/trigger loadout set 1  iron sword 15\n/trigger loadout set 2  chainmail 10\n/trigger loadout set 3  3 golden apples 6\nEchoes stay between sessions.\nEarn them: win, place, maze, chase."},billboard:"fixed",Rotation:[-90f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.1f,1.1f,1.1f]}}
 fill 5007 201 5029 5013 204 5029 minecraft:cyan_concrete
 setblock 5010 202 5028 minecraft:polished_blackstone_button[face=wall,facing=north]
 summon text_display 5010.5 203.7 5028.4 {Tags:["arena_sign"],text:{text:"RACE\nteam race in the\nPanathenaic stadium"},billboard:"fixed",Rotation:[180f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.2f,1.2f,1.2f]}}

@@ -1,0 +1,8 @@
+# Runs as a human at the workshop (PREVIEW button, or /trigger enhance set 1). Shows the cost and the result first.
+function arena:workshop/read
+execute if score @s af_tier matches -1 run return run tellraw @s {"text":"[Workshop] Hold a sword in your main hand.","color":"gray"}
+execute if score @s af_tier matches 5.. run return run tellraw @s [{"text":"[Workshop] This weapon is at the top tier (+5). Damage ","color":"gold"},{"score":{"name":"@s","objective":"af_dmgi"},"color":"white"},{"text":"."},{"score":{"name":"@s","objective":"af_dmgd"},"color":"white"}]
+tellraw @s [{"text":"[Workshop] ","color":"gold"},{"text":"Tier +","color":"gray"},{"score":{"name":"@s","objective":"af_tier"},"color":"white"},{"text":" -> +","color":"gray"},{"score":{"name":"@s","objective":"af_next"},"color":"green"},{"text":"   damage ","color":"gray"},{"score":{"name":"@s","objective":"af_dmgi"},"color":"white"},{"text":".","color":"white"},{"score":{"name":"@s","objective":"af_dmgd"},"color":"white"},{"text":" -> ","color":"gray"},{"score":{"name":"@s","objective":"af_ndmgi"},"color":"green"},{"text":".","color":"green"},{"score":{"name":"@s","objective":"af_ndmgd"},"color":"green"}]
+tellraw @s [{"text":"[Workshop] ","color":"gold"},{"text":"Cost: ","color":"gray"},{"score":{"name":"@s","objective":"af_cscrap"},"color":"white"},{"text":" Scrap, ","color":"gray"},{"score":{"name":"@s","objective":"af_cmut"},"color":"white"},{"text":" Mutagen.  You have ","color":"gray"},{"score":{"name":"@s","objective":"af_scrap"},"color":"white"},{"text":" and ","color":"gray"},{"score":{"name":"@s","objective":"af_mut"},"color":"white"},{"text":".  Press ENHANCE to confirm.","color":"gray"}]
+scoreboard players set @s af_pv 1
+scoreboard players operation @s af_pvt = @s af_tier
