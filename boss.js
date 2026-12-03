@@ -38,12 +38,12 @@ function poseAt(st, tick) {
 function shade(c, l) { return `rgb(${c.map((v) => Math.round(Math.max(0, Math.min(255, v * l)))).join(',')})`; }
 
 function draw(pose) {
-  const W = canvas.width, H = canvas.height, S = 118; // pixels per block
+  const W = canvas.width, H = canvas.height, S = 78; // pixels per block (fits a 6.5 block raised arm)
   const yaw = 0.62, pitch = 0.32;
   const view = ([x, y, z]) => {
     const cx = x * Math.cos(yaw) + z * Math.sin(yaw), cz = -x * Math.sin(yaw) + z * Math.cos(yaw);
     const vy = y * Math.cos(pitch) - cz * Math.sin(pitch), vz = y * Math.sin(pitch) + cz * Math.cos(pitch);
-    return [W / 2 + cx * S, H - 70 - vy * S, vz];
+    return [W / 2 + cx * S, H - 60 - vy * S, vz];
   };
   ctx.clearRect(0, 0, W, H);
   // ground grid, 1 block squares
@@ -96,6 +96,17 @@ function frame(now) {
 
 fetch(`rig/${q.get('rig') || 'rotgut'}.json`).then((r) => r.json()).then((data) => {
   rig = data;
+  document.querySelector('h1').textContent = rig.title || rig.name;
+  fetch('rig/list.json').then((r) => r.json()).then((list) => {
+    const nav = document.getElementById('rigs');
+    for (const r of list) {
+      const a = document.createElement('a');
+      a.href = `?rig=${r.name}`;
+      a.textContent = r.title;
+      a.className = r.name === rig.name ? 'on' : '';
+      nav.appendChild(a);
+    }
+  }).catch(() => {});
   const box = document.getElementById('buttons');
   for (const s of Object.keys(rig.states)) {
     const b = document.createElement('button');

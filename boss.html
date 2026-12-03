@@ -17,10 +17,12 @@
   button:focus-visible { outline:2px solid var(--red); outline-offset:2px; }
   .dim { color:var(--dim); }
   #state { font-size:22px; color:var(--red); letter-spacing:.15em; }
+  nav a { color:var(--dim); margin-left:16px; text-decoration:none; }
+  nav a.on { color:var(--fg); border-bottom:1px solid var(--fg); }
 </style>
 </head>
 <body>
-<header><h1>ROTGUT THE GRAVEDIGGER</h1><span class="dim">boss model and animation preview</span></header>
+<header><h1>BOSS</h1><nav id="rigs" aria-label="Bosses"></nav></header>
 <main>
   <canvas id="c" width="720" height="620" aria-label="The boss model in the selected animation"></canvas>
   <div class="side">
@@ -28,7 +30,7 @@
     <div id="state">idle</div>
     <div id="tick" class="dim">tick 0</div>
     <p id="buttons"></p>
-    <p class="dim">The same parts, poses and timings the datapack plays in the game. Drawn here from <code>web/rig/rotgut.json</code>, which <code>tools/build-rig.mjs</code> writes from <code>tools/rigs/rotgut.mjs</code>. The game client renders the resource pack textures; this view uses flat colours.</p>
+    <p class="dim">The same parts, poses and timings the datapack plays in the game. Drawn here from <code>web/rig/&lt;boss&gt;.json</code>, which <code>tools/build-rig.mjs</code> writes from <code>tools/rigs/&lt;boss&gt;.mjs</code>. Bright parts are the full-bright focal points. The game client renders the resource pack textures; this view uses flat colours.</p>
   </div>
 </main>
 <script src="boss.js"></script>
