@@ -1,0 +1,10 @@
+[Unit]
+Description=Arena AI co-players (Mira and Brannock)
+After=arena-mc.service
+[Service]
+WorkingDirectory=%h/kirokiro/bot
+EnvironmentFile=%h/.arena.env
+ExecStart=%h/.local/bin/node coplayers.mjs
+Restart=on-failure
+[Install]
+WantedBy=default.target

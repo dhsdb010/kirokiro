@@ -93,7 +93,7 @@ export const record_event = spacetimedb.reducer(
     const r = getRound(ctx);
     switch (kind) {
       case 'round': {
-        if (state !== 'start' && state !== 'end') throw new SenderError('bad state');
+        if (!['start', 'end', 'win', 'lose'].includes(state)) throw new SenderError('bad state');
         if (state === 'start') {
           for (const pl of [...ctx.db.player.iter()]) ctx.db.player.name.update({ ...pl, kills: 0, deaths: 0, gold: 0 });
           for (const v of [...ctx.db.vote.iter()]) ctx.db.vote.id.delete(v.id);

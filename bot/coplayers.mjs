@@ -1,0 +1,164 @@
+// AI co-players: bots that join the arena as real players and fight beside the human.
+// Run ON the server:  set -a; . ~/.arena.env; set +a; node bot/coplayers.mjs
+//
+// Safety rules (same spirit as the Director):
+//  - The model only picks a STANCE from a fixed list. Code does all moving and fighting.
+//  - Chat lines come from fixed lists in agent-brain.mjs. The bots never read player chat as orders.
+//  - Bots have no RCON and no commands. They act only as players do.
+// Env: AGENTS="Mira,Brannock"  MC_PORT=25570  MC_VERSION=1.21.11  LLM_URL LLM_API_KEY LLM_MODEL
+import mineflayer from 'mineflayer';
+import pf from 'mineflayer-pathfinder';
+import { decideStance, pickLine, PERSONAS } from './agent-brain.mjs';
+
+const { pathfinder, Movements, goals } = pf;
+const NAMES = (process.env.AGENTS ?? 'Mira,Brannock').split(',').map((s) => s.trim()).filter((n) => PERSONAS[n]);
+const PORT = Number(process.env.MC_PORT ?? 25570);
+const VERSION = process.env.MC_VERSION ?? '1.21.11';
+const SWORDS = ['netherite_sword', 'diamond_sword', 'iron_sword', 'stone_sword', 'wooden_sword'];
+const FOOD = ['golden_apple', 'cooked_beef'];
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let stopping = false;
+
+function startAgent(name) {
+  const bot = mineflayer.createBot({ host: '127.0.0.1', port: PORT, username: name, version: VERSION });
+  bot.loadPlugin(pathfinder);
+  const st = { stance: 'stick_with_player', decideAt: 0, attackAt: 0, sayAt: {}, eating: false, hurtSaid: false };
+  const log = (...a) => console.log(`[${name}]`, ...a);
+
+  const say = (kind, delay = 0) => {
+    const now = Date.now();
+    if ((st.sayAt[kind] ?? 0) > now - 20000) return; // at most one line per kind per 20 s
+    st.sayAt[kind] = now;
+    const line = pickLine(name, kind);
+    if (line) setTimeout(() => bot.chat(line), delay + Math.floor(Math.random() * 1500));
+  };
+
+  const isAgent = (n) => NAMES.includes(n);
+  const humans = () => Object.values(bot.players).map((p) => p.entity).filter((e) => e && e !== bot.entity && !isAgent(e.username));
+  const dist = (e) => bot.entity.position.distanceTo(e.position);
+  const hostiles = () => Object.values(bot.entities).filter((e) => e.name === 'zombie' && e.position && dist(e) < 48);
+  // The boss carries a custom name. If the name is not readable, any zombie can be the target.
+  const isBoss = (e) => JSON.stringify(e.metadata ?? []).includes('Rotgut');
+  const bossBar = () => Object.values(bot.bossBars ?? {}).some((b) => b?.title?.toString?.().includes('Rotgut') || b?.health > 0);
+  const food = () => bot.inventory.items().find((i) => FOOD.includes(i.name));
+  const nearest = (list) => list.sort((a, b) => dist(a) - dist(b))[0];
+
+  async function equipBest() {
+    const have = bot.inventory.items();
+    for (const s of SWORDS) {
+      const it = have.find((i) => i.name === s);
+      if (it) {
+        if (bot.heldItem?.name !== s) await bot.equip(it, 'hand').catch(() => {});
+        return;
+      }
+    }
+  }
+
+  async function heal() {
+    if (st.eating) return;
+    const f = food();
+    if (!f || bot.health >= 16) return;
+    st.eating = true;
+    try {
+      await bot.equip(f, 'hand');
+      await bot.consume();
+    } catch {
+      /* interrupted: try again next loop */
+    } finally {
+      st.eating = false;
+      await equipBest();
+    }
+  }
+
+  function follow(entity, range) {
+    bot.pathfinder.setGoal(new goals.GoalFollow(entity, range), true);
+  }
+
+  async function step() {
+    if (!bot.entity) return;
+    const hs = hostiles();
+    const hu = nearest(humans());
+    const now = Date.now();
+
+    if (now >= st.decideAt) {
+      st.decideAt = now + 6000;
+      const ctx = {
+        hp: bot.health ?? 20,
+        hasFood: !!food(),
+        bossAlive: bossBar(),
+        humanDist: hu ? dist(hu) : null,
+        hostiles: hs.length,
+        persona: name,
+      };
+      const d = await decideStance(ctx);
+      if (d.stance !== st.stance) log(`stance ${st.stance} -> ${d.stance} (${d.source})`);
+      st.stance = d.stance;
+    }
+
+    // Eat on your own when hurt and no enemy is close, whatever the stance.
+    if (bot.health < 13 && !st.eating && !hs.some((e) => dist(e) < 6)) void heal();
+    if (bot.health <= 8 && !st.hurtSaid) { st.hurtSaid = true; say('hurt'); }
+    if (bot.health > 14) st.hurtSaid = false;
+
+    let target = null;
+    if (st.stance === 'retreat_heal') {
+      void heal();
+      if (hu) follow(hu, 3);
+    } else if (st.stance === 'stick_with_player' && hu) {
+      follow(hu, 3);
+      target = nearest(hs.filter((e) => dist(e) < 4));
+    } else if (st.stance === 'focus_boss') {
+      target = hs.find(isBoss) ?? nearest(hs);
+      if (target) follow(target, 2);
+      else if (hu) follow(hu, 3);
+    } else {
+      target = nearest(hs);
+      if (target) follow(target, 2);
+      else if (hu) follow(hu, 3);
+    }
+
+    if (target && dist(target) < 3.4 && now >= st.attackAt && !st.eating) {
+      st.attackAt = now + 650; // sword cooldown
+      await bot.lookAt(target.position.offset(0, 1.4, 0), true);
+      bot.attack(target);
+    }
+  }
+
+  bot.once('spawn', async () => {
+    const mv = new Movements(bot);
+    mv.canDig = false; // never break blocks
+    mv.allowSprinting = true;
+    bot.pathfinder.setMovements(mv);
+    log(`joined (${PERSONAS[name].style})`);
+    setInterval(() => { void equipBest(); }, 3000);
+    const loop = async () => {
+      try { await step(); } catch (e) { log('step error', e.message); }
+      if (!stopping) setTimeout(loop, 300);
+    };
+    loop();
+  });
+
+  // Only server-made [ZG] lines trigger chatter. Player chat is never read.
+  bot.on('messagestr', (msg) => {
+    let m;
+    if ((m = /\[ZG\] wave n=(\d+)/.exec(msg))) say(Number(m[1]) === 5 ? 'boss' : 'wave', 1000);
+    else if (/\[ZG\] round state=win/.test(msg)) say('win', 1500);
+    else if (new RegExp(`\\[ZG\\] kill p=${name}\\b`).test(msg) && Math.random() < 0.2) say('kill');
+  });
+
+  bot.on('kicked', (r) => log('kicked:', JSON.stringify(r)));
+  bot.on('error', (e) => log('error:', e.message));
+  bot.on('end', async () => {
+    if (stopping) return;
+    log('disconnected, rejoining in 5 s');
+    await sleep(5000);
+    startAgent(name);
+  });
+  return bot;
+}
+
+const bots = NAMES.map(startAgent);
+const quit = () => { stopping = true; for (const b of bots) b.quit(); setTimeout(() => process.exit(0), 500); };
+process.on('SIGTERM', quit);
+process.on('SIGINT', quit);
+console.log(`AI co-players starting: ${NAMES.join(', ')} -> 127.0.0.1:${PORT}`);

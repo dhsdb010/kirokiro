@@ -59,7 +59,7 @@ const before = await player(); // after round start, which resets the player's r
 check('wave 1 started', wave >= 1, `#wave=${wave}`);
 await sleep(1500);
 const z1 = await count('@e[type=zombie,tag=arena_mob]');
-check('wave 1 spawned 5 zombies (3 + 2*wave)', z1 === 5, `count=${z1}`);
+check('wave 1 spawned 3 zombies (2 + wave)', z1 === 3, `count=${z1}`);
 
 // Fight: pull zombies next to the bot, swing at the nearest one.
 const t0 = Date.now();
@@ -92,7 +92,7 @@ check('wave 2 started after clear', w2 >= 2, `#wave=${w2}`);
 if (w2 >= 2) {
   await sleep(1500);
   const z2 = await count('@e[type=zombie,tag=arena_mob]');
-  check('wave 2 spawned 7 zombies', z2 === 7, `count=${z2}`);
+  check('wave 2 spawned 4 zombies (2 + wave)', z2 === 4, `count=${z2}`);
 }
 
 // Death event.

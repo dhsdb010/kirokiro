@@ -2,5 +2,10 @@
 function arena:stop
 scoreboard players set #wave arena 0
 scoreboard players set #delay arena 60
+scoreboard players set #deaths arena 0
+scoreboard players set #tier arena 1
+scoreboard players set #boss_up arena 0
+# Every player, human or AI co-player, starts with the same kit.
+execute as @a run function arena:player/loadout
 scoreboard players set #state arena 1
 say [ZG] round state=start
