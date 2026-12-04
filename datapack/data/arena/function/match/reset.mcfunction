@@ -64,3 +64,5 @@ kill @e[type=minecraft:block_display,tag=bs_ball]
 kill @e[type=minecraft:marker,tag=bs_land]
 kill @e[type=minecraft:marker,tag=bs_mark]
 tag @a remove bs_hit
+# the ARMORY closes
+function arena:shop/clear

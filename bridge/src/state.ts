@@ -2,7 +2,7 @@
 import type { ZgEvent } from './parser.ts';
 import type { AgentInfo } from './agent.ts';
 
-export const SHOP_NAMES = ['a medkit', 'a shield', 'a sharp sword', 'a speed boost', 'a heat shield'];
+export const SHOP_NAMES = ['a medkit', 'a shield', 'a sharp sword', 'a speed boost', 'a heat shield', 'an iron sword', 'a diamond sword', 'iron armor', 'diamond armor', 'a bow'];
 
 export type FeedItem = { ts: number; type: string; text: string };
 export type State = {
@@ -66,7 +66,7 @@ export function applyEvent(s: State, e: ZgEvent, ts = Date.now()): State {
       break;
     case 'buy': {
       const n = Number(e.data.n);
-      if (p && Number.isInteger(n) && n >= 1 && n <= 5) push(s, 'buy', `${p} bought ${SHOP_NAMES[n - 1]}`, ts);
+      if (p && Number.isInteger(n) && n >= 1 && n <= SHOP_NAMES.length) push(s, 'buy', `${p} bought ${SHOP_NAMES[n - 1]}`, ts);
       else s.skipped++;
       break;
     }

@@ -24,7 +24,7 @@ test('parser: a [ZG] line typed in player chat is ignored (no spoofing)', () => 
 test('state: buy events are range checked', () => {
   const s = initialState();
   applyEvent(s, { type: 'buy', data: { p: 'Mira', n: '2' } }, 1);
-  applyEvent(s, { type: 'buy', data: { p: 'Mira', n: '9' } }, 2);
+  applyEvent(s, { type: 'buy', data: { p: 'Mira', n: '99' } }, 2);
   applyEvent(s, { type: 'buy', data: { n: '1' } }, 3);
   assert.equal(s.feed.filter((f) => f.type === 'buy').length, 1);
   assert.equal(s.feed.at(-1).text, 'Mira bought a shield');

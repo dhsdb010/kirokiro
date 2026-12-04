@@ -83,3 +83,21 @@ test('boss patterns: 5 at random, never twice in a row, combos up to 3, every hi
   assert.match(F('tick'), /^function arena:boss_ai\/tick$/m);
   assert.match(F('setup'), /scoreboard objectives add bs_pat dummy/);
 });
+
+test('armory: items 6..10 cost coins, humans upgrade by buying, the NPC menu runs the buy trigger', () => {
+  const h = F('shop/handle');
+  for (const [n, f] of [[6, 'iron_sword'], [7, 'diamond_sword'], [8, 'iron_armor'], [9, 'diamond_armor'], [10, 'bow']]) {
+    assert.match(h, new RegExp(`buy matches ${n} run function arena:shop/${f}`));
+    assert.match(F(`shop/${f}`), /scoreboard players remove @s arena_gold \d+/);
+    assert.match(F(`shop/${f}`), new RegExp(`say \\[ZG\\] buy p=@s n=${n}`));
+  }
+  const menu = F('shop/menu');
+  for (let n = 1; n <= 10; n++) assert.ok(menu.includes(`"command":"/trigger buy set ${n}"`), `menu line ${n}`);
+  assert.match(F('shop/npc'), /summon minecraft:interaction/);
+  assert.match(F('shop/clicked'), /execute on target run function arena:shop\/menu/);
+  const supply = F('player/supply');
+  assert.match(supply, /@s\[tag=companion\] if score #wave arena matches 2 run function arena:player\/tier_iron/);
+  assert.doesNotMatch(supply, /^execute if score #wave arena matches 2 run function arena:player\/tier_iron$/m);
+  assert.match(F('match/begin'), /function arena:shop\/npc/);
+  assert.match(F('match/reset'), /function arena:shop\/clear/);
+});

@@ -60,6 +60,7 @@ execute as @a[scores={journal=1..}] run function arena:story/journal
 # Shop: everyone may use the buy trigger. Humans and AI co-players share it.
 scoreboard players enable @a buy
 execute as @a[scores={buy=1..}] run function arena:shop/handle
+function arena:shop/tick
 
 # Enhancement workshop and loadout shop (lobby, humans only): /trigger enhance set 1|2, /trigger loadout set 1..3
 scoreboard players enable @a[tag=!companion] enhance
