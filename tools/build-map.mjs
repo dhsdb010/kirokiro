@@ -775,10 +775,49 @@ function mazeMakers() {
   return outs;
 }
 
+// ---------------------------------------------------------------- the main lobby (dimension arena:hub)
+// The imported main lobby is where everyone gathers, so the game lobby's controls are built into it: team carpets,
+// a panel with WORKSHOP PREVIEW / ENHANCE, MAZE, START, RACE, CHASE buttons, and the boards. It sits on the open
+// ground floor south of the hub spawn (x 89..107, z 92..98, floor y 78). Run with: execute in arena:hub run ...
+// HUB_SPAWN 98.5 79 94.5 (facing the panel). The old game lobby in the overworld keeps working too.
+export const HUB = { floor: 78, z: 92, panelZ: 98 };
+export const HUB_SPAWN = [98.5, 79, 94.5];
+export const HUB_BUTTONS = { preview: 90, enhance: 93, maze: 96, start: 99, race: 102, chase: 105 };
+export const HUB_PAD_X = [91, 96, 101, 106];
+function hubPads() {
+  const o = new Out('hub_pads', 'all');
+  const y = HUB.floor + 1, pz = HUB.panelZ, bz = pz - 1;
+  o.cmd('kill @e[type=minecraft:text_display,tag=hub_sign]');
+  // a clean floor and headroom over the whole strip
+  o.fill(88, HUB.floor, 91, 108, HUB.floor, pz, 'minecraft:smooth_quartz');
+  o.fill(88, y, 91, 108, y + 4, bz, 'minecraft:air');
+  // team carpets, 3 x 3 on colored concrete
+  TEAMS.forEach((t, i) => {
+    const x = HUB_PAD_X[i];
+    o.fill(x - 1, HUB.floor, HUB.z, x + 1, HUB.floor, HUB.z + 2, `minecraft:${COLOR[t]}_concrete`);
+    o.fill(x - 1, y, HUB.z, x + 1, y, HUB.z + 2, `minecraft:${COLOR[t]}_carpet`);
+    sign(o, x + 0.5, y + 1.6, HUB.z + 1.5, 0, `TEAM ${t.toUpperCase()}`, 0.7, 'hub_sign');
+  });
+  // the panel: one colored block behind each button, a button on its north face, a label above
+  const B = HUB_BUTTONS;
+  const panel = [['preview', 'gray', 'PREVIEW'], ['enhance', 'gray', 'ENHANCE'], ['maze', 'orange', 'MAZE'], ['start', 'lime', 'START'], ['race', 'cyan', 'RACE'], ['chase', 'purple', 'CHASE']];
+  o.fill(88, y, pz, 108, y + 3, pz, 'minecraft:black_concrete');
+  for (const [k, color, label] of panel) {
+    o.fill(B[k] - 1, y, pz, B[k] + 1, y + 2, pz, `minecraft:${color}_concrete`);
+    o.set(B[k], y + 1, bz, 'minecraft:polished_blackstone_button[face=wall,facing=north]');
+    sign(o, B[k] + 0.5, y + 2.4, bz + 0.4, 180, label, 0.8, 'hub_sign');
+  }
+  o.set((B.preview + B.enhance) / 2 | 0, y, bz, 'minecraft:smithing_table');
+  sign(o, 98.5, y + 4.4, bz + 0.4, 180, 'AFTERFALL\nteam carpet, then START\npick the arena: /trigger pick set 1..6\n1 Colosseum 2 Shrine 3 Versatile 4 Cave 5 Winter 6 PvP\nworkshop: hold a sword, PREVIEW then ENHANCE\nloadout: /trigger loadout set 1..3 (Echoes)   AFK: /trigger go set 2', 0.75, 'hub_sign');
+  // lights so the strip is bright at night (no mobs: the hub is a safe zone)
+  for (const x of [88, 98, 108]) o.set(x, y + 4, pz, 'minecraft:shroomlight');
+  return o;
+}
+
 export function buildAll() {
   const forceload = new Out('forceload', 'all');
   for (const b of Object.values(BOUNDS)) forceload.cmd(`forceload add ${b.x1} ${b.z1} ${b.x2} ${b.z2}`);
-  return [forceload, lobby(), colosseum(), gameover(), stadium(), gates(true), gates(false), podium(), placement(), racePlace(), chasePlace(), ...chaseHounds(), mazeBuild(), ...mazeMakers()];
+  return [forceload, hubPads(), lobby(), colosseum(), gameover(), stadium(), gates(true), gates(false), podium(), placement(), racePlace(), chasePlace(), ...chaseHounds(), mazeBuild(), ...mazeMakers()];
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

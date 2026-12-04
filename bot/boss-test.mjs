@@ -125,7 +125,10 @@ await run('function arena:match/reset');
 await sleep(1000);
 await run('scoreboard players set #map arena 0');
 await run('scoreboard players set #state arena 1');
-await run('function arena:boss/final');
+// the plain map is in the overworld; the reset sent everyone to the main lobby (another dimension)
+await run('tp @a 5000.5 200 4986.5');
+await sleep(1500);
+await run('execute as @r[tag=!companion] at @s run function arena:boss/final');
 await sleep(800);
 check('plain map: the final boss is rigged near the player', passed(await run('execute if entity @e[type=minecraft:zombie,tag=arena_final,tag=rig_core]')) && (await count(PART)) === 10);
 

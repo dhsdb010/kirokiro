@@ -15,5 +15,7 @@ execute if score #arena_sel arena matches 2.. run scoreboard players set #map ar
 execute if score #map arena matches 1 run function arena:map/place
 execute if score #map arena matches 2 run function arena:world/arena_place
 time set day
+# In the arena nothing drops on death (players and companions keep their items, enhanced swords included)
+gamerule keep_inventory true
 function arena:start
 tellraw @a {"text":"The portal opens. Survive 5 waves and kill the final boss.","color":"gold"}

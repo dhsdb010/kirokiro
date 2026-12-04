@@ -41,3 +41,5 @@ execute if score #won arena matches 1 run title @a title {"text":"VICTORY","colo
 execute if score #won arena matches 0 run title @a title {"text":"DEFEAT","color":"dark_red"}
 tellraw @a {"text":"Press RETURN TO LOBBY to reset the game.","color":"gray"}
 execute if score #won arena matches 1 run schedule function arena:story/ending 160t
+# The run is over: normal death drops again outside the arena
+gamerule keep_inventory false

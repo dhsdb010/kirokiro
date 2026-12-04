@@ -14,6 +14,8 @@ const check = (name, pass, detail = '') => {
 const rcon = new Rcon('127.0.0.1', Number(process.env.RCON_PORT ?? 25575), process.env.RCON_PASSWORD);
 await rcon.connect();
 const run = (c) => rcon.command(c);
+// the main lobby (dimension arena:hub): in front of the game panel
+const inHub = async (n) => /passed/i.test(await run(`execute in arena:hub if entity @a[name=${n},x=86,y=74,z=86,dx=26,dy=14,dz=16]`));
 const passed = (r) => /passed/i.test(r);
 const score = async (n) => Number(/has (-?\d+)/.exec(await run(`scoreboard players get ${n} arena`))?.[1] ?? NaN);
 const near = async (name, x, y, z, r) => passed(await run(`execute if entity @a[name=${name},x=${x - r},y=${y - r},z=${z - r},dx=${2 * r},dy=${2 * r},dz=${2 * r}]`));
@@ -67,7 +69,7 @@ check('Walker crossed the finish line', (await score('#race_place')) >= 1, `plac
 check('the finish was announced in chat', seen.some((m) => /finished in place 1/.test(m)), seen.find((m) => /finished in place/.test(m)) ?? '');
 // The catch-up teleport fires at 20 blocks, so a sprinting player can pull ahead by about that much, then they snap back.
 check('companions kept up with the player (catch-up teleport at 20 blocks)', maxDist < 25, `max ${maxDist.toFixed(1)} blocks`);
-check('race over: everyone is back in the lobby', (await near('Walker', 5000, 200, 4986, 8)) && (await near('Mira', 5000, 200, 4986, 8)) && (await near('Brannock', 5000, 200, 4986, 8)));
+check('race over: everyone is back in the lobby', (await inHub('Walker')) && (await inHub('Mira')) && (await inHub('Brannock')));
 check('race over: gates closed again', passed(await run('execute if block 5554 201 4993 minecraft:iron_bars')));
 
 // ---- the story

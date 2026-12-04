@@ -1,3 +1,3 @@
-# Runs as one human: to the game lobby spawn (LOBBY_SPAWN 5000.5 200 4986.5), and respawn there.
-execute in minecraft:overworld run tp @s 5000.5 200 4986.5 0 0
-execute in minecraft:overworld run spawnpoint @s 5000 200 4986
+# Runs as one human: to the main lobby, in front of the game panel, and respawn there.
+execute in arena:hub run tp @s 98.5 79 94.5 0 0
+execute in arena:hub run spawnpoint @s 98 79 94

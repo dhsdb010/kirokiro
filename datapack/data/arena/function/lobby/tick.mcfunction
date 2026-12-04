@@ -31,6 +31,19 @@ execute if block 5000 202 5016 minecraft:polished_blackstone_button[powered=true
 execute if block 5017 202 5008 minecraft:polished_blackstone_button[powered=true] positioned 5017 202 5008 as @p[tag=!companion,distance=..8] run function arena:lobby/ready
 execute as @a[tag=!companion,tag=!ready,x=5014,y=200,z=4997,dx=3,dy=8,dz=6] run function arena:lobby/ready
 
+# MAIN LOBBY (dimension arena:hub): the same buttons, built into the imported lobby by map/hub_pads.
+# Buttons at y 80, z 97: PREVIEW 90, ENHANCE 93, MAZE 96, START 99, RACE 102, CHASE 105. Carpets work anywhere.
+execute in arena:hub if block 96 80 97 minecraft:polished_blackstone_button[powered=true] positioned 96 80 97 as @p[tag=!companion,distance=..6] run function arena:maze/begin
+execute in arena:hub if block 105 80 97 minecraft:polished_blackstone_button[powered=true] positioned 105 80 97 as @p[tag=!companion,distance=..6] run function arena:chase/begin
+execute in arena:hub if block 102 80 97 minecraft:polished_blackstone_button[powered=true] positioned 102 80 97 as @p[tag=!companion,distance=..6] run function arena:race/begin
+execute in arena:hub if block 99 80 97 minecraft:polished_blackstone_button[powered=true] positioned 99 80 97 as @p[tag=!companion,distance=..8] run function arena:lobby/ready
+execute in arena:hub store success score #wsh1 arena if block 90 80 97 minecraft:polished_blackstone_button[powered=true]
+execute in arena:hub store success score #wsh2 arena if block 93 80 97 minecraft:polished_blackstone_button[powered=true]
+execute if score #wsh1 arena matches 1 unless score #wsh1p arena matches 1 in arena:hub positioned 90 80 97 as @p[tag=!companion,distance=..6] run function arena:workshop/preview
+execute if score #wsh2 arena matches 1 unless score #wsh2p arena matches 1 in arena:hub positioned 93 80 97 as @p[tag=!companion,distance=..6] run function arena:workshop/confirm
+scoreboard players operation #wsh1p arena = #wsh1 arena
+scoreboard players operation #wsh2p arena = #wsh2 arena
+
 # 30 second countdown after the first ready. Everyone ready starts it at once.
 execute if score #lobby_cd arena matches 1.. run scoreboard players remove #lobby_cd arena 1
 scoreboard players operation #lobby_sec arena = #lobby_cd arena
@@ -38,5 +51,10 @@ scoreboard players operation #lobby_sec arena /= #twenty arena
 execute if score #lobby_cd arena matches 1.. run title @a[tag=!companion] actionbar [{"text":"Match starts in ","color":"gold"},{"score":{"name":"#lobby_sec","objective":"arena"},"color":"yellow"},{"text":" s  (press START when ready)","color":"gold"}]
 execute store result score #humans arena if entity @a[tag=!companion,x=4970,y=190,z=4970,dx=60,dy=40,dz=60]
 execute store result score #readyc arena if entity @a[tag=!companion,tag=ready,x=4970,y=190,z=4970,dx=60,dy=40,dz=60]
+# plus the humans in the main lobby (not the AFK zone at x 400)
+execute in arena:hub store result score #hubh arena if entity @a[tag=!companion,x=0,y=0,z=0,dx=200,dy=300,dz=170]
+execute in arena:hub store result score #hubr arena if entity @a[tag=!companion,tag=ready,x=0,y=0,z=0,dx=200,dy=300,dz=170]
+scoreboard players operation #humans arena += #hubh arena
+scoreboard players operation #readyc arena += #hubr arena
 execute if score #humans arena matches 1.. if score #humans arena = #readyc arena run function arena:match/begin
 execute if score #lobby_cd arena matches 0 run function arena:match/begin

@@ -16,6 +16,8 @@ const check = (name, pass, detail = '') => {
 const rcon = new Rcon('127.0.0.1', Number(process.env.RCON_PORT ?? 25575), process.env.RCON_PASSWORD);
 await rcon.connect();
 const run = (c) => rcon.command(c);
+// the main lobby (dimension arena:hub): in front of the game panel
+const inHub = async (n) => /passed/i.test(await run(`execute in arena:hub if entity @a[name=${n},x=86,y=74,z=86,dx=26,dy=14,dz=16]`));
 const passed = (r) => /passed/i.test(r);
 const score = async (n) => Number(/has (-?\d+)/.exec(await run(`scoreboard players get ${n} arena`))?.[1] ?? NaN);
 const block = async (x, y, z, b) => passed(await run(`execute if block ${x} ${y} ${z} ${b}`));
@@ -130,7 +132,7 @@ await run('tp Walker 5400.5 200 5016.5 180 0');
 await sleep(1200);
 await walker.activateBlock(walker.blockAt(new Vec3(5400, 202, 5018)));
 await sleep(3500);
-check('reset: back in the lobby, maze run over', (await near('Walker', 5000, 200, 4986, 8)) && (await score('#maze')) === 0);
+check('reset: back in the lobby, maze run over', (await inHub('Walker')) && (await score('#maze')) === 0);
 check('reset: gate 1 is closed again', !(await gateOpen(MAZE.gates[0])));
 check('reset: the red door is closed again', await block(DOOR_X, F + 1, doorZ(0), 'minecraft:red_concrete'));
 check('reset: the pit floor is back and the plate is re-armed', await block(mx, F - 1, mz, 'minecraft:smooth_sandstone') && await block(pc.cx, F, pc.cz, 'minecraft:stone_pressure_plate'));

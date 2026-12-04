@@ -14,6 +14,8 @@ const check = (name, pass, detail = '') => {
 const rcon = new Rcon('127.0.0.1', Number(process.env.RCON_PORT ?? 25575), process.env.RCON_PASSWORD);
 await rcon.connect();
 const run = (c) => rcon.command(c);
+// the main lobby (dimension arena:hub): in front of the game panel
+const inHub = async (n) => /passed/i.test(await run(`execute in arena:hub if entity @a[name=${n},x=86,y=74,z=86,dx=26,dy=14,dz=16]`));
 const passed = (r) => /passed/i.test(r);
 const score = async (n) => Number(/has (-?\d+)/.exec(await run(`scoreboard players get ${n} arena`))?.[1] ?? NaN);
 const near = async (name, x, y, z, r) => passed(await run(`execute if entity @a[name=${name},x=${x - r},y=${y - r},z=${z - r},dx=${2 * r},dy=${2 * r},dz=${2 * r}]`));
@@ -78,8 +80,8 @@ check('the RETURN button exists', rb?.name === 'polished_blackstone_button', rb?
 await walker.activateBlock(rb);
 await sleep(3000);
 check('reset: match state back to lobby', (await score('#in_match')) === 0 && (await score('#map')) === 0);
-check('reset: Walker is back in the lobby', await near('Walker', 5000, 200, 4986, 8));
-check('reset: companions are back in the lobby', (await near('Mira', 5000, 200, 4986, 8)) && (await near('Brannock', 5000, 200, 4986, 8)));
+check('reset: Walker is back in the lobby', await inHub('Walker'));
+check('reset: companions are back in the lobby', (await inHub('Mira')) && (await inHub('Brannock')));
 check('reset: teams are cleared', !passed(await run('execute if entity @a[team=red]')));
 check('reset: no leftover mobs', !passed(await run('execute if entity @e[type=zombie,tag=arena_mob]')));
 

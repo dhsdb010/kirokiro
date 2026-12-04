@@ -13,6 +13,8 @@ const check = (name, pass, detail = '') => {
 const rcon = new Rcon('127.0.0.1', Number(process.env.RCON_PORT ?? 25575), process.env.RCON_PASSWORD);
 await rcon.connect();
 const run = (c) => rcon.command(c);
+// the main lobby (dimension arena:hub): in front of the game panel
+const inHub = async (n) => /passed/i.test(await run(`execute in arena:hub if entity @a[name=${n},x=86,y=74,z=86,dx=26,dy=14,dz=16]`));
 const passed = (r) => /passed/i.test(r);
 const block = async (x, y, z, b) => passed(await run(`execute if block ${x} ${y} ${z} ${b}`));
 const near = async (name, x, y, z, r) => passed(await run(`execute if entity @a[name=${name},x=${x - r},y=${y - r},z=${z - r},dx=${2 * r},dy=${2 * r},dz=${2 * r}]`));
@@ -59,7 +61,7 @@ check('/trigger spectate set 1 puts the player on the ring', await near('Walker'
 check('the spectator is in adventure mode', passed(await run('execute if entity @a[name=Walker,gamemode=adventure]')));
 walker.chat('/trigger spectate set 2');
 await sleep(1500);
-check('/trigger spectate set 2 returns the player to the lobby, in survival', (await near('Walker', 5000, 200, 4986, 6)) && passed(await run('execute if entity @a[name=Walker,gamemode=survival]')));
+check('/trigger spectate set 2 returns the player to the lobby, in survival', (await inHub('Walker')) && passed(await run('execute if entity @a[name=Walker,gamemode=survival]')));
 
 await run('function arena:match/reset');
 await run('whitelist remove Walker');

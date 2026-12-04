@@ -14,6 +14,8 @@ const check = (name, pass, detail = '') => {
 const rcon = new Rcon('127.0.0.1', Number(process.env.RCON_PORT ?? 25575), process.env.RCON_PASSWORD);
 await rcon.connect();
 const run = (c) => rcon.command(c);
+// the main lobby (dimension arena:hub): in front of the game panel
+const inHub = async (n) => /passed/i.test(await run(`execute in arena:hub if entity @a[name=${n},x=86,y=74,z=86,dx=26,dy=14,dz=16]`));
 const passed = (r) => /passed/i.test(r);
 const count = async (sel) => { const r = await run(`execute if entity ${sel}`); const m = /count: (\d+)/i.exec(r); return m ? Number(m[1]) : (/passed/i.test(r) ? 1 : 0); };
 const score = async (who, obj) => Number(/has (-?\d+)/.exec(await run(`scoreboard players get ${who} ${obj}`))?.[1] ?? NaN);
@@ -57,7 +59,7 @@ const t0 = Date.now();
 for (let i = 0; i < 130 && !caught; i++) { await sleep(500); caught = seen.some((m) => /was caught with the relic/.test(m)); }
 check('the carrier who stands still is caught (by a hound, or at the 60 s limit)', caught, `after ${((Date.now() - t0) / 1000).toFixed(0)} s, ${seen.some((m) => /TIME UP/.test(m)) ? 'time up' : 'a hound'}`);
 await sleep(3500);
-check('the chase ends: everyone back in the lobby, hounds and relic gone', (await score('#chase', 'arena')) === 0 && (await near('Walker', 5000, 200, 4986, 8)) && (await count('@e[type=minecraft:husk,tag=chase_hound]')) === 0 && !passed(await run('execute if items entity Walker container.* minecraft:heart_of_the_sea')));
+check('the chase ends: everyone back in the lobby, hounds and relic gone', (await score('#chase', 'arena')) === 0 && (await inHub('Walker')) && (await count('@e[type=minecraft:husk,tag=chase_hound]')) === 0 && !passed(await run('execute if items entity Walker container.* minecraft:heart_of_the_sea')));
 
 // ---- chase 2: the hounds are held back, the carrier runs to the arch
 seen.length = 0;
@@ -79,7 +81,7 @@ walker.clearControlStates();
 check('the carrier who reaches the arch wins the chase', escaped, seen.find((m) => /brought the relic home/.test(m)) ?? '');
 check('the companions kept up on the trail (catch-up at 20 blocks)', maxGap < 25, `max ${maxGap.toFixed(1)} blocks`);
 await sleep(3500);
-check('back in the lobby after the escape', (await score('#chase', 'arena')) === 0 && (await near('Walker', 5000, 200, 4986, 8)));
+check('back in the lobby after the escape', (await score('#chase', 'arena')) === 0 && (await inHub('Walker')));
 
 // ---- score boards: waves survived (from a real wave change), keys found (from real key pickups in the maze)
 await run('function arena:match/reset');
