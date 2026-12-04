@@ -13,6 +13,48 @@ scoreboard objectives add arena_cd dummy
 scoreboard objectives add arena_hud dummy {"text":"ZOMBIES RUN","color":"red"}
 scoreboard objectives setdisplay sidebar arena_hud
 scoreboard objectives setdisplay list arena_gold
+# One sidebar per team (players see their own team's): wave, zombies left in this wave, your kills, your coins.
+# Entries are short names with display names; hud/update fills them. Players with no team see arena_hud.
+scoreboard objectives add hud_red dummy {"text":"ZOMBIES RUN","color":"red","bold":true}
+scoreboard objectives setdisplay sidebar.team.red hud_red
+scoreboard players add wave hud_red 0
+scoreboard players display name wave hud_red {"text":"Wave","color":"gold"}
+scoreboard players add left hud_red 0
+scoreboard players display name left hud_red {"text":"Zombies left","color":"red"}
+scoreboard players add kills hud_red 0
+scoreboard players display name kills hud_red {"text":"Your kills","color":"green"}
+scoreboard players add coins hud_red 0
+scoreboard players display name coins hud_red {"text":"Coins","color":"yellow"}
+scoreboard objectives add hud_blue dummy {"text":"ZOMBIES RUN","color":"red","bold":true}
+scoreboard objectives setdisplay sidebar.team.blue hud_blue
+scoreboard players add wave hud_blue 0
+scoreboard players display name wave hud_blue {"text":"Wave","color":"gold"}
+scoreboard players add left hud_blue 0
+scoreboard players display name left hud_blue {"text":"Zombies left","color":"red"}
+scoreboard players add kills hud_blue 0
+scoreboard players display name kills hud_blue {"text":"Your kills","color":"green"}
+scoreboard players add coins hud_blue 0
+scoreboard players display name coins hud_blue {"text":"Coins","color":"yellow"}
+scoreboard objectives add hud_green dummy {"text":"ZOMBIES RUN","color":"red","bold":true}
+scoreboard objectives setdisplay sidebar.team.green hud_green
+scoreboard players add wave hud_green 0
+scoreboard players display name wave hud_green {"text":"Wave","color":"gold"}
+scoreboard players add left hud_green 0
+scoreboard players display name left hud_green {"text":"Zombies left","color":"red"}
+scoreboard players add kills hud_green 0
+scoreboard players display name kills hud_green {"text":"Your kills","color":"green"}
+scoreboard players add coins hud_green 0
+scoreboard players display name coins hud_green {"text":"Coins","color":"yellow"}
+scoreboard objectives add hud_yellow dummy {"text":"ZOMBIES RUN","color":"red","bold":true}
+scoreboard objectives setdisplay sidebar.team.yellow hud_yellow
+scoreboard players add wave hud_yellow 0
+scoreboard players display name wave hud_yellow {"text":"Wave","color":"gold"}
+scoreboard players add left hud_yellow 0
+scoreboard players display name left hud_yellow {"text":"Zombies left","color":"red"}
+scoreboard players add kills hud_yellow 0
+scoreboard players display name kills hud_yellow {"text":"Your kills","color":"green"}
+scoreboard players add coins hud_yellow 0
+scoreboard players display name coins hud_yellow {"text":"Coins","color":"yellow"}
 
 # #state: 0 = stopped, 1 = running      #wave: current wave      #delay: ticks before next wave
 # #tier: zombie gear tier 1..4          #deaths: team deaths this round

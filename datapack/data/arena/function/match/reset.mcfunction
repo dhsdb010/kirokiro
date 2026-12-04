@@ -39,3 +39,20 @@ function arena:lobby/enter
 title @a title {"text":"Back in the lobby","color":"green"}
 # The companions hold still on the podium until they see this line
 tellraw @a {"text":"[AFTERFALL] lobby open","color":"gray"}
+# clear the team sidebars so the lobby shows no numbers from the last run
+scoreboard players set wave hud_red 0
+scoreboard players set left hud_red 0
+scoreboard players set kills hud_red 0
+scoreboard players set coins hud_red 0
+scoreboard players set wave hud_blue 0
+scoreboard players set left hud_blue 0
+scoreboard players set kills hud_blue 0
+scoreboard players set coins hud_blue 0
+scoreboard players set wave hud_green 0
+scoreboard players set left hud_green 0
+scoreboard players set kills hud_green 0
+scoreboard players set coins hud_green 0
+scoreboard players set wave hud_yellow 0
+scoreboard players set left hud_yellow 0
+scoreboard players set kills hud_yellow 0
+scoreboard players set coins hud_yellow 0
