@@ -1,0 +1,76 @@
+{
+ "textures": {
+  "0": "afterfall:item/hollow_knight",
+  "particle": "afterfall:item/hollow_knight"
+ },
+ "elements": [
+  {
+   "from": [
+    5,
+    18,
+    15
+   ],
+   "to": [
+    11,
+    24,
+    17
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      8,
+      4,
+      12
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      0,
+      8,
+      4,
+      12
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      0,
+      8,
+      4,
+      12
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      0,
+      8,
+      4,
+      12
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      0,
+      8,
+      4,
+      12
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      0,
+      8,
+      4,
+      12
+     ],
+     "texture": "#0"
+    }
+   }
+  }
+ ]
+}

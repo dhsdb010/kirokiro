@@ -231,7 +231,7 @@ function rigFunctions(rig) {
       if (state === 'attack' && fr.at === rig.combat.hitAt) {
         const k = rig.combat;
         lines.push(`# the hit: everyone within ${k.radius} blocks of a point ${k.forward} blocks ahead takes ${k.damage} (splash, with knockback from the boss)`);
-        lines.push(`execute positioned ^ ^ ^${k.forward} as @a[gamemode=!spectator,distance=..${k.radius}] run damage @s ${k.damage} minecraft:mob_attack by @e[type=minecraft:zombie,tag=rig_core,tag=rig_${N},sort=nearest,limit=1]`);
+        lines.push(`execute positioned ^ ^ ^${k.forward} as @a[gamemode=!spectator,distance=..${k.radius}] run damage @s ${k.damage} minecraft:mob_attack by @e[tag=rig_core,tag=rig_${N},sort=nearest,limit=1]`);
         lines.push(`particle minecraft:sweep_attack ^ ^1 ^${k.forward} ${k.radius / 2} 0.2 ${k.radius / 2} 0 8`);
       }
       fn[`f_${state}_${i}`] = lines;
@@ -359,8 +359,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const clear = ['# Generated. Removes every rig part and death marker, and turns rigged cores back into plain zombies. Called by stop and reset.',
     'kill @e[type=minecraft:item_display,tag=rig_part]', 'kill @e[type=minecraft:marker,tag=rig_dead]',
     'kill @e[type=minecraft:text_display,tag=rig_name]',
-    'effect clear @e[type=minecraft:zombie,tag=rig_core] minecraft:invisibility',
-    'execute as @e[type=minecraft:zombie,tag=rig_core] run data merge entity @s {Silent:0b}', 'tag @e[type=minecraft:zombie,tag=rig_core] remove rig_core'];
+    'effect clear @e[tag=rig_core] minecraft:invisibility',
+    'execute as @e[tag=rig_core] run data merge entity @s {Silent:0b}', 'tag @e[tag=rig_core] remove rig_core'];
   for (const rig of rigs) {
     const errs = validateRig(rig);
     if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
@@ -378,17 +378,20 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     for (const [name, lines] of Object.entries(functions)) fs.writeFileSync(path.join(fdir, `${name}.mcfunction`), lines.join('\n') + '\n');
     fs.mkdirSync(path.join(ROOT, 'web/rig'), { recursive: true });
     fs.writeFileSync(path.join(ROOT, 'web/rig', `${rig.name}.json`), JSON.stringify(preview));
-    dispatch.push(`execute as @e[type=minecraft:zombie,tag=rig_core,tag=rig_${rig.name}] at @s run function arena:rig/${rig.name}/tick`);
+    dispatch.push(`execute as @e[tag=rig_core,tag=rig_${rig.name}] at @s run function arena:rig/${rig.name}/tick`);
     dispatch.push(`execute as @e[type=minecraft:marker,tag=rig_dead_${rig.name}] at @s run function arena:rig/${rig.name}/dead_tick`);
     const anchor = Object.keys(rig.parts).find((p) => !rig.parts[p].parent);
     dispatch.push(`# the core died (or was removed without rig/clear): the parts play the death animation where they stand`);
-    dispatch.push(`execute as @e[type=minecraft:item_display,tag=rig_p_${anchor},tag=rig_of_${rig.name},tag=!rig_dying] at @s unless entity @e[type=minecraft:zombie,tag=rig_core,tag=rig_${rig.name},distance=..2] run function arena:rig/${rig.name}/die`);
+    dispatch.push(`execute as @e[type=minecraft:item_display,tag=rig_p_${anchor},tag=rig_of_${rig.name},tag=!rig_dying] at @s unless entity @e[tag=rig_core,tag=rig_${rig.name},distance=..2] run function arena:rig/${rig.name}/die`);
     console.log(`${rig.name}: ${Object.keys(rig.parts).length} parts, ${Object.keys(functions).length} functions, ${Object.keys(files).length} pack files`);
   }
   dispatch.push('# any other part with no core and no death animation is removed: no orphans');
-  dispatch.push('execute as @e[type=minecraft:text_display,tag=rig_name] at @s unless entity @e[type=minecraft:zombie,tag=rig_core,distance=..2] run kill @s');
-  dispatch.push('execute as @e[type=minecraft:item_display,tag=rig_part,tag=!rig_dying] at @s unless entity @e[type=minecraft:zombie,tag=rig_core,distance=..2] run kill @s');
+  dispatch.push('execute as @e[type=minecraft:text_display,tag=rig_name] at @s unless entity @e[tag=rig_core,distance=..2] run kill @s');
+  dispatch.push('execute as @e[type=minecraft:item_display,tag=rig_part,tag=!rig_dying] at @s unless entity @e[tag=rig_core,distance=..2] run kill @s');
   const rdir = path.join(ROOT, 'datapack/data/arena/function/rig');
+  // shared entry points for the boss attack patterns (boss_ai): swing or roar, whichever rig the boss carries
+  fs.writeFileSync(path.join(rdir, 'anim_attack.mcfunction'), ['# Generated. Runs as a boss: play its model\'s attack swing.', ...rigs.map((r) => `execute if entity @s[tag=rig_${r.name}] run function arena:rig/${r.name}/to_attack`)].join('\n') + '\n');
+  fs.writeFileSync(path.join(rdir, 'anim_roar.mcfunction'), ['# Generated. Runs as a boss: play its model\'s roar (the enrage animation, no damage).', ...rigs.map((r) => `execute if entity @s[tag=rig_${r.name}] run function arena:rig/${r.name}/to_enrage`)].join('\n') + '\n');
   fs.writeFileSync(path.join(rdir, 'enrage.mcfunction'), ['# Generated. Called by boss/phase2 as the boss: plays the enrage animation of whatever rig the boss carries.', ...rigs.map((r) => `function arena:rig/${r.name}/enrage`)].join('\n') + '\n');
   fs.writeFileSync(path.join(ROOT, 'web/rig/list.json'), JSON.stringify(rigs.map((r) => ({ name: r.name, title: r.title ?? r.name, use: r.use ?? '' }))));
   fs.writeFileSync(path.join(rdir, 'tick.mcfunction'), dispatch.join('\n') + '\n');

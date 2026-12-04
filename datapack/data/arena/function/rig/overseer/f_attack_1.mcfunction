@@ -9,5 +9,5 @@ data merge entity @e[type=minecraft:item_display,tag=rig_p_leg_r,tag=rig_of_over
 playsound minecraft:entity.warden.attack_impact hostile @a ~ ~ ~ 1.6 0.8
 particle minecraft:sonic_boom ^1 ^1 ^2.5 0 0 0 0 1
 # the hit: everyone within 4 blocks of a point 2.5 blocks ahead takes 7 (splash, with knockback from the boss)
-execute positioned ^ ^ ^2.5 as @a[gamemode=!spectator,distance=..4] run damage @s 7 minecraft:mob_attack by @e[type=minecraft:zombie,tag=rig_core,tag=rig_overseer,sort=nearest,limit=1]
+execute positioned ^ ^ ^2.5 as @a[gamemode=!spectator,distance=..4] run damage @s 7 minecraft:mob_attack by @e[tag=rig_core,tag=rig_overseer,sort=nearest,limit=1]
 particle minecraft:sweep_attack ^ ^1 ^2.5 2 0.2 2 0 8

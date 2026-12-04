@@ -12,5 +12,5 @@ data merge entity @e[type=minecraft:item_display,tag=rig_p_leg_r,tag=rig_of_rotg
 playsound minecraft:entity.zombie.attack_iron_door hostile @a ~ ~ ~ 1.6 0.5
 particle minecraft:block{block_state:"minecraft:dirt"} ^ ^0.3 ^4 0.8 0.1 0.8 0.1 40
 # the hit: everyone within 4 blocks of a point 3 blocks ahead takes 6 (splash, with knockback from the boss)
-execute positioned ^ ^ ^3 as @a[gamemode=!spectator,distance=..4] run damage @s 6 minecraft:mob_attack by @e[type=minecraft:zombie,tag=rig_core,tag=rig_rotgut,sort=nearest,limit=1]
+execute positioned ^ ^ ^3 as @a[gamemode=!spectator,distance=..4] run damage @s 6 minecraft:mob_attack by @e[tag=rig_core,tag=rig_rotgut,sort=nearest,limit=1]
 particle minecraft:sweep_attack ^ ^1 ^3 2 0.2 2 0 8

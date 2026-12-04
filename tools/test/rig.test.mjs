@@ -17,8 +17,12 @@ const arms = (r) => Object.keys(r.parts).filter((p) => p.startsWith('arm') && !r
 const sideVolume = (r, b, arm) => Object.keys(r.parts).filter((p) => p === arm || isChildOf(r, p, arm)).reduce((n, p) => n + b[p].vol, 0);
 function isChildOf(r, p, anc) { for (let q = r.parts[p].parent; q; q = r.parts[q].parent) if (q === anc) return true; return false; }
 
-test('three bosses on one rig: Crusher, Rotgut, the Overseer', () => {
-  assert.deepEqual(rigs.map((r) => r.name).sort(), ['crusher', 'overseer', 'rotgut']);
+test('eleven boss models on one rig: Crusher, Rotgut, the Overseer and the 8 arena bosses', () => {
+  assert.deepEqual(rigs.map((r) => r.name).sort(), ['breeze_tyrant', 'brute_king', 'crusher', 'ember_choir', 'hollow_knight', 'ironclad', 'overseer', 'pale_matron', 'rotgut', 'sandcaller', 'tidebreaker']);
+  // the arena bosses look different from each other: no two share both a palette and a weapon
+  const kit = rigs.filter((r) => r.parts.arm_main);
+  const looks = new Set(kit.map((r) => JSON.stringify([r.palette.body, r.parts.arm_main.elements, r.parts.head.elements])));
+  assert.equal(looks.size, kit.length);
 });
 
 for (const r of rigs) {
