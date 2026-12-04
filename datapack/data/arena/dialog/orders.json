@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:multi_action",
+  "title": { "text": "SQUAD ORDERS", "color": "dark_aqua", "bold": true },
+  "external_title": { "text": "Squad orders (Mira, Brannock)" },
+  "body": {
+    "type": "minecraft:plain_message",
+    "contents": { "text": "Tell Mira and Brannock what to do. An order holds until you give FOLLOW or a new run starts. Press G any time.", "color": "gray" },
+    "width": 300
+  },
+  "can_close_with_escape": true,
+  "pause": false,
+  "columns": 2,
+  "actions": [
+    { "label": { "text": "ATTACK", "color": "red" }, "tooltip": { "text": "Charge: hunt every enemy near you" }, "width": 150, "action": { "type": "minecraft:run_command", "command": "/trigger order set 11" } },
+    { "label": { "text": "DEFEND ME", "color": "aqua" }, "tooltip": { "text": "Stay close and hit anything that comes near you" }, "width": 150, "action": { "type": "minecraft:run_command", "command": "/trigger order set 12" } },
+    { "label": { "text": "RETREAT", "color": "yellow" }, "tooltip": { "text": "Run away from the enemies, to your far side, and eat" }, "width": 150, "action": { "type": "minecraft:run_command", "command": "/trigger order set 13" } },
+    { "label": { "text": "FOCUS BOSS", "color": "dark_red" }, "tooltip": { "text": "Everyone on the boss" }, "width": 150, "action": { "type": "minecraft:run_command", "command": "/trigger order set 14" } },
+    { "label": { "text": "HOLD POSITION", "color": "gold" }, "tooltip": { "text": "Stay on this spot and fight what comes close" }, "width": 150, "action": { "type": "minecraft:run_command", "command": "/trigger order set 15" } },
+    { "label": { "text": "COME TO ME", "color": "light_purple" }, "tooltip": { "text": "Teleport to your side, then follow" }, "width": 150, "action": { "type": "minecraft:run_command", "command": "/trigger order set 17" } },
+    { "label": { "text": "FOLLOW (AI decides)", "color": "green" }, "tooltip": { "text": "Clear the order: they follow you and choose for themselves" }, "width": 304, "action": { "type": "minecraft:run_command", "command": "/trigger order set 16" } }
+  ]
+}

@@ -42,6 +42,9 @@ scoreboard players set @a[tag=!companion,scores={rescue=1..}] rescue 0
 scoreboard players remove @a[scores={arena_cd=1..}] arena_cd 1
 execute as @a[tag=companion,scores={rescue=1..}] run function arena:companion/rescue
 execute as @a[tag=companion] at @s unless entity @a[tag=!companion,distance=..300] if entity @a[tag=!companion,gamemode=!spectator] run function arena:companion/rescue
+# Squad orders (humans only): attack, defend, retreat, boss, hold, follow, come
+scoreboard players enable @a[tag=!companion] order
+execute as @a[tag=!companion,scores={order=1..}] run function arena:order/handle
 
 # Lobby loop (teams, ready-up, countdown) and the game over loop (return button)
 execute if score #in_match arena matches 0 run function arena:lobby/tick

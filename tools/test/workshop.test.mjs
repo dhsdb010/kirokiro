@@ -157,3 +157,18 @@ test('flying bosses: three of them circle and swoop', () => {
   assert.match(F('boss10/fly'), /positioned \^ \^5 \^8/);
 
 });
+
+test('squad orders: humans only, a fixed list sent only to the companions, a G key dialog', () => {
+  const J = (p) => JSON.parse(fs.readFileSync(new URL(`../../datapack/data/${p}.json`, import.meta.url), 'utf8'));
+  assert.match(F('setup'), /scoreboard objectives add order trigger/);
+  assert.match(F('tick'), /enable @a\[tag=!companion\] order/);
+  assert.match(F('tick'), /execute as @a\[tag=!companion,scores=\{order=1\.\.\}\] run function arena:order\/handle/);
+  const h = F('order/handle');
+  for (const [n, o] of [[11, 'attack'], [12, 'defend'], [13, 'retreat'], [14, 'boss'], [15, 'hold'], [16, 'follow']]) assert.match(h, new RegExp(`order matches ${n} run function arena:order/give \\{o:"${o}"`));
+  assert.match(h, /order matches 17 run function arena:order\/come/);
+  assert.match(F('order/give'), /^\$tellraw @a\[tag=companion\] \{"text":"\[ZG\] order o=\$\(o\)"\}$/m);
+  const d = J('arena/dialog/orders');
+  const cmds = d.actions.map((a) => a.action.command).sort();
+  assert.deepEqual(cmds, [11, 12, 13, 14, 15, 16, 17].map((n) => `/trigger order set ${n}`));
+  assert.deepEqual(J('minecraft/tags/dialog/quick_actions').values, ['arena:orders']);
+});

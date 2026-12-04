@@ -81,3 +81,45 @@ test('target: only the player\'s target, a guard duty, or self-defence. Never a 
   // healing companions fight nothing
   assert.equal(chooseTarget({ stance: 'retreat_heal', enemies, human, self, playerTargetId: 1, defendActive: true }), null);
 });
+
+// ---- squad orders
+import { orderMove, ORDERS, ORDER_STANCE, ATTACK_RANGE } from '../follow.mjs';
+const P = (x, z) => ({ x, y: 64, z });
+const E = (id, x, z, boss = false) => ({ id, pos: P(x, z), boss });
+
+test('orders: a fixed list, each with a stance the dashboard knows', () => {
+  assert.deepEqual(ORDERS, ['attack', 'defend', 'retreat', 'boss', 'hold', 'follow', 'come']);
+  for (const o of ['attack', 'defend', 'retreat', 'boss', 'hold']) assert.ok(['stick_with_player', 'hunt_nearest', 'focus_boss', 'retreat_heal'].includes(ORDER_STANCE[o]), o);
+});
+
+test('attack: charges the enemy nearest the companion, inside the range from the player', () => {
+  const o = orderMove({ order: 'attack', human: P(0, 0), self: P(2, 0), enemies: [E(1, 12, 0), E(2, 6, 0), E(3, ATTACK_RANGE + 5, 0)] });
+  assert.equal(o.target.id, 2);
+  assert.deepEqual(o.moveTo, P(6, 0));
+  assert.equal(orderMove({ order: 'attack', human: P(0, 0), self: P(0, 0), enemies: [E(3, 40, 0)] }).target, null);
+});
+
+test('defend: only hits enemies close to the player, else keeps formation', () => {
+  assert.equal(orderMove({ order: 'defend', human: P(0, 0), self: P(2, 0), enemies: [E(1, 3, 3), E(2, 1, 0)] }).target.id, 2);
+  const far = orderMove({ order: 'defend', human: P(0, 0), self: P(2, 0), enemies: [E(1, 12, 0)] });
+  assert.equal(far.target, null);
+  assert.equal(far.moveTo, null);
+});
+
+test('retreat: never fights, runs to the far side of the player, away from the enemies', () => {
+  const o = orderMove({ order: 'retreat', human: P(0, 0), self: P(3, 0), enemies: [E(1, 8, 0), E(2, 8, 2)] });
+  assert.equal(o.target, null);
+  assert.ok(o.moveTo.x < -3, `flees to x ${o.moveTo.x}`);
+  assert.equal(orderMove({ order: 'retreat', human: P(0, 0), self: P(3, 0), enemies: [] }).moveTo, null);
+});
+
+test('boss: goes for the boss even when other enemies are nearer', () => {
+  assert.equal(orderMove({ order: 'boss', human: P(0, 0), self: P(0, 0), enemies: [E(1, 1, 0), E(9, 15, 0, true)] }).target.id, 9);
+});
+
+test('hold: stays on the held spot and only hits what comes close to it', () => {
+  const back = orderMove({ order: 'hold', human: P(20, 0), self: P(5, 0), holdPos: P(0, 0), enemies: [E(1, 10, 0)] });
+  assert.equal(back.target, null);
+  assert.deepEqual(back.moveTo, P(0, 0));
+  assert.equal(orderMove({ order: 'hold', human: P(20, 0), self: P(0, 0), holdPos: P(0, 0), enemies: [E(1, 2, 1)] }).target.id, 1);
+});

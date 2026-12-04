@@ -4,7 +4,7 @@
 export const AGENT_NAMES = ['Mira', 'Brannock'] as const;
 export const AGENT_STANCES = ['stick_with_player', 'hunt_nearest', 'focus_boss', 'retreat_heal'] as const;
 export const AGENT_DOING = ['idle', 'following', 'fighting', 'healing', 'shopping', 'holding', 'rescuing'] as const;
-export const AGENT_SOURCES = ['model', 'heuristic', 'rule'] as const;
+export const AGENT_SOURCES = ['model', 'heuristic', 'rule', 'order'] as const;
 
 export type AgentInfo = {
   name: (typeof AGENT_NAMES)[number];

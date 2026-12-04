@@ -10,6 +10,8 @@ scoreboard objectives add buy trigger
 # Companion help: /trigger rescue set 1, and a cooldown so it cannot be spammed.
 scoreboard objectives add rescue trigger
 scoreboard objectives add arena_cd dummy
+# Squad orders for the AI companions: /trigger order (menu), /trigger order set 11..17, or the G key dialog
+scoreboard objectives add order trigger
 scoreboard objectives add arena_hud dummy {"text":"ZOMBIES RUN","color":"red"}
 scoreboard objectives setdisplay sidebar arena_hud
 scoreboard objectives setdisplay list arena_gold
