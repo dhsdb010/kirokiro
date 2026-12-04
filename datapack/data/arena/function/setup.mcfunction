@@ -151,5 +151,7 @@ execute unless score #wsb2p arena matches 0..1 run scoreboard players set #wsb2p
 # Travel (/trigger go set 1..8) and a join counter: a human who joins starts in the main lobby
 scoreboard objectives add go trigger
 scoreboard objectives add af_left minecraft.custom:minecraft.leave_game
+# Nothing drops on death (players and companions keep their items, enhanced swords included)
+gamerule keep_inventory true
 # Fails with "already exists" on a reload. That is fine.
 bossbar add arena:boss {"text":"Rotgut the Gravedigger","color":"red"}
