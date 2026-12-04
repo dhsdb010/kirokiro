@@ -1,0 +1,21 @@
+# a ring of particles, radius 5, at the executor's feet
+execute rotated 0.0 0 run particle minecraft:dust{color:[1.0,0.1,0.1],scale:1.5} ^ ^0.2 ^5 0 0 0 0 1
+execute rotated 18.0 0 run particle minecraft:dust{color:[1.0,0.1,0.1],scale:1.5} ^ ^0.2 ^5 0 0 0 0 1
+execute rotated 36.0 0 run particle minecraft:dust{color:[1.0,0.1,0.1],scale:1.5} ^ ^0.2 ^5 0 0 0 0 1
+execute rotated 54.0 0 run particle minecraft:dust{color:[1.0,0.1,0.1],scale:1.5} ^ ^0.2 ^5 0 0 0 0 1
+execute rotated 72.0 0 run particle minecraft:dust{color:[1.0,0.1,0.1],scale:1.5} ^ ^0.2 ^5 0 0 0 0 1
+execute rotated 90.0 0 run particle minecraft:dust{color:[1.0,0.1,0.1],scale:1.5} ^ ^0.2 ^5 0 0 0 0 1
+execute rotated 108.0 0 run particle minecraft:dust{color:[1.0,0.1,0.1],scale:1.5} ^ ^0.2 ^5 0 0 0 0 1
+execute rotated 126.0 0 run particle minecraft:dust{color:[1.0,0.1,0.1],scale:1.5} ^ ^0.2 ^5 0 0 0 0 1
+execute rotated 144.0 0 run particle minecraft:dust{color:[1.0,0.1,0.1],scale:1.5} ^ ^0.2 ^5 0 0 0 0 1
+execute rotated 162.0 0 run particle minecraft:dust{color:[1.0,0.1,0.1],scale:1.5} ^ ^0.2 ^5 0 0 0 0 1
+execute rotated 180.0 0 run particle minecraft:dust{color:[1.0,0.1,0.1],scale:1.5} ^ ^0.2 ^5 0 0 0 0 1
+execute rotated 198.0 0 run particle minecraft:dust{color:[1.0,0.1,0.1],scale:1.5} ^ ^0.2 ^5 0 0 0 0 1
+execute rotated 216.0 0 run particle minecraft:dust{color:[1.0,0.1,0.1],scale:1.5} ^ ^0.2 ^5 0 0 0 0 1
+execute rotated 234.0 0 run particle minecraft:dust{color:[1.0,0.1,0.1],scale:1.5} ^ ^0.2 ^5 0 0 0 0 1
+execute rotated 252.0 0 run particle minecraft:dust{color:[1.0,0.1,0.1],scale:1.5} ^ ^0.2 ^5 0 0 0 0 1
+execute rotated 270.0 0 run particle minecraft:dust{color:[1.0,0.1,0.1],scale:1.5} ^ ^0.2 ^5 0 0 0 0 1
+execute rotated 288.0 0 run particle minecraft:dust{color:[1.0,0.1,0.1],scale:1.5} ^ ^0.2 ^5 0 0 0 0 1
+execute rotated 306.0 0 run particle minecraft:dust{color:[1.0,0.1,0.1],scale:1.5} ^ ^0.2 ^5 0 0 0 0 1
+execute rotated 324.0 0 run particle minecraft:dust{color:[1.0,0.1,0.1],scale:1.5} ^ ^0.2 ^5 0 0 0 0 1
+execute rotated 342.0 0 run particle minecraft:dust{color:[1.0,0.1,0.1],scale:1.5} ^ ^0.2 ^5 0 0 0 0 1

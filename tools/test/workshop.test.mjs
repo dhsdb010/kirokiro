@@ -62,3 +62,24 @@ test('lobby is a safe zone: hostile mobs there are removed every tick, with no d
   const tag = JSON.parse(fs.readFileSync(new URL('../../datapack/data/arena/tags/entity_type/hostile.json', import.meta.url), 'utf8'));
   for (const m of ['minecraft:zombie', 'minecraft:skeleton', 'minecraft:creeper', 'minecraft:spider', 'minecraft:phantom']) assert.ok(tag.values.includes(m), m);
 });
+
+test('boss patterns: 5 at random, never twice in a row, combos up to 3, every hit knocks back', () => {
+  const pick = F('boss_ai/pick');
+  assert.match(pick, /random value 1\.\.5/);
+  assert.match(pick, /bs_last/);
+  const core = F('boss_ai/core');
+  for (let n = 1; n <= 5; n++) assert.match(core, new RegExp(`bs_pat matches ${n} run function arena:boss_ai/p${n}_`));
+  const done = F('boss_ai/done');
+  assert.match(done, /bs_combo matches \.\.2 if score #roll arena <= #chance arena run return run function arena:boss_ai\/combo/);
+  assert.match(done, /tag=arena_p2\] run scoreboard players set #chance arena 65/);
+  for (const p of ['p1_slam', 'wave', 'orb_boom', 'charge_step']) {
+    const s = F(`boss_ai/${p}`);
+    assert.match(s, /run damage @s \d+/, p);
+    assert.match(s, /function arena:boss_ai\/knock/, p);
+  }
+  assert.match(F('boss_ai/erupt_boom'), /run damage @s 6/);
+  assert.match(F('boss_ai/knock'), /summon minecraft:wind_charge/);
+  for (const p of ['p1_slam', 'p2_shockwave', 'p3_orbs', 'p5_eruption', 'charge_end']) assert.match(F(`boss_ai/${p}`), /function arena:boss_ai\/done/, p);
+  assert.match(F('tick'), /^function arena:boss_ai\/tick$/m);
+  assert.match(F('setup'), /scoreboard objectives add bs_pat dummy/);
+});

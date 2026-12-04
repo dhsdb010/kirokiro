@@ -40,6 +40,8 @@ await run('scoreboard players set #state arena 1');
 await run('scoreboard players set #in_match arena 1');
 await sleep(500);
 await run('function arena:boss/final');
+// the model checks below need a quiet boss: hold its attack patterns (they have their own probe)
+await run(`scoreboard players set ${CORE} bs_cd 99999`);
 await sleep(1200);
 check('the final boss is a rigged core', (await count(CORE)) === 1 && passed(await run('execute if entity @e[type=minecraft:zombie,tag=arena_final,tag=rig_core]')));
 check('the core is invisible', passed(await run('execute if entity @e[type=minecraft:zombie,tag=rig_core,nbt={active_effects:[{id:"minecraft:invisibility"}]}]')));

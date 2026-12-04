@@ -154,5 +154,12 @@ scoreboard objectives add af_left minecraft.custom:minecraft.leave_game
 # Outside a run, deaths drop items as normal. match/begin turns keep_inventory on for the arena run.
 execute unless score #in_match arena matches 1 run gamerule keep_inventory false
 execute if score #in_match arena matches 1 run gamerule keep_inventory true
+# Boss attack patterns (boss_ai): cooldown, pattern, timer, combo count, last pattern, orb id
+scoreboard objectives add bs_cd dummy
+scoreboard objectives add bs_pat dummy
+scoreboard objectives add bs_t dummy
+scoreboard objectives add bs_combo dummy
+scoreboard objectives add bs_last dummy
+scoreboard objectives add bs_id dummy
 # Fails with "already exists" on a reload. That is fine.
 bossbar add arena:boss {"text":"Rotgut the Gravedigger","color":"red"}

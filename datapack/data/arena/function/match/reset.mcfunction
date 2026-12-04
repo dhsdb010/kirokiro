@@ -59,3 +59,8 @@ scoreboard players set coins hud_yellow 0
 # and the sidebar for players with no team
 scoreboard players reset * arena_hud
 gamerule keep_inventory false
+# boss attack pattern leftovers: orbs, landing spots, warnings
+kill @e[type=minecraft:block_display,tag=bs_ball]
+kill @e[type=minecraft:marker,tag=bs_land]
+kill @e[type=minecraft:marker,tag=bs_mark]
+tag @a remove bs_hit
