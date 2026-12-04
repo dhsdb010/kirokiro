@@ -16,3 +16,12 @@ execute rotated ~ 0 run summon minecraft:item_display ~ ~ ~ {Tags:["rig_part","r
 execute rotated ~ 0 run summon minecraft:item_display ~ ~ ~ {Tags:["rig_part","rig_of_overseer","rig_p_arm_cannon"],teleport_duration:1,interpolation_duration:0,view_range:2.0f,item_display:"none",item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"afterfall:overseer_arm_cannon"}},transformation:{translation:[-1.4875f,3.4019f,0.2155f],left_rotation:[-0.3088f,0.0131f,-0.0324f,0.9505f],scale:[1.75f,1.75f,1.75f],right_rotation:[0f,1f,0f,0f]}}
 execute rotated ~ 0 run summon minecraft:item_display ~ ~ ~ {Tags:["rig_part","rig_of_overseer","rig_p_leg_l"],teleport_duration:1,interpolation_duration:0,view_range:2.0f,item_display:"none",item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"afterfall:overseer_leg_l"}},transformation:{translation:[0.6125f,1.575f,0f],left_rotation:[0f,0f,0f,1f],scale:[1.4f,1.4f,1.4f],right_rotation:[0f,1f,0f,0f]}}
 execute rotated ~ 0 run summon minecraft:item_display ~ ~ ~ {Tags:["rig_part","rig_of_overseer","rig_p_leg_r"],teleport_duration:1,interpolation_duration:0,view_range:2.0f,item_display:"none",item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"afterfall:overseer_leg_r"}},transformation:{translation:[-0.6125f,1.575f,0f],left_rotation:[0f,0f,0f,1f],scale:[1.4f,1.4f,1.4f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @s {Silent:1b}
+summon minecraft:text_display ~ ~ ~ {Tags:["rig_name","rig_name_overseer"],billboard:"center",view_range:2.0f,text:{text:"THE OVERSEER",color:"red",bold:true},background:1073741824,transformation:{translation:[0f,5.8f,0f],left_rotation:[0f,0f,0f,1f],scale:[1.4f,1.4f,1.4f],right_rotation:[0f,0f,0f,1f]}}
+bossbar add arena:rig_overseer {text:"THE OVERSEER",color:"light_purple"}
+bossbar set arena:rig_overseer color purple
+bossbar set arena:rig_overseer style notched_10
+execute store result bossbar arena:rig_overseer max run attribute @s minecraft:max_health get
+execute store result bossbar arena:rig_overseer value run data get entity @s Health
+bossbar set arena:rig_overseer players @a
+bossbar set arena:rig_overseer visible true

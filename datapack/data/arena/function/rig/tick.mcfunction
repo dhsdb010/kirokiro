@@ -12,4 +12,5 @@ execute as @e[type=minecraft:marker,tag=rig_dead_rotgut] at @s run function aren
 # the core died (or was removed without rig/clear): the parts play the death animation where they stand
 execute as @e[type=minecraft:item_display,tag=rig_p_torso,tag=rig_of_rotgut,tag=!rig_dying] at @s unless entity @e[type=minecraft:zombie,tag=rig_core,tag=rig_rotgut,distance=..2] run function arena:rig/rotgut/die
 # any other part with no core and no death animation is removed: no orphans
+execute as @e[type=minecraft:text_display,tag=rig_name] at @s unless entity @e[type=minecraft:zombie,tag=rig_core,distance=..2] run kill @s
 execute as @e[type=minecraft:item_display,tag=rig_part,tag=!rig_dying] at @s unless entity @e[type=minecraft:zombie,tag=rig_core,distance=..2] run kill @s

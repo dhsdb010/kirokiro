@@ -11,3 +11,6 @@ playsound minecraft:entity.iron_golem.attack hostile @a ~ ~ ~ 1.8 0.5
 playsound minecraft:block.anvil.land hostile @a ~ ~ ~ 0.8 0.6
 particle minecraft:explosion ^1 ^0.2 ^2.5 0.4 0.1 0.4 0 3
 particle minecraft:block{block_state:"minecraft:dirt"} ^1 ^0.2 ^2.5 1 0.1 1 0.1 50
+# the hit: everyone within 3.5 blocks of a point 2.5 blocks ahead takes 5 (splash, with knockback from the boss)
+execute positioned ^ ^ ^2.5 as @a[gamemode=!spectator,distance=..3.5] run damage @s 5 minecraft:mob_attack by @e[type=minecraft:zombie,tag=rig_core,tag=rig_crusher,sort=nearest,limit=1]
+particle minecraft:sweep_attack ^ ^1 ^2.5 1.75 0.2 1.75 0 8

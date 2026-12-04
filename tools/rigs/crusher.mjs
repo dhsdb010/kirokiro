@@ -12,6 +12,13 @@ export default {
   title: 'CRUSHER, THE MUTANT BRUTE',
   use: 'mid boss (boss/spawn: Director and spectator votes)',
   scale: 1.6,
+  // Fight and sound. reach: distance that starts a swing. The hit lands at tick hitAt of the attack: everyone within
+  // radius of a point forward blocks in front takes damage (a ground slam). The core zombie is silent; these replace it.
+  combat: {
+    reach: 5.5, hitAt: 10, forward: 2.5, radius: 3.5, damage: 5,
+    ambient: ['minecraft:entity.ravager.ambient', 0.7], hurt: ['minecraft:entity.ravager.hurt', 0.7],
+    bossbar: 'green', nameY: 5.4,
+  },
   palette: {
     hazard: [214, 172, 38], hazardDark: [40, 36, 30], suit: [150, 120, 40], suitTorn: [92, 76, 40], mutant: [150, 108, 104],
     mutantDark: [110, 74, 72], skin: [176, 140, 120], metal: [96, 100, 104], rust: [134, 72, 40], rustDark: [90, 48, 30],

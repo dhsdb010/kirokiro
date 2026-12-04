@@ -17,3 +17,12 @@ execute rotated ~ 0 run summon minecraft:item_display ~ ~ ~ {Tags:["rig_part","r
 execute rotated ~ 0 run summon minecraft:item_display ~ ~ ~ {Tags:["rig_part","rig_of_crusher","rig_p_arm_r"],teleport_duration:1,interpolation_duration:0,view_range:2.0f,item_display:"none",item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"afterfall:crusher_arm_r"}},transformation:{translation:[-1.7f,3.4922f,0.6779f],left_rotation:[0.0174f,0.0157f,-0.068f,0.9974f],scale:[1.76f,1.76f,1.76f],right_rotation:[0f,1f,0f,0f]}}
 execute rotated ~ 0 run summon minecraft:item_display ~ ~ ~ {Tags:["rig_part","rig_of_crusher","rig_p_leg_l"],teleport_duration:1,interpolation_duration:0,view_range:2.0f,item_display:"none",item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"afterfall:crusher_leg_l"}},transformation:{translation:[0.7f,1.6f,0f],left_rotation:[0f,0f,0f,1f],scale:[1.6f,1.6f,1.6f],right_rotation:[0f,1f,0f,0f]}}
 execute rotated ~ 0 run summon minecraft:item_display ~ ~ ~ {Tags:["rig_part","rig_of_crusher","rig_p_leg_r"],teleport_duration:1,interpolation_duration:0,view_range:2.0f,item_display:"none",item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"afterfall:crusher_leg_r"}},transformation:{translation:[-0.7f,1.6f,0f],left_rotation:[0f,0f,0f,1f],scale:[1.6f,1.6f,1.6f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @s {Silent:1b}
+summon minecraft:text_display ~ ~ ~ {Tags:["rig_name","rig_name_crusher"],billboard:"center",view_range:2.0f,text:{text:"CRUSHER, THE MUTANT BRUTE",color:"red",bold:true},background:1073741824,transformation:{translation:[0f,5.4f,0f],left_rotation:[0f,0f,0f,1f],scale:[1.4f,1.4f,1.4f],right_rotation:[0f,0f,0f,1f]}}
+bossbar add arena:rig_crusher {text:"CRUSHER, THE MUTANT BRUTE",color:"green"}
+bossbar set arena:rig_crusher color green
+bossbar set arena:rig_crusher style notched_10
+execute store result bossbar arena:rig_crusher max run attribute @s minecraft:max_health get
+execute store result bossbar arena:rig_crusher value run data get entity @s Health
+bossbar set arena:rig_crusher players @a
+bossbar set arena:rig_crusher visible true

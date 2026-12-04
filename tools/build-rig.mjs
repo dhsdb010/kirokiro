@@ -202,6 +202,20 @@ function rigFunctions(rig) {
       `item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"${NS}:${N}_${p}"}},` +
       `transformation:{translation:[${t.translation.map(f)}],left_rotation:[${t.left_rotation.map(f)}],scale:[${t.scale.map(f)}],right_rotation:[${FLIP.map(f)}]}}`);
   }
+  const c = rig.combat;
+  // the core is silent: the rig's own sounds replace the zombie's. A name plate floats over the model.
+  a.push('data merge entity @s {Silent:1b}');
+  a.push(`summon minecraft:text_display ~ ~ ~ {Tags:["rig_name","rig_name_${N}"],billboard:"center",view_range:2.0f,` +
+    `text:{text:"${rig.title}",color:"red",bold:true},background:1073741824,` +
+    `transformation:{translation:[0f,${f(c.nameY)},0f],left_rotation:[0f,0f,0f,1f],scale:[1.4f,1.4f,1.4f],right_rotation:[0f,0f,0f,1f]}}`);
+  if (c.bossbar) {
+    // a health bar at the top of the screen (bossbar add fails harmlessly if it already exists)
+    // bar colors and text colors differ: a purple bar has light_purple text
+    const tc = { purple: 'light_purple', pink: 'light_purple' }[c.bossbar] ?? c.bossbar;
+    a.push(`bossbar add arena:rig_${N} {text:"${rig.title}",color:"${tc}"}`, `bossbar set arena:rig_${N} color ${c.bossbar}`,
+      `bossbar set arena:rig_${N} style notched_10`, `execute store result bossbar arena:rig_${N} max run attribute @s minecraft:max_health get`,
+      `execute store result bossbar arena:rig_${N} value run data get entity @s Health`, `bossbar set arena:rig_${N} players @a`, `bossbar set arena:rig_${N} visible true`);
+  }
   fn.attach = a;
   // one function per keyframe
   const play = ['# Generated. Runs as the core (or the death marker). Plays the keyframe that starts at this tick.'];
@@ -214,6 +228,12 @@ function rigFunctions(rig) {
         lines.push(`data merge entity ${sel(p)} {start_interpolation:0,interpolation_duration:${fr.dur},transformation:{translation:[${t.translation.map(f)}],left_rotation:[${t.left_rotation.map(f)}],scale:[${t.scale.map(f)}],right_rotation:[${FLIP.map(f)}]}}`);
       }
       for (const c of fr.cmds ?? []) lines.push(c);
+      if (state === 'attack' && fr.at === rig.combat.hitAt) {
+        const k = rig.combat;
+        lines.push(`# the hit: everyone within ${k.radius} blocks of a point ${k.forward} blocks ahead takes ${k.damage} (splash, with knockback from the boss)`);
+        lines.push(`execute positioned ^ ^ ^${k.forward} as @a[gamemode=!spectator,distance=..${k.radius}] run damage @s ${k.damage} minecraft:mob_attack by @e[type=minecraft:zombie,tag=rig_core,tag=rig_${N},sort=nearest,limit=1]`);
+        lines.push(`particle minecraft:sweep_attack ^ ^1 ^${k.forward} ${k.radius / 2} 0.2 ${k.radius / 2} 0 8`);
+      }
       fn[`f_${state}_${i}`] = lines;
       play.push(`execute if score @s rig_state matches ${s.id} if score @s rig_t matches ${fr.at} run function arena:rig/${N}/f_${state}_${i}`);
     });
@@ -224,6 +244,10 @@ function rigFunctions(rig) {
   const t = ['# Generated. Runs every tick as the core zombie, at it.',
     '# follow: the parts stand where the core stands and face where it faces',
     `execute rotated ~ 0 run tp ${all} ~ ~ ~ ~ 0`,
+    `tp @e[type=minecraft:text_display,tag=rig_name_${N}] ~ ~ ~`,
+    ...(rig.combat.bossbar ? [`execute store result bossbar arena:rig_${N} value run data get entity @s Health`] : []),
+    '# a growl now and then (about every 4 seconds)',
+    `execute if predicate {condition:"minecraft:random_chance",chance:0.012} run playsound ${rig.combat.ambient[0]} hostile @a ~ ~ ~ 2 ${rig.combat.ambient[1]}`,
     '# hurt flash: a red glow for 6 ticks',
     `execute if data entity @s {HurtTime:10s} run function arena:rig/${N}/hurt_on`,
     `execute if score @s rig_hurt matches 1 as ${all} run data merge entity @s {Glowing:0b}`,
@@ -241,7 +265,7 @@ function rigFunctions(rig) {
     `execute if score @s rig_state matches ${ids.idle} if score @s rig_still matches 0 run function arena:rig/${N}/to_walk`,
     `execute if score @s rig_state matches ${ids.walk} if score @s rig_still matches 8.. run function arena:rig/${N}/to_idle`,
     '# attack: a player within reach, when the swing is ready',
-    `execute if score @s rig_state matches ${ids.idle}..${ids.walk} if score @s rig_cd matches ..0 if entity @a[gamemode=!spectator,distance=..4.5] run function arena:rig/${N}/to_attack`,
+    `execute if score @s rig_state matches ${ids.idle}..${ids.walk} if score @s rig_cd matches ..0 if entity @a[gamemode=!spectator,distance=..${rig.combat.reach}] run function arena:rig/${N}/to_attack`,
     'scoreboard players remove @s[scores={rig_cd=1..}] rig_cd 1',
     `function arena:rig/${N}/play`,
     'scoreboard players add @s rig_t 1'];
@@ -257,13 +281,16 @@ function rigFunctions(rig) {
   }
   // enrage: called by boss/phase2 (as the boss)
   fn.enrage = [`execute if entity @s[tag=rig_core,tag=rig_${N}] run function arena:rig/${N}/to_enrage`];
-  fn.hurt_on = [`execute as ${all} run data merge entity @s {Glowing:1b,glow_color_override:16723245}`, 'scoreboard players set @s rig_hurt 6'];
+  fn.hurt_on = [`execute as ${all} run data merge entity @s {Glowing:1b,glow_color_override:16723245}`, 'scoreboard players set @s rig_hurt 6',
+    `playsound ${rig.combat.hurt[0]} hostile @a ~ ~ ~ 1.6 ${rig.combat.hurt[1]}`];
   // die: runs as the anchor part (the first root part), at it, once its core is gone. A dead mob is not found by
   // entity selectors, so death is seen from the parts' side. A marker plays the death animation, then removes them.
   fn.die = [`tag ${all} add rig_dying`, `execute as ${all} run data merge entity @s {Glowing:0b}`,
     `execute rotated ~ 0 run summon minecraft:marker ~ ~ ~ {Tags:["rig_dead","rig_dead_${N}"]}`,
     `scoreboard players set @e[type=minecraft:marker,tag=rig_dead_${N},sort=nearest,limit=1] rig_state ${rig.states.death.id}`,
-    `scoreboard players set @e[type=minecraft:marker,tag=rig_dead_${N},sort=nearest,limit=1] rig_t 0`];
+    `scoreboard players set @e[type=minecraft:marker,tag=rig_dead_${N},sort=nearest,limit=1] rig_t 0`,
+    `kill @e[type=minecraft:text_display,tag=rig_name_${N}]`,
+    ...(rig.combat.bossbar ? [`bossbar set arena:rig_${N} visible false`] : [])];
   fn.dead_tick = ['# Generated. Runs every tick as the death marker, at it.', `function arena:rig/${N}/play`, 'scoreboard players add @s rig_t 1',
     `execute if score @s rig_t matches ${rig.states.death.length}.. run kill ${all}`, `execute if score @s rig_t matches ${rig.states.death.length}.. run kill @s`];
   return fn;
@@ -285,6 +312,13 @@ export function validateRig(rig) {
       for (let i = 0; i < 3; i++) if (e.from[i] > e.to[i]) errs.push(`${n}: from > to`);
       if (!rig.tiles[e.tile]) errs.push(`${n}: unknown tile ${e.tile}`);
     }
+  }
+  const c = rig.combat;
+  if (!c) errs.push(`${rig.name}: missing combat`);
+  else {
+    if (!(rig.states.attack?.frames ?? []).some((fr) => fr.at === c.hitAt)) errs.push(`${rig.name}: combat.hitAt ${c.hitAt} is not an attack keyframe`);
+    for (const k of ['reach', 'forward', 'radius', 'damage', 'nameY']) if (!(typeof c[k] === 'number' && c[k] > 0)) errs.push(`${rig.name}: combat.${k}`);
+    for (const k of ['ambient', 'hurt']) if (!/^minecraft:[a-z0-9_.]+$/.test(c[k]?.[0] ?? '')) errs.push(`${rig.name}: combat.${k} sound`);
   }
   for (const req of ['idle', 'walk', 'attack', 'enrage', 'death']) if (!rig.states[req]) errs.push(`${rig.name}: missing state ${req}`);
   for (const [sn, s] of Object.entries(rig.states)) {
@@ -324,11 +358,14 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const dispatch = ['# Generated by tools/build-rig.mjs. Every rig: drive the living core, play the death marker, remove stray parts.'];
   const clear = ['# Generated. Removes every rig part and death marker, and turns rigged cores back into plain zombies. Called by stop and reset.',
     'kill @e[type=minecraft:item_display,tag=rig_part]', 'kill @e[type=minecraft:marker,tag=rig_dead]',
-    'effect clear @e[type=minecraft:zombie,tag=rig_core] minecraft:invisibility', 'tag @e[type=minecraft:zombie,tag=rig_core] remove rig_core'];
+    'kill @e[type=minecraft:text_display,tag=rig_name]',
+    'effect clear @e[type=minecraft:zombie,tag=rig_core] minecraft:invisibility',
+    'execute as @e[type=minecraft:zombie,tag=rig_core] run data merge entity @s {Silent:0b}', 'tag @e[type=minecraft:zombie,tag=rig_core] remove rig_core'];
   for (const rig of rigs) {
     const errs = validateRig(rig);
     if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
     const { files, functions, preview } = buildRig(rig);
+    if (rig.combat.bossbar) clear.push(`bossbar set arena:rig_${rig.name} visible false`);
     for (const [name, data] of Object.entries(files)) {
       const out = path.join(rp, name);
       fs.mkdirSync(path.dirname(out), { recursive: true });
@@ -349,6 +386,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.log(`${rig.name}: ${Object.keys(rig.parts).length} parts, ${Object.keys(functions).length} functions, ${Object.keys(files).length} pack files`);
   }
   dispatch.push('# any other part with no core and no death animation is removed: no orphans');
+  dispatch.push('execute as @e[type=minecraft:text_display,tag=rig_name] at @s unless entity @e[type=minecraft:zombie,tag=rig_core,distance=..2] run kill @s');
   dispatch.push('execute as @e[type=minecraft:item_display,tag=rig_part,tag=!rig_dying] at @s unless entity @e[type=minecraft:zombie,tag=rig_core,distance=..2] run kill @s');
   const rdir = path.join(ROOT, 'datapack/data/arena/function/rig');
   fs.writeFileSync(path.join(rdir, 'enrage.mcfunction'), ['# Generated. Called by boss/phase2 as the boss: plays the enrage animation of whatever rig the boss carries.', ...rigs.map((r) => `function arena:rig/${r.name}/enrage`)].join('\n') + '\n');

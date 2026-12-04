@@ -13,6 +13,12 @@ export default {
   title: 'ROTGUT THE GRAVEDIGGER',
   use: 'final boss of Part 1 (boss/final)',
   scale: 1.5,
+  // Fight and sound. The shovel sweep reaches far: a wide arc in front. Rotgut's health bar is arena:boss (boss/final).
+  combat: {
+    reach: 6, hitAt: 9, forward: 3, radius: 4, damage: 6,
+    ambient: ['minecraft:entity.warden.ambient', 0.7], hurt: ['minecraft:entity.zombie_villager.hurt', 0.5],
+    bossbar: false, nameY: 5.6,
+  },
   palette: {
     skin: [104, 118, 92], skinDark: [70, 82, 62], cloth: [58, 48, 52], clothDark: [38, 32, 36], apron: [122, 104, 78],
     metal: [92, 96, 108], metalDark: [56, 58, 68], stone: [124, 124, 128], stoneDark: [86, 86, 92], moss: [70, 104, 56],

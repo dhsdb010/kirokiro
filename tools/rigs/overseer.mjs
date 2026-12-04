@@ -12,6 +12,12 @@ export default {
   title: 'THE OVERSEER',
   use: 'final boss of Part 5 (not spawned yet: Part 5 is not built)',
   scale: 1.4,
+  // Fight and sound (Part 5 is not built; this is ready for it).
+  combat: {
+    reach: 6, hitAt: 9, forward: 2.5, radius: 4, damage: 7,
+    ambient: ['minecraft:entity.elder_guardian.ambient', 0.6], hurt: ['minecraft:entity.warden.hurt', 0.8],
+    bossbar: 'purple', nameY: 5.8,
+  },
   palette: {
     body: [96, 70, 132], bodyDark: [62, 44, 92], teal: [60, 150, 150], stone: [64, 62, 72], stoneDark: [40, 38, 48],
     metal: [120, 126, 140], eye: [120, 255, 230], bone: [214, 210, 196], glowTeal: [90, 255, 236],

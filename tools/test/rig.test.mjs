@@ -160,3 +160,31 @@ for (const r of rigs) {
     }
   });
 }
+
+// Fight and feel: name plate, health bar, own sounds, a splash hit with a longer reach than a zombie.
+for (const r of rigs) {
+  test(`${r.name}: silent core, name plate, own sounds, splash hit at the impact keyframe`, () => {
+    const fn = buildRig(r).functions;
+    const c = r.combat;
+    assert.ok(fn.attach.includes('data merge entity @s {Silent:1b}'));
+    assert.ok(fn.attach.some((l) => l.includes(`rig_name_${r.name}`) && l.includes(r.title) && l.includes('billboard:"center"')));
+    assert.ok(fn.tick.some((l) => l.includes(`tp @e[type=minecraft:text_display,tag=rig_name_${r.name}] ~ ~ ~`)));
+    assert.ok(fn.tick.some((l) => l.includes('random_chance') && l.includes(c.ambient[0])));
+    assert.ok(fn.hurt_on.some((l) => l.includes(c.hurt[0])));
+    assert.ok(c.reach >= 5, 'reach is longer than a zombie arm');
+    const i = r.states.attack.frames.findIndex((fr) => fr.at === c.hitAt);
+    const hit = fn[`f_attack_${i}`];
+    assert.ok(hit.some((l) => l.includes(`positioned ^ ^ ^${c.forward} as @a[gamemode=!spectator,distance=..${c.radius}] run damage @s ${c.damage} `)));
+    assert.equal(Object.entries(fn).filter(([, ls]) => ls.some((l) => l.includes('run damage @s'))).length, 1, 'one hit per swing');
+    assert.ok(fn.die.some((l) => l.includes(`kill @e[type=minecraft:text_display,tag=rig_name_${r.name}]`)));
+    if (c.bossbar) {
+      assert.ok(fn.attach.some((l) => l === `bossbar set arena:rig_${r.name} visible true`));
+      assert.ok(fn.tick.some((l) => l.includes(`bossbar arena:rig_${r.name} value`)));
+      assert.ok(fn.die.includes(`bossbar set arena:rig_${r.name} visible false`));
+    }
+  });
+}
+test('rotgut uses the arena:boss bar, crusher gets its own', () => {
+  assert.equal(byName.rotgut.combat.bossbar, false);
+  assert.ok(byName.crusher.combat.bossbar);
+});
