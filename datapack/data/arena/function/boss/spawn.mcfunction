@@ -5,6 +5,12 @@
 # the call does nothing. The Director and the votes cannot stack bosses.
 execute if entity @e[tag=arena_boss] run return run tellraw @a {"text":"[Director] Crusher stays back: a boss is already in the arena.","color":"dark_gray"}
 execute if score #state arena matches 1 if score #wave arena matches ..1 run return run tellraw @a {"text":"[Director] Crusher waits for wave 2.","color":"dark_gray"}
+# During a run, at most one Crusher every 3 minutes (3600 ticks), so the Director and votes cannot call him every wave.
+execute store result score #now arena run time query gametime
+scoreboard players operation #since arena = #now arena
+scoreboard players operation #since arena -= #crush_at arena
+execute if score #state arena matches 1 if score #since arena matches 0..3599 run return run tellraw @a {"text":"[Director] Crusher is resting. He comes at most once every 3 minutes.","color":"dark_gray"}
+scoreboard players operation #crush_at arena = #now arena
 execute if score #map arena matches 0 as @r at @s run summon zombie ~ ~ ~ {Tags:["arena_mob","arena_boss","arena_new"],PersistenceRequired:1b,CustomName:"Crusher, the Mutant Brute",Health:100f,attributes:[{id:"minecraft:max_health",base:100},{id:"minecraft:scale",base:2}]}
 execute if score #map arena matches 2 as @r[tag=!companion,gamemode=!spectator] at @s run summon zombie ~ ~ ~ {Tags:["arena_mob","arena_boss","arena_new"],PersistenceRequired:1b,CustomName:"Crusher, the Mutant Brute",Health:100f,attributes:[{id:"minecraft:max_health",base:100},{id:"minecraft:scale",base:2}]}
 execute if score #map arena matches 0 as @e[type=zombie,tag=arena_new] at @s run spreadplayers ~ ~ 8 16 false @s

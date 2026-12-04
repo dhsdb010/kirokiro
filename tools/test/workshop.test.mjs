@@ -126,7 +126,10 @@ test('arena bosses: 10 kinds, each arena its own length and boss waves', () => {
   for (let k = 1; k <= 10; k++) assert.match(F('boss10/tick'), new RegExp(`bs_kind matches ${k} run function arena:boss10/a${k}`));
   const plan = F('boss10/plan');
   const ends = { 1: 10, 2: 35, 3: 50, 4: 77 };
-  assert.match(plan, /unless score #arena_sel arena matches 2\.\.6 if score #wave arena matches 10 run scoreboard players set #fin arena 1/);
+  // Arena 1, the Colosseum, is the short one (for a demo): 7 waves, Rotgut on the last
+  assert.match(plan, /unless score #arena_sel arena matches 2\.\.6 if score #wave arena matches 7 run scoreboard players set #fin arena 1/);
+  assert.match(plan, /unless score #arena_sel arena matches 2\.\.6 if score #wave arena matches 7 run scoreboard players set #bk arena 1/);
+  assert.doesNotMatch(plan, /unless score #arena_sel arena matches 2\.\.6 if score #wave arena matches 10 /);
   for (const [a, w] of Object.entries(ends).slice(1)) assert.match(plan, new RegExp(`#arena_sel arena matches ${a} if score #wave arena matches ${w} run scoreboard players set #fin arena 1`));
   assert.match(plan, /matches 5\.\.6 if score #wave arena matches 100 run scoreboard players set #fin arena 1/);
   assert.match(plan, /matches 2 if score #wave arena matches 14 run scoreboard players set #bk arena 1/);
@@ -156,4 +159,52 @@ test('flying bosses: three of them circle and swoop', () => {
 
   assert.match(F('boss10/fly'), /positioned \^ \^5 \^8/);
 
+});
+
+test('squad orders: humans only, a fixed list sent only to the companions, a G key dialog', () => {
+  const J = (p) => JSON.parse(fs.readFileSync(new URL(`../../datapack/data/${p}.json`, import.meta.url), 'utf8'));
+  assert.match(F('setup'), /scoreboard objectives add order trigger/);
+  assert.match(F('tick'), /enable @a\[tag=!companion\] order/);
+  assert.match(F('tick'), /execute as @a\[tag=!companion,scores=\{order=1\.\.\}\] run function arena:order\/handle/);
+  const h = F('order/handle');
+  for (const [n, o] of [[11, 'attack'], [12, 'defend'], [13, 'retreat'], [14, 'boss'], [15, 'hold'], [16, 'follow']]) assert.match(h, new RegExp(`order matches ${n} run function arena:order/give \\{o:"${o}"`));
+  assert.match(h, /order matches 17 run function arena:order\/come/);
+  assert.match(F('order/give'), /^\$tellraw @a\[tag=companion\] \{"text":"\[ZG\] order o=\$\(o\)"\}$/m);
+  const d = J('arena/dialog/orders');
+  const cmds = d.actions.map((a) => a.action.command).sort();
+  assert.deepEqual(cmds, [11, 12, 13, 14, 15, 16, 17].map((n) => `/trigger order set ${n}`));
+  assert.deepEqual(J('minecraft/tags/dialog/quick_actions').values, ['arena:orders']);
+});
+
+test('AI camera: a spectator rides in a companion head, is never on a team, and never counts as downed', () => {
+  assert.match(F('setup'), /scoreboard objectives add cam trigger/);
+  assert.match(F('tick'), /execute as @a\[tag=!companion,scores=\{cam=1\.\.\}\] run function arena:cam\/handle/);
+  const h = F('cam/handle');
+  assert.match(h, /cam matches 1\.\.2 run team leave @s/);
+  assert.match(h, /cam matches 1\.\.2 run gamemode spectator @s/);
+  assert.doesNotMatch(h, /tag @s add downed/);
+  assert.match(F('cam/follow'), /run spectate Mira @s/);
+  assert.match(F('cam/follow'), /run spectate Brannock @s/);
+  for (const c of ['red', 'blue', 'green', 'yellow']) assert.match(F('lobby/tick'), new RegExp(`@a\\[tag=!companion,gamemode=!spectator,team=!${c}\\]`));
+});
+
+test('a wave past 2 minutes makes its mobs glow; the podium never has a monster', () => {
+  assert.match(F('wave/next'), /scoreboard players set #wtime arena 0/);
+  const t = F('wave/tick');
+  assert.match(t, /if score #left arena matches 1\.\. run scoreboard players add #wtime arena 1/);
+  assert.match(t, /#wtime arena matches 2400\.\. as @e\[tag=arena_mob,tag=!arena_boss,tag=!rig_core,tag=!af_glow\] run function arena:wave\/glow/);
+  assert.match(F('wave/glow'), /data merge entity @s \{Glowing:1b\}/);
+  const m = F('lobby/no_mobs');
+  assert.match(m, /in minecraft:overworld as @e\[type=#arena:hostile,x=5355,y=180,z=4955,dx=90,dy=70,dz=90\] run function arena:lobby\/remove_mob/);
+  assert.match(m, /in minecraft:overworld as @e\[tag=arena_mob,x=5355,y=180,z=4955,dx=90,dy=70,dz=90\] run function arena:lobby\/remove_mob/);
+  // the whole main lobby world, not a box: stray mobs there piled into a 5 MB chunk that froze every autosave
+  assert.match(m, /execute in arena:hub as @e\[type=#arena:hostile,tag=!arena_mob\] run function arena:lobby\/remove_mob/);
+  assert.match(m, /execute in arena:hub run kill @e\[type=minecraft:experience_orb\]/);
+});
+
+test('Crusher comes at most once every 3 minutes during a run', () => {
+  const s = F('boss/spawn');
+  assert.match(s, /#state arena matches 1 if score #since arena matches 0\.\.3599 run return run tellraw/);
+  assert.match(s, /scoreboard players operation #crush_at arena = #now arena/);
+  assert.ok(s.indexOf('#crush_at arena = #now') < s.indexOf('summon zombie'), 'the clock is set before he spawns');
 });

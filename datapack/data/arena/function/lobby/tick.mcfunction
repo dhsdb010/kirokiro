@@ -3,10 +3,10 @@
 # PORTAL_ZONE x 5014..5017, y 200..207, z 4997..5003.
 
 # Team carpets: stepping on one joins the team
-execute as @a[tag=!companion,team=!red] at @s if block ~ ~ ~ minecraft:red_carpet run function arena:lobby/team_red
-execute as @a[tag=!companion,team=!blue] at @s if block ~ ~ ~ minecraft:blue_carpet run function arena:lobby/team_blue
-execute as @a[tag=!companion,team=!green] at @s if block ~ ~ ~ minecraft:lime_carpet run function arena:lobby/team_green
-execute as @a[tag=!companion,team=!yellow] at @s if block ~ ~ ~ minecraft:yellow_carpet run function arena:lobby/team_yellow
+execute as @a[tag=!companion,gamemode=!spectator,team=!red] at @s if block ~ ~ ~ minecraft:red_carpet run function arena:lobby/team_red
+execute as @a[tag=!companion,gamemode=!spectator,team=!blue] at @s if block ~ ~ ~ minecraft:blue_carpet run function arena:lobby/team_blue
+execute as @a[tag=!companion,gamemode=!spectator,team=!green] at @s if block ~ ~ ~ minecraft:lime_carpet run function arena:lobby/team_green
+execute as @a[tag=!companion,gamemode=!spectator,team=!yellow] at @s if block ~ ~ ~ minecraft:yellow_carpet run function arena:lobby/team_yellow
 
 # MAZE button: the giant maze
 execute if block 4994 202 5016 minecraft:polished_blackstone_button[powered=true] positioned 4994 202 5016 as @p[tag=!companion,distance=..6] run function arena:maze/begin

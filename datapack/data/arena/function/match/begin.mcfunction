@@ -24,3 +24,4 @@ gamerule keep_inventory true
 function arena:start
 function arena:wave/markers
 tellraw @a {"text":"The portal opens. Clear wave after wave. Downed players wake up when a wave is cleared.","color":"gold"}
+tellraw @a[tag=!companion] [{"text":"Command your AI squad: press ","color":"dark_aqua"},{"text":"G","color":"white","bold":true},{"text":" or ","color":"dark_aqua"},{"text":"[click here]","color":"aqua","click_event":{"action":"run_command","command":"/trigger order"}},{"text":" (attack, defend, retreat, boss, hold, come)","color":"gray"}]

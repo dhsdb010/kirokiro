@@ -9,7 +9,7 @@
 import mineflayer from 'mineflayer';
 import pf from 'mineflayer-pathfinder';
 import { decideStance, decidePurchase, pickLine, PERSONAS, SHOP } from './agent-brain.mjs';
-import { Trail, StuckTracker, formationTarget, shouldRescue, chooseTarget, GAP, SIDE, FAR_LIMIT } from './follow.mjs';
+import { Trail, StuckTracker, formationTarget, shouldRescue, chooseTarget, orderMove, ORDERS, ORDER_STANCE, GAP, SIDE, FAR_LIMIT } from './follow.mjs';
 
 const { pathfinder, Movements, goals } = pf;
 const NAMES = (process.env.AGENTS ?? 'Mira,Brannock').split(',').map((s) => s.trim()).filter((n) => PERSONAS[n]);
@@ -29,6 +29,7 @@ function startAgent(name) {
     stance: 'stick_with_player', decideAt: 0, attackAt: 0, sayAt: {}, eating: false, hurtSaid: false,
     gold: 0, owned: {}, shopAt: 0,
     doing: 'idle', source: 'heuristic', reportAt: 0, shopUntil: 0, rescueUntil: 0,
+    order: null, holdPos: null, // a squad order from the human (follow.mjs ORDERS), or null: the AI picks
     hold: false, trail: new Trail(), stuck: new StuckTracker(), rescueAt: 0, playerTarget: null, humanSwingAt: 0, defendAt: 0,
   };
   const log = (...a) => console.log(`[${name}]`, ...a);
@@ -42,11 +43,15 @@ function startAgent(name) {
   };
 
   const isAgent = (n) => NAMES.includes(n);
-  const humans = () => Object.values(bot.players).map((p) => p.entity).filter((e) => e && e !== bot.entity && !isAgent(e.username));
+  // Spectators (a downed player, or the camera account riding in our head) are not someone to follow.
+  const humans = () => Object.values(bot.players).filter((p) => p.gamemode !== 3).map((p) => p.entity).filter((e) => e && e !== bot.entity && !isAgent(e.username));
   const dist = (e) => bot.entity.position.distanceTo(e.position);
-  const hostiles = () => Object.values(bot.entities).filter((e) => e.name === 'zombie' && e.position && dist(e) < 48);
-  // The boss carries a custom name. If the name is not readable, any zombie can be the target.
-  const isBoss = (e) => JSON.stringify(e.metadata ?? []).includes('Rotgut');
+  // Every hostile mob the waves send, plus the boss bodies that are not hostile mobs in vanilla.
+  const BOSS_BODIES = ['zombie', 'iron_golem', 'ravager'];
+  const hostiles = () => Object.values(bot.entities).filter((e) => (e.type === 'hostile' || BOSS_BODIES.includes(e.name)) && e.position && dist(e) < 48);
+  // Bosses carry a custom name. If the name is not readable, any enemy can be the target.
+  const BOSS_NAMES = ['Rotgut', 'Pale Matron', 'Sandcaller', 'Tidebreaker', 'Ironclad', 'Ember Choir', 'Breeze Tyrant', 'Brute King', 'Hollow Knight', 'Heart of the Breach'];
+  const isBoss = (e) => { const m = JSON.stringify(e.metadata ?? []); return BOSS_NAMES.some((n) => m.includes(n)); };
   const bossBar = () => Object.values(bot.bossBars ?? {}).some((b) => b?.title?.toString?.().includes('Rotgut') || b?.health > 0);
   const food = () => bot.inventory.items().find((i) => FOOD.includes(i.name));
   const nearest = (list) => list.sort((a, b) => dist(a) - dist(b))[0];
@@ -110,6 +115,21 @@ function startAgent(name) {
     const me = bot.entity.position;
     const dHuman = dist(hu);
     const spot = formationTarget(st.trail.points, hu.position, GAP, SIDE[name] ?? 1.6);
+    if (st.order) {
+      // A squad order from the human: follow.mjs orderMove says whom to hit and where to stand.
+      const o = orderMove({
+        order: st.order, human: hu.position, self: me, holdPos: st.holdPos,
+        enemies: hs.map((e) => ({ id: e.id, pos: e.position, boss: isBoss(e), ent: e })),
+      });
+      const to = o.moveTo ?? spot;
+      // a companion that is far behind still gets the rescue teleport, except on a hold order
+      if (st.order !== 'hold') {
+        st.stuck.update(me, Math.hypot(to.x - me.x, to.z - me.z) > 1.5, now);
+        if (dHuman > FAR_LIMIT + 8 && now - st.rescueAt > 6000) { st.rescueAt = now; st.rescueUntil = now + 2500; stopMoving(); bot.chat('/trigger rescue set 1'); return null; }
+      }
+      steerTo(to, { sprint: !!o.target || st.order === 'retreat' || dHuman > 4.5, stopDist: o.target ? 2.2 : 0.9 });
+      return o.target?.ent ?? null;
+    }
     st.stuck.update(me, Math.hypot(spot.x - me.x, spot.z - me.z) > 1.5, now);
     if (shouldRescue({ distToHuman: dHuman, stuckMs: st.stuck.stuckMs(now), sinceRescueMs: now - st.rescueAt })) {
       st.rescueAt = now;
@@ -153,7 +173,11 @@ function startAgent(name) {
     const hu = nearest(humans());
     const now = Date.now();
 
-    if (now >= st.decideAt) {
+    if (st.order) {
+      // the human's order wins over the model until the human says "follow"
+      st.stance = ORDER_STANCE[st.order] ?? st.stance;
+      st.source = 'order';
+    } else if (now >= st.decideAt) {
       st.decideAt = now + 6000;
       const ctx = {
         hp: bot.health ?? 20,
@@ -260,7 +284,18 @@ function startAgent(name) {
     // Track our own gold from the server's gold lines. A run starts everyone with 100.
     const g = new RegExp(`\\[ZG\\] gold p=${name} a=(\\d{1,5})\\b`).exec(msg);
     if (g) st.gold += Number(g[1]);
-    else if (/\[ZG\] round state=start/.test(msg)) { st.gold = 100; st.owned = {}; st.hold = false; }
+    else if (/\[ZG\] round state=start/.test(msg)) { st.gold = 100; st.owned = {}; st.hold = false; st.order = null; }
+    // A squad order: a fixed server line made by the datapack from /trigger order. Only listed orders count.
+    else if ((m = /^\[ZG\] order o=([a-z]+)$/.exec(msg)) && ORDERS.includes(m[1])) {
+      const o = m[1];
+      st.order = o === 'follow' || o === 'come' ? null : o;
+      st.holdPos = o === 'hold' && bot.entity ? bot.entity.position.clone() : null;
+      st.decideAt = 0;
+      st.sayAt[`order_${o}`] = 0;
+      log(`order ${o}`);
+      say(`order_${o}`, 200);
+      return;
+    }
     else if (/Not enough gold/.test(msg)) { st.gold = 0; st.owned = {}; } // our count was off: wait for more kills
     if ((m = /\[ZG\] wave n=(\d+)/.exec(msg))) say(Number(m[1]) === 5 ? 'boss' : 'wave', 1000);
     else if (/\[ZG\] round state=win/.test(msg)) { st.hold = true; say('win', 1500); }

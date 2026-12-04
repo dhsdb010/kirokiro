@@ -5,6 +5,8 @@ execute if score #wave arena matches 1.. run scoreboard players add @a[gamemode=
 execute as @a[tag=downed] run function arena:wave/wake
 scoreboard players add #wave arena 1
 scoreboard players set #delay arena -1
+# the wave clock (wave/tick): after 2 minutes the mobs left glow
+scoreboard players set #wtime arena 0
 # mob count
 scoreboard players operation #to_spawn arena = #wave arena
 execute if score #wave arena matches ..9 run scoreboard players remove #to_spawn arena 1
