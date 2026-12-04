@@ -56,7 +56,7 @@ The main lobby, the AFK zone and arenas 2 to 6 are community builds. They are on
 ## Still to do (needs you)
 | # | Task | Time |
 |---|---|---|
-| 1 | Check each build's licence allows use in a public project (`docs/ASSETS.md`) | 15 min |
+| 1 | ~~Licence check~~ Done: all builds are BuiltByBit Free EULA (use allowed; credit the creator; no relicensing). Still open: the 5 creator names marked "see its BuiltByBit page" in `docs/ASSETS.md` | 10 min |
 | 2 | Play one run in an imported arena (`/trigger pick set 2`, 3, 5 or 6), report odd spawn spots | 15 min |
 | 3 | Record the 3-minute demo (`DEMO.md`), upload to YouTube (public) | 1 to 2 h |
 | 4 | Put the video link in `DEVPOST.md` | 5 min |
