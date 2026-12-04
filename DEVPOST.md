@@ -70,10 +70,37 @@ Letting a model near a server is how prompt injection becomes a takeover. So:
 - The tests found real bugs: a companion that fell off the track floor, a companion that walked off his podium pedestal, normal zombies counted as kills, and a Director boss that would have spawned on the dome roof.
 
 ## How we used Kiro
-- **Specs:** `.kiro/specs/arena/` (requirements, design, tasks) drove the build and match what exists.
-- **Steering:** `.kiro/steering/rules.md` fixes the event format and the safety rules.
-- **Hooks:** `.kiro/hooks/test-on-save.kiro.hook` runs the tests whenever a bridge file is saved.
-- **Kiro Crew:** a long unattended build ran from written task lists. Blockers went into `BLOCKED.md` instead of being guessed at, and audits checked every claim against commits and test output.
+The whole project was built in **Kiro Crew**, Kiro's agent layer with persistent memory, scheduled waits, web search and long-running sessions. More than 30 commits in three days, from the first spec on Dec 1 to the workshop on Dec 3.
+
+**Spec-driven development.** The first commit was the spec, before any code: `.kiro/specs/arena/requirements.md` (requirements in WHEN / IF / THEN / SHALL form), `design.md` and `tasks.md`. Requirements that tests can check were written first. Examples: "the bridge SHALL skip lines it cannot parse and never crash", and "IF the model is slow, fails or replies with anything unparsable, THEN the Director SHALL pick randomly". Each one became a unit test. Later briefs (AFTERFALL v3 and v4) arrived as long feature lists. We cut each into numbered steps with one rule: after each step, run the tests, commit and update the docs. `tasks.md` and `docs/AFTERFALL.md` record what is built and what is not. Compared with vibe coding, the spec kept the agent from inventing scope. When a step could not be done (the Minecraft 26.3 migration), it was written up as blocked with the reason instead of being faked.
+
+**Steering.** `.kiro/steering/rules.md` holds the rules that must never break, so every session starts from them:
+- the exact `[ZG] ...` event line format, the one contract between the datapack, the bridge and the database;
+- the safety rules: the AI picks from fixed lists only, the companions have no RCON, chat is never read, and the one command the bridge builds from game data is checked first;
+- the map rules: every corridor is at least 3 wide, gates never close on a player, and the map is generated code that is never edited by hand.
+
+What helped most was writing each rule so that a test can check it. A rule in prose drifts. A rule with a test fails the build.
+
+**Agent hooks.** `.kiro/hooks/test-on-save.kiro.hook` runs `npm test` whenever a bridge file is saved. The bridge is the security boundary (log parser, RCON, Director), so a change that breaks the chat-spoofing guard or the command allowlist fails at once.
+
+**Kiro Crew in practice.**
+- *Long, unattended work from written task lists.* Phases ran with a retry limit. Anything that needed a human went into `BLOCKED.md` instead of being guessed. `SUMMARY.md` and `STATUS.md` were written at the end of each phase.
+- *Memory across sessions.* The build outlived many context resets. Facts and decisions carried over: the server layout, "never copy code from the older Zombies pack", "push in a separate command". So the agent did not repeat corrected mistakes.
+- *Waiting on real systems.* Live test suites run for 5 minutes on the game server. Kiro Crew's wait tool paused the session while they ran, then read the results. The final run passed all 183 live checks.
+- *Web search* filled gaps, for example the hackathon rules when the rules page would not load for the agent.
+- *Audits.* We asked the agent to check its own claims against commits and test output. It found a real hole that way: any player could type a fake `[ZG] gold` line in chat.
+
+**MCP.** Kiro Crew's memory and wait tools are MCP servers. Without the wait tool, a live test on a remote server would have meant a human checking back by hand. Without memory, a multi-day build would have restarted from zero after every context reset.
+
+**Tests as the agent's eyes.** The agent cannot see Minecraft. So every visual or spatial rule became a test it could run:
+- the maze is perfect and solvable from every team start;
+- every gate is 3 wide and 4 tall;
+- each boss model keeps its proportions (torso at least twice the head, arms to the knees, at most 12 parts, one glow point);
+- a stand-in player bot walks the real server from the lobby to the podium.
+
+These are exhaustive checks over the generated map and models, not property-based tests with random inputs. We did not use PBT, custom agents or Kiro powers in this project.
+
+**Experiments.** We tried moving to Minecraft 26.3, with Paper, ViaVersion and ViaBackwards. The AI companions were kicked, so we documented why and stayed on 1.21.11 (`docs/AFTERFALL.md`, `BLOCKED.md`). We compared ways to build the boss rig (riders vs teleport-follow) and kept the one the tests could verify.
 
 ## Challenges
 - AI players cannot join an online-mode server, so the server runs in offline mode behind a whitelist and listens only on its own address. People reach it through an SSH tunnel.
