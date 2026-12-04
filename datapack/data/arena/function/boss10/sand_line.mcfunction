@@ -1,0 +1,11 @@
+particle minecraft:falling_dust{block_state:"minecraft:sand"} ^ ^0.3 ^2 0.2 0 0.2 0 1
+particle minecraft:falling_dust{block_state:"minecraft:sand"} ^ ^0.3 ^4 0.2 0 0.2 0 1
+particle minecraft:falling_dust{block_state:"minecraft:sand"} ^ ^0.3 ^6 0.2 0 0.2 0 1
+particle minecraft:falling_dust{block_state:"minecraft:sand"} ^ ^0.3 ^8 0.2 0 0.2 0 1
+particle minecraft:falling_dust{block_state:"minecraft:sand"} ^ ^0.3 ^10 0.2 0 0.2 0 1
+particle minecraft:falling_dust{block_state:"minecraft:sand"} ^ ^0.3 ^12 0.2 0 0.2 0 1
+particle minecraft:falling_dust{block_state:"minecraft:sand"} ^ ^0.3 ^14 0.2 0 0.2 0 1
+particle minecraft:falling_dust{block_state:"minecraft:sand"} ^ ^0.3 ^16 0.2 0 0.2 0 1
+particle minecraft:falling_dust{block_state:"minecraft:sand"} ^ ^0.3 ^18 0.2 0 0.2 0 1
+particle minecraft:falling_dust{block_state:"minecraft:sand"} ^ ^0.3 ^20 0.2 0 0.2 0 1
+particle minecraft:falling_dust{block_state:"minecraft:sand"} ^ ^0.3 ^22 0.2 0 0.2 0 1

@@ -118,3 +118,17 @@ test('waves: count 10 -> 128, gear tiers every 13 waves, extra mobs from wave 8 
   assert.match(F('wave/gear'), /netherite_sword\[enchantments=\{sharpness:2,knockback:1\}\]/);
   assert.match(F('wave/gear'), /bow\[enchantments=\{power:5,punch:1\}\]/);
 });
+
+test('arena bosses: 10 kinds, each arena its own length and boss waves', () => {
+  for (let k = 1; k <= 10; k++) assert.ok(F(`boss10/kind_${k}`).length > 0, `kind ${k}`);
+  for (let k = 1; k <= 10; k++) assert.match(F('boss10/tick'), new RegExp(`bs_kind matches ${k} run function arena:boss10/a${k}`));
+  const plan = F('boss10/plan');
+  const ends = { 1: 10, 2: 35, 3: 50, 4: 77 };
+  assert.match(plan, /unless score #arena_sel arena matches 2\.\.6 if score #wave arena matches 10 run scoreboard players set #fin arena 1/);
+  for (const [a, w] of Object.entries(ends).slice(1)) assert.match(plan, new RegExp(`#arena_sel arena matches ${a} if score #wave arena matches ${w} run scoreboard players set #fin arena 1`));
+  assert.match(plan, /matches 5\.\.6 if score #wave arena matches 100 run scoreboard players set #fin arena 1/);
+  assert.match(plan, /matches 2 if score #wave arena matches 14 run scoreboard players set #bk arena 1/);
+  assert.match(plan, /matches 4 if score #wave arena matches 77 run scoreboard players set #bk arena 7/);
+  assert.match(F('wave/next'), /function arena:boss10\/plan/);
+  assert.match(F('boss10/kind_8'), /IsImmuneToZombification:1b/);
+});

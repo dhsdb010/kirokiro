@@ -45,6 +45,8 @@ execute if score #in_match arena matches 2 run function arena:match/gameover_tic
 function arena:rig/tick
 # Boss attack patterns: 5 patterns at random, with combos
 function arena:boss_ai/tick
+# The 10 arena bosses: each one's own ability
+execute as @e[tag=bs_main] at @s run function arena:boss10/tick
 
 # The giant maze, the desert heat, the race in the stadium, and the journal trigger
 execute if score #maze arena matches 1 run function arena:maze/tick

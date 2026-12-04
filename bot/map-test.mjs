@@ -38,7 +38,8 @@ await run('tp Walker 4989.5 200 4997.5');
 await sleep(1500);
 check('stepping on the red carpet joins team red', passed(await run('execute if entity @a[name=Walker,team=red]')));
 
-// 2. press START (the real button)
+// 2. press START (the real button). This test plays the Colosseum (arena 1).
+await run('scoreboard players set #arena_sel arena 1');
 await run('tp Walker 5000.5 200 5014.5 180 0');
 await sleep(1200);
 const btn = walker.blockAt(new Vec3(5000, 202, 5016));
@@ -57,10 +58,10 @@ check('companions joined team red', passed(await run('execute if entity @a[name=
 await sleep(6000);
 const zombies = await run('execute if entity @e[type=zombie,tag=arena_mob]');
 check('wave 1 zombies exist', passed(zombies), zombies.slice(0, 40));
-const inPens = ['x=5190,y=195,z=4950,dx=20,dy=15,dz=20', 'x=5240,y=195,z=4990,dx=20,dy=15,dz=20', 'x=5190,y=195,z=5030,dx=20,dy=15,dz=20', 'x=5140,y=195,z=4990,dx=20,dy=15,dz=20'];
-let around = 0;
-for (const s of inPens) if (passed(await run(`execute if entity @e[type=zombie,tag=arena_mob,${s}]`))) around++;
-check('zombies spawned at the wave pens', around >= 1, `${around} of 4 pens have zombies`);
+// wave mobs appear at once, each at one of 16 colosseum spawn spots (12 on the floor, 4 pens)
+const spots = Number(/Count: (\d+)/.exec(await run('execute if entity @e[type=minecraft:marker,tag=wave_pt]'))?.[1] ?? 0);
+const mobs = Number(/Count: (\d+)/.exec(await run('execute if entity @e[tag=arena_mob,x=5140,y=190,z=4950,dx=120,dy=30,dz=100]'))?.[1] ?? 0);
+check('wave 1: 10 mobs inside the colosseum, from 16 spawn spots', spots === 16 && mobs >= 8, `${mobs} mobs, ${spots} spots`);
 const wave = await score('#wave');
 check('wave counter is 1', wave === 1, `#wave=${wave}`);
 

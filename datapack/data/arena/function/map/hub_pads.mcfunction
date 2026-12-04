@@ -34,7 +34,7 @@ fill 104 79 98 106 81 98 minecraft:purple_concrete
 setblock 105 80 97 minecraft:polished_blackstone_button[face=wall,facing=north]
 summon text_display 105.5 81.4 97.4 {Tags:["hub_sign"],text:{text:"CHASE"},billboard:"fixed",Rotation:[180f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.8f,0.8f,0.8f]}}
 setblock 91 79 97 minecraft:smithing_table
-summon text_display 98.5 83.4 97.4 {Tags:["hub_sign"],text:{text:"AFTERFALL\nteam carpet, then START\npick the arena: /trigger pick set 1..6\n1 Colosseum 2 Shrine 3 Versatile 4 Cave 5 Winter 6 PvP\nworkshop: hold a sword, PREVIEW then ENHANCE\nloadout: /trigger loadout set 1..3 (Echoes)   AFK: /trigger go set 2"},billboard:"fixed",Rotation:[180f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.75f,0.75f,0.75f]}}
+summon text_display 98.5 83.4 97.4 {Tags:["hub_sign"],text:{text:"AFTERFALL\nteam carpet, then START\npick the arena: /trigger pick set 1..6\n1 Colosseum (10 waves) 2 Shrine (35) 3 Versatile (50)\n4 Cave (77) 5 Winter, 6 PvP (ULTIMATE: 100 waves, 10 bosses)\nworkshop: hold a sword, PREVIEW then ENHANCE\nloadout: /trigger loadout set 1..3 (Echoes)   AFK: /trigger go set 2"},billboard:"fixed",Rotation:[180f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.75f,0.75f,0.75f]}}
 setblock 88 83 98 minecraft:shroomlight
 setblock 98 83 98 minecraft:shroomlight
 setblock 108 83 98 minecraft:shroomlight

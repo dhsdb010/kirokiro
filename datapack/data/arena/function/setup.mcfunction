@@ -58,10 +58,9 @@ scoreboard players display name coins hud_yellow {"text":"Coins","color":"yellow
 
 # #state: 0 = stopped, 1 = running      #wave: current wave      #delay: ticks before next wave
 # #gtier: wave mob gear tier 0..7       #deaths: team deaths this round
-# #boss_wave: the wave of the final boss (default 100; set it lower for a short run). Lose: every human downed
+# Lose: the whole team downed at once. Bosses and the last wave depend on the arena (boss10/plan).
 # #boss_up: 1 once the final boss has spawned
 scoreboard players set #two arena 2
-execute unless score #boss_wave arena matches 1.. run scoreboard players set #boss_wave arena 100
 scoreboard players set #six arena 6
 scoreboard players set #nine arena 9
 # Creepers, ghasts and the like never break the maps
@@ -164,5 +163,9 @@ scoreboard objectives add bs_t dummy
 scoreboard objectives add bs_combo dummy
 scoreboard objectives add bs_last dummy
 scoreboard objectives add bs_id dummy
+# the 10 arena bosses (boss10): kind, own clock, Ironclad armor timer
+scoreboard objectives add bs_kind dummy
+scoreboard objectives add bk_t dummy
+scoreboard objectives add bk_arm dummy
 # Fails with "already exists" on a reload. That is fine.
 bossbar add arena:boss {"text":"Rotgut the Gravedigger","color":"red"}

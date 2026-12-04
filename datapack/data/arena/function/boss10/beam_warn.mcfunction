@@ -1,0 +1,15 @@
+particle minecraft:bubble ^ ^ ^1 0.1 0.1 0.1 0 1
+particle minecraft:bubble ^ ^ ^3 0.1 0.1 0.1 0 1
+particle minecraft:bubble ^ ^ ^5 0.1 0.1 0.1 0 1
+particle minecraft:bubble ^ ^ ^7 0.1 0.1 0.1 0 1
+particle minecraft:bubble ^ ^ ^9 0.1 0.1 0.1 0 1
+particle minecraft:bubble ^ ^ ^11 0.1 0.1 0.1 0 1
+particle minecraft:bubble ^ ^ ^13 0.1 0.1 0.1 0 1
+particle minecraft:bubble ^ ^ ^15 0.1 0.1 0.1 0 1
+particle minecraft:bubble ^ ^ ^17 0.1 0.1 0.1 0 1
+particle minecraft:bubble ^ ^ ^19 0.1 0.1 0.1 0 1
+particle minecraft:bubble ^ ^ ^21 0.1 0.1 0.1 0 1
+particle minecraft:bubble ^ ^ ^23 0.1 0.1 0.1 0 1
+particle minecraft:bubble ^ ^ ^25 0.1 0.1 0.1 0 1
+particle minecraft:bubble ^ ^ ^27 0.1 0.1 0.1 0 1
+particle minecraft:bubble ^ ^ ^29 0.1 0.1 0.1 0 1

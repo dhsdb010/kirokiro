@@ -50,8 +50,5 @@ execute as @a run function arena:player/supply
 function arena:wave/spawn_loop
 execute as @e[tag=arena_new] at @s run function arena:wave/dress
 tag @e[tag=arena_new] remove arena_new
-# bosses: Crusher joins every 10th wave, the final boss comes on #boss_wave
-execute if score #wave arena = #boss_wave arena run function arena:boss/final
-scoreboard players operation #w10 arena = #wave arena
-scoreboard players operation #w10 arena %= #ten arena
-execute if score #w10 arena matches 0 unless score #wave arena = #boss_wave arena run function arena:boss/spawn
+# the boss of this wave, if any (by arena: boss10/plan)
+function arena:boss10/plan

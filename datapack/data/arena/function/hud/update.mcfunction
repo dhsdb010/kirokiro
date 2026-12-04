@@ -2,8 +2,8 @@
 scoreboard players operation Wave arena_hud = #wave arena
 scoreboard players operation Zombies arena_hud = #left arena
 scoreboard players operation Deaths arena_hud = #deaths arena
-execute if entity @e[type=zombie,tag=arena_final] store result score BossHP arena_hud run data get entity @e[type=zombie,tag=arena_final,limit=1] Health
-execute unless entity @e[type=zombie,tag=arena_final] run scoreboard players reset BossHP arena_hud
+execute if entity @e[tag=bs_main] store result score BossHP arena_hud run data get entity @e[tag=bs_main,limit=1] Health
+execute unless entity @e[tag=bs_main] run scoreboard players reset BossHP arena_hud
 # Team sidebars: kills and coins add up the humans on the team (one human per team: your own numbers)
 scoreboard players operation wave hud_red = #wave arena
 scoreboard players operation left hud_red = #left arena

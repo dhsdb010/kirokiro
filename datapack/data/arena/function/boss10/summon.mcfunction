@@ -1,0 +1,10 @@
+execute if score #bk arena matches 1 run function arena:boss10/kind_1
+execute if score #bk arena matches 2 run function arena:boss10/kind_2
+execute if score #bk arena matches 3 run function arena:boss10/kind_3
+execute if score #bk arena matches 4 run function arena:boss10/kind_4
+execute if score #bk arena matches 5 run function arena:boss10/kind_5
+execute if score #bk arena matches 6 run function arena:boss10/kind_6
+execute if score #bk arena matches 7 run function arena:boss10/kind_7
+execute if score #bk arena matches 8 run function arena:boss10/kind_8
+execute if score #bk arena matches 9 run function arena:boss10/kind_9
+execute if score #bk arena matches 10 run function arena:boss10/kind_10

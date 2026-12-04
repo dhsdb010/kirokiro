@@ -6,4 +6,4 @@ execute as @e[type=minecraft:zombie,tag=rig_core] at @s run function arena:boss_
 # thrown orbs fly on their own, even after the boss died
 execute as @e[type=minecraft:block_display,tag=bs_ball] at @s run function arena:boss_ai/orb_fly
 # eruption warnings that outlive their boss are cleaned up
-execute as @e[type=minecraft:marker,tag=bs_mark] unless entity @e[type=minecraft:zombie,tag=rig_core] run kill @s
+execute as @e[type=minecraft:marker,tag=bs_mark] unless entity @e[tag=arena_boss] run kill @s

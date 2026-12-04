@@ -1,0 +1,3 @@
+# Boss 10: The Heart of the Breach (ravager, 340 HP, armor 12, damage 12, speed 0.25). Summoned at the executor's spot.
+summon minecraft:ravager ~ ~ ~ {Tags:["arena_mob","arena_boss","bs_main","bs_new"],PersistenceRequired:1b,CustomNameVisible:1b,CustomName:{text:"The Heart of the Breach",color:"dark_purple",bold:true},Health:340f,attributes:[{id:"minecraft:max_health",base:340},{id:"minecraft:armor",base:12},{id:"minecraft:attack_damage",base:12},{id:"minecraft:movement_speed",base:0.25},{id:"minecraft:follow_range",base:80},{id:"minecraft:knockback_resistance",base:0.6}]}
+scoreboard players set @e[tag=bs_main,tag=bs_new] bs_kind 10

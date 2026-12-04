@@ -808,7 +808,7 @@ function hubPads() {
     sign(o, B[k] + 0.5, y + 2.4, bz + 0.4, 180, label, 0.8, 'hub_sign');
   }
   o.set((B.preview + B.enhance) / 2 | 0, y, bz, 'minecraft:smithing_table');
-  sign(o, 98.5, y + 4.4, bz + 0.4, 180, 'AFTERFALL\nteam carpet, then START\npick the arena: /trigger pick set 1..6\n1 Colosseum 2 Shrine 3 Versatile 4 Cave 5 Winter 6 PvP\nworkshop: hold a sword, PREVIEW then ENHANCE\nloadout: /trigger loadout set 1..3 (Echoes)   AFK: /trigger go set 2', 0.75, 'hub_sign');
+  sign(o, 98.5, y + 4.4, bz + 0.4, 180, 'AFTERFALL\nteam carpet, then START\npick the arena: /trigger pick set 1..6\n1 Colosseum (10 waves) 2 Shrine (35) 3 Versatile (50)\n4 Cave (77) 5 Winter, 6 PvP (ULTIMATE: 100 waves, 10 bosses)\nworkshop: hold a sword, PREVIEW then ENHANCE\nloadout: /trigger loadout set 1..3 (Echoes)   AFK: /trigger go set 2', 0.75, 'hub_sign');
   // lights so the strip is bright at night (no mobs: the hub is a safe zone)
   for (const x of [88, 98, 108]) o.set(x, y + 4, pz, 'minecraft:shroomlight');
   return o;

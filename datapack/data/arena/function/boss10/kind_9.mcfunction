@@ -1,0 +1,3 @@
+# Boss 9: The Hollow Knight (wither_skeleton, 280 HP, armor 10, damage 10, speed 0.28). Summoned at the executor's spot.
+summon minecraft:wither_skeleton ~ ~ ~ {Tags:["arena_mob","arena_boss","bs_main","bs_new"],PersistenceRequired:1b,CustomNameVisible:1b,CustomName:{text:"The Hollow Knight",color:"dark_gray",bold:true},Health:280f,attributes:[{id:"minecraft:max_health",base:280},{id:"minecraft:armor",base:10},{id:"minecraft:attack_damage",base:10},{id:"minecraft:movement_speed",base:0.28},{id:"minecraft:follow_range",base:80},{id:"minecraft:knockback_resistance",base:0.6}]}
+scoreboard players set @e[tag=bs_main,tag=bs_new] bs_kind 9

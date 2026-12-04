@@ -8,3 +8,5 @@ title @a subtitle {"text":"Rotgut calls for help"}
 playsound minecraft:entity.wither.spawn master @a ~ ~ ~ 1 1
 scoreboard players set #to_spawn arena 3
 function arena:wave/spawn_loop
+execute as @e[tag=arena_new] at @s run function arena:wave/dress
+tag @e[tag=arena_new] remove arena_new
