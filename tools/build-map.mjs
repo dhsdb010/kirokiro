@@ -226,6 +226,21 @@ function lobby() {
   o.fill(cx - C, F + 8, cz + C, cx + C, F + 8, cz + C, 'minecraft:quartz_slab');
   o.fill(cx - C, F + 8, cz - C, cx - C, F + 8, cz + C, 'minecraft:quartz_slab');
   o.fill(cx + C, F + 8, cz - C, cx + C, F + 8, cz + C, 'minecraft:quartz_slab');
+  // warm light: shroomlight column caps, soul lanterns hanging from the beam, lanterns on the wall top,
+  // and every other floor light a shroomlight
+  for (const [dx, dz] of cols) o.set(cx + dx, F + 7, cz + dz, 'minecraft:shroomlight');
+  const isCol = (dx, dz) => cols.some(([a, b]) => a === dx && b === dz);
+  for (let d = -C + 2; d <= C - 2; d += 4) {
+    for (const [dx, dz] of [[d, -C], [d, C], [-C, d], [C, d]]) if (!isCol(dx, dz)) o.set(cx + dx, F + 7, cz + dz, 'minecraft:soul_lantern[hanging=true]');
+  }
+  for (let k = 0, d = -R + 2; d <= R - 2; k++, d += 5) {
+    const l = k % 2 === 0 ? 'minecraft:lantern' : 'minecraft:soul_lantern';
+    o.set(cx + d, F + 3, z0, l);
+    o.set(cx + d, F + 3, z1, l);
+    o.set(x0, F + 3, cz + d, l);
+    if (Math.abs(d) > 5) o.set(x1, F + 3, cz + d, l); // not on top of the portal
+  }
+  for (let x = cx - 12; x <= cx + 12; x += 6) for (let z = cz - 12; z <= cz + 12; z += 6) o.set(x, F - 1, z, 'minecraft:shroomlight');
   // spawn pad (LOBBY_SPAWN): gold for the player, lapis on each side for the two companions
   for (const [dx, block] of [[0, 'minecraft:gold_block'], [-3, 'minecraft:lapis_block'], [3, 'minecraft:lapis_block']]) {
     o.fill(cx + dx - 1, F - 1, cz - 15, cx + dx + 1, F - 1, cz - 13, 'minecraft:smooth_quartz');
