@@ -75,13 +75,14 @@ function ingest(line: string) {
 let rcon: Rcon | null = null;
 async function connectRcon() {
   if (!process.env.RCON_PASSWORD) return;
+  // Kept even if the first login fails: every command logs in again when the connection is gone
+  // (the Minecraft server restarted, or was not up yet).
+  rcon = new Rcon(process.env.RCON_HOST ?? '127.0.0.1', Number(process.env.RCON_PORT ?? 25575), process.env.RCON_PASSWORD);
   try {
-    rcon = new Rcon(process.env.RCON_HOST ?? '127.0.0.1', Number(process.env.RCON_PORT ?? 25575), process.env.RCON_PASSWORD);
     await rcon.connect();
     console.log('RCON connected');
   } catch (err) {
-    console.error('RCON unavailable:', (err as Error).message);
-    rcon = null;
+    console.error('RCON not up yet, will retry on the next command:', (err as Error).message);
   }
 }
 

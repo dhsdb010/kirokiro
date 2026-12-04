@@ -3,7 +3,10 @@ import net from 'node:net';
 
 export function startFakeRcon(password: string, port: number) {
   const commands: string[] = [];
+  const socks = new Set<net.Socket>();
   const server = net.createServer((sock) => {
+    socks.add(sock);
+    sock.on('close', () => socks.delete(sock));
     let buf = Buffer.alloc(0);
     sock.on('data', (d) => {
       buf = Buffer.concat([buf, d]);
@@ -31,7 +34,9 @@ export function startFakeRcon(password: string, port: number) {
       }
     });
   });
-  return new Promise<{ commands: string[]; close: () => void }>((res) =>
-    server.listen(port, '127.0.0.1', () => res({ commands, close: () => server.close() })),
+  // kick(): drop every open connection, like a Minecraft server restart does
+  const kick = () => { for (const s of socks) s.destroy(); };
+  return new Promise<{ commands: string[]; close: () => void; kick: () => void }>((res) =>
+    server.listen(port, '127.0.0.1', () => res({ commands, kick, close: () => { kick(); server.close(); } })),
   );
 }

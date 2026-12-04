@@ -23,3 +23,27 @@ test('rcon: wrong password is refused', async () => {
   r.close();
   fake.close();
 });
+
+test('rcon: after the server drops the connection (a restart), the next command logs in again', async () => {
+  const fake = await startFakeRcon('pw', 25903);
+  const r = new Rcon('127.0.0.1', 25903, 'pw');
+  await r.connect();
+  await r.command('say one');
+  fake.kick();
+  await new Promise((res) => setTimeout(res, 100));
+  assert.equal(r.connected, false);
+  assert.equal(await r.command('say two'), 'ok');
+  assert.equal(r.connected, true);
+  assert.deepEqual(fake.commands, ['say one', 'say two']);
+  r.close();
+  fake.close();
+});
+
+test('rcon: a command while the server is down fails without crashing, and works once it is back', async () => {
+  const r = new Rcon('127.0.0.1', 25904, 'pw');
+  await assert.rejects(() => r.command('say early'));
+  const fake = await startFakeRcon('pw', 25904);
+  assert.equal(await r.command('say later'), 'ok');
+  r.close();
+  fake.close();
+});

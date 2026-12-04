@@ -48,8 +48,8 @@ The main lobby, the AFK zone and arenas 2 to 6 are community builds. They are on
 ## Evidence
 | Check | Result |
 |---|---|
-| Unit tests (`npm test`) | 116 / 116 |
-| Live suites, last full run (before the playtest changes) | 183 / 183 |
+| Unit tests (`npm test`) | 118 / 118 |
+| Live suites, full run Thu 7 pm, after all playtest changes and the imported maps | **183 / 183** |
 | Live: travel to every place, companion follows | passed (bot) |
 | Live: Cave run, zombies and Crusher on the floor, reset | passed (bot) |
 
@@ -63,8 +63,9 @@ The main lobby, the AFK zone and arenas 2 to 6 are community builds. They are on
 | 5 | Fill in the Devpost form (category Frankenstein), submit by noon PT Fri | 30 min |
 | 6 | Stop the companions when done | 1 min |
 
-## Still to do (me, when you stop playing)
-- Run all 8 live suites again. The lobby moved and several systems changed since the last full run. The suites move every player, so they wait until nobody is online.
+## Fixed by the live run
+- The bridge lost its RCON link when the Minecraft server restarted, so Echo restore, the Director and votes stopped reaching the game. It now logs in again by itself (two new unit tests).
+- The map test still stepped on the old red carpet spot.
 
 ## Not tested
 - A run in arenas 2, 3, 5 and 6.

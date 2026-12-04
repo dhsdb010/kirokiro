@@ -16,6 +16,7 @@ export class Rcon {
   private pending: Buffer = Buffer.alloc(0);
   private waiters = new Map<number, (ok: boolean, body: string) => void>();
   private nextId = 1;
+  private connecting: Promise<void> | null = null;
 
   private host: string;
   private port: number;
@@ -27,16 +28,39 @@ export class Rcon {
     this.password = password;
   }
 
-  async connect(): Promise<void> {
-    this.sock = net.createConnection({ host: this.host, port: this.port });
-    this.sock.on('data', (d) => this.onData(d));
-    this.sock.on('close', () => (this.sock = null));
-    await new Promise<void>((res, rej) => {
-      this.sock!.once('connect', () => res());
-      this.sock!.once('error', rej);
+  get connected(): boolean {
+    return this.sock !== null;
+  }
+
+  // Connect and log in. Safe to call again after the server went away (a Minecraft restart closes the socket).
+  connect(): Promise<void> {
+    if (!this.connecting) this.connecting = this.open().finally(() => (this.connecting = null));
+    return this.connecting;
+  }
+
+  private async open(): Promise<void> {
+    const sock = net.createConnection({ host: this.host, port: this.port });
+    this.sock = sock;
+    this.pending = Buffer.alloc(0);
+    sock.on('data', (d) => this.onData(d));
+    sock.on('error', () => {}); // a 'close' always follows; without a listener an error would crash the bridge
+    sock.on('close', () => {
+      if (this.sock === sock) this.sock = null;
+      for (const w of this.waiters.values()) w(false, '');
+      this.waiters.clear();
     });
-    const ok = await this.send(3, this.password);
-    if (!ok.ok) throw new Error('RCON auth failed');
+    try {
+      await new Promise<void>((res, rej) => {
+        sock.once('connect', () => res());
+        sock.once('error', rej);
+      });
+      const ok = await this.send(3, this.password);
+      if (!ok.ok) throw new Error('RCON auth failed');
+    } catch (err) {
+      sock.destroy();
+      if (this.sock === sock) this.sock = null;
+      throw err;
+    }
   }
 
   private onData(d: Buffer) {
@@ -72,6 +96,7 @@ export class Rcon {
   }
 
   async command(cmd: string): Promise<string> {
+    if (!this.sock) await this.connect(); // the server restarted: log in again, then send
     const r = await this.send(2, cmd);
     return r.body;
   }

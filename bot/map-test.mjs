@@ -32,7 +32,7 @@ await sleep(2500);
 check('companions are online', passed(await run('execute if entity @a[name=Mira]')) && passed(await run('execute if entity @a[name=Brannock]')));
 
 // 1. step on the red carpet: Walker joins team red
-await run('tp Walker 4982.5 200 4998.5');
+await run('tp Walker 4989.5 200 4997.5');
 await sleep(1500);
 check('stepping on the red carpet joins team red', passed(await run('execute if entity @a[name=Walker,team=red]')));
 
