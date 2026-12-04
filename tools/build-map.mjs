@@ -276,6 +276,7 @@ function lobby() {
   const button = (x) => o.set(x, F + 2, bz, 'minecraft:polished_blackstone_button[face=wall,facing=north]');
   const B = LOBBY_BUTTONS;
   panel(B.start, 2, 'lime', 'START\npress or walk\ninto the portal', 0.9); button(B.start);
+  sign(o, B.start + 0.5, F + 6.2, bz + 0.4, 180, 'PICK THE ARENA: /trigger pick set 1..6\n1 Colosseum  2 Shrine  3 Versatile\n4 Cave  5 Winter  6 PvP\nTravel: /trigger go set 1 main lobby, 2 AFK', 0.8);
   panel(B.maze, 2, 'orange', 'MAZE\nfind 3 keys', 0.9); button(B.maze);
   panel(B.race, 2, 'cyan', 'RACE\nteam race', 0.9); button(B.race);
   panel(B.chase, 2, 'purple', 'CHASE\ncarry the relic', 0.9); button(B.chase);

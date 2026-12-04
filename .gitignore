@@ -12,3 +12,9 @@ spacetimedb/dist/
 id_rsa*
 id_ed25519*
 ssh/
+
+# third-party map builds: server only, never in this repo (docs/ASSETS.md)
+datapack/data/arena/structure/
+*.schem
+*.schematic
+*.litematic

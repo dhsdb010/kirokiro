@@ -256,6 +256,7 @@ summon text_display 4983.6 203.5 5008.5 {Tags:["arena_sign"],text:{text:"LOADOUT
 fill 4998 201 5017 5002 204 5017 minecraft:lime_concrete
 summon text_display 5000.5 203.7 5016.4 {Tags:["arena_sign"],text:{text:"START\npress or walk\ninto the portal"},billboard:"fixed",Rotation:[180f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.9f,0.9f,0.9f]}}
 setblock 5000 202 5016 minecraft:polished_blackstone_button[face=wall,facing=north]
+summon text_display 5000.5 206.2 5016.4 {Tags:["arena_sign"],text:{text:"PICK THE ARENA: /trigger pick set 1..6\n1 Colosseum  2 Shrine  3 Versatile\n4 Cave  5 Winter  6 PvP\nTravel: /trigger go set 1 main lobby, 2 AFK"},billboard:"fixed",Rotation:[180f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.8f,0.8f,0.8f]}}
 fill 4992 201 5017 4996 204 5017 minecraft:orange_concrete
 summon text_display 4994.5 203.7 5016.4 {Tags:["arena_sign"],text:{text:"MAZE\nfind 3 keys"},billboard:"fixed",Rotation:[180f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.9f,0.9f,0.9f]}}
 setblock 4994 202 5016 minecraft:polished_blackstone_button[face=wall,facing=north]

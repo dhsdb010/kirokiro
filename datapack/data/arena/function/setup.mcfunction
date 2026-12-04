@@ -105,7 +105,10 @@ execute unless score #race_t arena matches 0.. run scoreboard players set #race_
 execute unless score #race_place arena matches 0.. run scoreboard players set #race_place arena 0
 scoreboard players set #twenty arena 20
 execute unless score #in_match arena matches 0..2 run scoreboard players set #in_match arena 0
-execute unless score #map arena matches 0..1 run scoreboard players set #map arena 0
+execute unless score #map arena matches 0..2 run scoreboard players set #map arena 0
+# Arena picked in the game lobby (/trigger pick set 1..6). 1 = the colosseum. #map 2 = an imported arena
+scoreboard objectives add pick trigger
+execute unless score #arena_sel arena matches 1..6 run scoreboard players set #arena_sel arena 1
 execute unless score #lobby_cd arena matches -1.. run scoreboard players set #lobby_cd arena -1
 execute unless score #won arena matches 0..1 run scoreboard players set #won arena 0
 execute unless score #gate arena matches 0.. run scoreboard players set #gate arena 0
@@ -145,5 +148,8 @@ scoreboard objectives add loadout trigger
 # Lobby workshop buttons: pressed now / last tick (a button stays powered 1 s; act on the press only)
 execute unless score #wsb1p arena matches 0..1 run scoreboard players set #wsb1p arena 0
 execute unless score #wsb2p arena matches 0..1 run scoreboard players set #wsb2p arena 0
+# Travel (/trigger go set 1..8) and a join counter: a human who joins starts in the main lobby
+scoreboard objectives add go trigger
+scoreboard objectives add af_left minecraft.custom:minecraft.leave_game
 # Fails with "already exists" on a reload. That is fine.
 bossbar add arena:boss {"text":"Rotgut the Gravedigger","color":"red"}

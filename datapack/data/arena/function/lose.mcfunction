@@ -1,6 +1,6 @@
 # The team died too many times. The run is lost.
 scoreboard players set #won arena 0
-execute if score #map arena matches 1 run schedule function arena:match/finish 100t
+execute if score #map arena matches 1..2 run schedule function arena:match/finish 100t
 say [ZG] round state=lose
 scoreboard players set #state arena 0
 scoreboard players set #boss_up arena 0

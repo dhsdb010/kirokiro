@@ -59,6 +59,16 @@ scoreboard players enable @a[tag=!companion] loadout
 execute as @a[tag=!companion,scores={enhance=1..}] run function arena:workshop/handle
 execute as @a[tag=!companion,scores={loadout=1..}] run function arena:loadout/handle
 
+# Travel menu, and joining: a human who joins (first time, or after leaving) while no run is on starts in the main lobby
+scoreboard players enable @a[tag=!companion] go
+scoreboard players enable @a[tag=!companion] pick
+execute as @a[tag=!companion,scores={pick=1..}] run function arena:world/pick
+execute as @a[tag=!companion,scores={go=1..}] run function arena:world/go
+execute if score #in_match arena matches 0 as @a[tag=!companion,tag=!af_seen] run function arena:world/to_hub
+tag @a[tag=!companion] add af_seen
+execute if score #in_match arena matches 0 as @a[tag=!companion,scores={af_left=1..}] run function arena:world/to_hub
+scoreboard players set @a[scores={af_left=1..}] af_left 0
+
 # Wave logic runs only while a round is active
 execute if score #state arena matches 1 run function arena:wave/tick
 execute if score #state arena matches 1 run function arena:hud/update

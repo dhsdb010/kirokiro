@@ -4,7 +4,7 @@ scoreboard players add @a[gamemode=!spectator] arena_waves 1
 execute as @a[tag=!companion] run function arena:story/document
 execute as @a[tag=!companion] run function arena:echo/add {a:10,why:"victory"}
 execute as @a[tag=!companion] run function arena:loot/mutagen {n:2}
-execute if score #map arena matches 1 run schedule function arena:match/finish 100t
+execute if score #map arena matches 1..2 run schedule function arena:match/finish 100t
 execute if score #map arena matches 0 run schedule function arena:story/ending 120t
 say [ZG] round state=win
 scoreboard players set #state arena 0

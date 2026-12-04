@@ -10,7 +10,10 @@ execute if entity @a[tag=!companion,team=red] run team join red @a[tag=companion
 execute if entity @a[tag=!companion,team=blue] run team join blue @a[tag=companion]
 execute if entity @a[tag=!companion,team=green] run team join green @a[tag=companion]
 execute if entity @a[tag=!companion,team=yellow] run team join yellow @a[tag=companion]
-function arena:map/place
+# The arena picked in the lobby: 1 the colosseum (wave pens), 2..6 an imported arena (#map 2)
+execute if score #arena_sel arena matches 2.. run scoreboard players set #map arena 2
+execute if score #map arena matches 1 run function arena:map/place
+execute if score #map arena matches 2 run function arena:world/arena_place
 time set day
 function arena:start
 tellraw @a {"text":"The portal opens. Survive 5 waves and kill the final boss.","color":"gold"}
