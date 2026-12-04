@@ -4,11 +4,16 @@ function arena:rig/breeze_tyrant/enrage
 function arena:rig/brute_king/enrage
 function arena:rig/crusher/enrage
 function arena:rig/ember_choir/enrage
+function arena:rig/hex_witch/enrage
 function arena:rig/hollow_knight/enrage
 function arena:rig/ironclad/enrage
+function arena:rig/lich_lord/enrage
+function arena:rig/nine_tail/enrage
 function arena:rig/overseer/enrage
 function arena:rig/pale_matron/enrage
+function arena:rig/quill_beast/enrage
 function arena:rig/rotgut/enrage
+function arena:rig/sand_colossus/enrage
 function arena:rig/sandcaller/enrage
 function arena:rig/tide_jelly/enrage
 function arena:rig/tidebreaker/enrage

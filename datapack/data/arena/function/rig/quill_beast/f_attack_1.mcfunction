@@ -1,0 +1,17 @@
+# attack, keyframe 1: at tick 9, over 3 ticks
+data merge entity @e[type=minecraft:item_display,tag=rig_p_body,tag=rig_of_quill_beast,limit=1] {start_interpolation:0,interpolation_duration:3,transformation:{translation:[0f,1.6875f,0f],left_rotation:[0.0698f,0f,0f,0.9976f],scale:[1.5f,1.5f,1.5f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @e[type=minecraft:item_display,tag=rig_p_spines_f,tag=rig_of_quill_beast,limit=1] {start_interpolation:0,interpolation_duration:3,transformation:{translation:[0f,2.6972f,0.8993f],left_rotation:[-0.1908f,0f,0f,0.9816f],scale:[1.65f,1.65f,1.65f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @e[type=minecraft:item_display,tag=rig_p_spines_b,tag=rig_of_quill_beast,limit=1] {start_interpolation:0,interpolation_duration:3,transformation:{translation:[0f,2.9059f,-0.5861f],left_rotation:[-0.225f,0f,0f,0.9744f],scale:[1.65f,1.65f,1.65f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @e[type=minecraft:item_display,tag=rig_p_head,tag=rig_of_quill_beast,limit=1] {start_interpolation:0,interpolation_duration:3,transformation:{translation:[0f,1.7196f,2.466f],left_rotation:[0.3746f,0f,0f,0.9272f],scale:[1.5f,1.5f,1.5f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @e[type=minecraft:item_display,tag=rig_p_core,tag=rig_of_quill_beast,limit=1] {start_interpolation:0,interpolation_duration:3,transformation:{translation:[0f,1.7196f,2.466f],left_rotation:[0.3746f,0f,0f,0.9272f],scale:[1.5f,1.5f,1.5f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @e[type=minecraft:item_display,tag=rig_p_tail,tag=rig_of_quill_beast,limit=1] {start_interpolation:0,interpolation_duration:3,transformation:{translation:[0f,1.7106f,-1.5115f],left_rotation:[0.1564f,0f,0f,0.9877f],scale:[1.5f,1.5f,1.5f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @e[type=minecraft:item_display,tag=rig_p_leg_fl,tag=rig_of_quill_beast,limit=1] {start_interpolation:0,interpolation_duration:3,transformation:{translation:[0.9375f,0.8956f,1.5928f],left_rotation:[0.0698f,0f,0f,0.9976f],scale:[1.5f,1.5f,1.5f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @e[type=minecraft:item_display,tag=rig_p_leg_fr,tag=rig_of_quill_beast,limit=1] {start_interpolation:0,interpolation_duration:3,transformation:{translation:[-0.9375f,0.8956f,1.5928f],left_rotation:[0.0698f,0f,0f,0.9976f],scale:[1.5f,1.5f,1.5f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @e[type=minecraft:item_display,tag=rig_p_leg_bl,tag=rig_of_quill_beast,limit=1] {start_interpolation:0,interpolation_duration:3,transformation:{translation:[0.9375f,1.2349f,-0.821f],left_rotation:[0.0698f,0f,0f,0.9976f],scale:[1.5f,1.5f,1.5f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @e[type=minecraft:item_display,tag=rig_p_leg_br,tag=rig_of_quill_beast,limit=1] {start_interpolation:0,interpolation_duration:3,transformation:{translation:[-0.9375f,1.2349f,-0.821f],left_rotation:[0.0698f,0f,0f,0.9976f],scale:[1.5f,1.5f,1.5f],right_rotation:[0f,1f,0f,0f]}}
+playsound minecraft:entity.armadillo.brush hostile @a ~ ~ ~ 1.8 0.5
+playsound minecraft:entity.ravager.attack hostile @a ~ ~ ~ 1.4 0.8
+particle minecraft:crit ^ ^0.6 ^3 0.8 0.3 0.8 0.2 30
+# the hit: everyone within 4.5 blocks of a point 3 blocks ahead takes 10 (splash, with knockback from the boss)
+execute positioned ^ ^ ^3 as @a[gamemode=!spectator,distance=..4.5] run damage @s 10 minecraft:mob_attack by @e[tag=rig_core,tag=rig_quill_beast,sort=nearest,limit=1]
+particle minecraft:sweep_attack ^ ^1 ^3 2.25 0.2 2.25 0 8

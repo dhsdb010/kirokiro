@@ -3,4 +3,7 @@ summon minecraft:camel_husk ~ ~ ~ {Tags:["arena_mob","bs_mount","bs_new"],Persis
 scoreboard players set @e[tag=bs_main,tag=bs_new] bs_kind 3
 # its own 3D model (tools/rigs/sandcaller.mjs), and a body big enough for the model (shots hit the real body)
 attribute @e[tag=bs_main,tag=bs_new,limit=1] minecraft:scale base set 1.6
-execute as @e[tag=bs_main,tag=bs_new,limit=1] at @s run function arena:rig/sandcaller/attach
+# two looks, one picked per spawn: tools/rigs/sandcaller.mjs or tools/rigs/sand_colossus.mjs
+execute store result score #look arena run random value 0..1
+execute if score #look arena matches 0 as @e[tag=bs_main,tag=bs_new,limit=1] at @s run function arena:rig/sandcaller/attach
+execute if score #look arena matches 1 as @e[tag=bs_main,tag=bs_new,limit=1] at @s run function arena:rig/sand_colossus/attach

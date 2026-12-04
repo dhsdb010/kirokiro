@@ -17,8 +17,8 @@ const arms = (r) => Object.keys(r.parts).filter((p) => p.startsWith('arm') && !r
 const sideVolume = (r, b, arm) => Object.keys(r.parts).filter((p) => p === arm || isChildOf(r, p, arm)).reduce((n, p) => n + b[p].vol, 0);
 function isChildOf(r, p, anc) { for (let q = r.parts[p].parent; q; q = r.parts[q].parent) if (q === anc) return true; return false; }
 
-test('fourteen boss models on one rig: Crusher, Rotgut, the Overseer and the 8 arena bosses', () => {
-  assert.deepEqual(rigs.map((r) => r.name).sort(), ['breach_beast', 'breeze_tyrant', 'brute_king', 'crusher', 'ember_choir', 'hollow_knight', 'ironclad', 'overseer', 'pale_matron', 'rotgut', 'sandcaller', 'tide_jelly', 'tidebreaker', 'void_wraith']);
+test('nineteen boss models on one rig: Crusher, Rotgut, the Overseer and the 8 arena bosses', () => {
+  assert.deepEqual(rigs.map((r) => r.name).sort(), ['breach_beast', 'breeze_tyrant', 'brute_king', 'crusher', 'ember_choir', 'hex_witch', 'hollow_knight', 'ironclad', 'lich_lord', 'nine_tail', 'overseer', 'pale_matron', 'quill_beast', 'rotgut', 'sand_colossus', 'sandcaller', 'tide_jelly', 'tidebreaker', 'void_wraith']);
   // the arena bosses look different from each other: no two share both a palette and a weapon
   const kit = rigs.filter((r) => r.parts.arm_main);
   const looks = new Set(kit.map((r) => JSON.stringify([r.palette.body, r.parts.arm_main.elements, r.parts.head.elements])));
@@ -94,7 +94,7 @@ for (const r of rigs) {
     const b = idle(r);
     const h = top(b) - Math.min(...Object.values(b).map((x) => x.lo[1]));
     assert.ok(h >= 2.5 && h <= 6, `height ${h.toFixed(2)}`);
-    assert.ok(['beast', 'floater'].includes(r.shape));
+    assert.ok(['beast', 'floater', 'giant'].includes(r.shape));
   });
 
   test(`${r.name}: one glowing focal point, small against the body`, () => {

@@ -1,0 +1,10 @@
+# enrage, keyframe 0: at tick 0, over 6 ticks
+data merge entity @e[type=minecraft:item_display,tag=rig_p_skirt,tag=rig_of_hex_witch,limit=1] {start_interpolation:0,interpolation_duration:6,transformation:{translation:[0f,1.8375f,0f],left_rotation:[0f,0f,0f,1f],scale:[1.4f,1.4f,1.4f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @e[type=minecraft:item_display,tag=rig_p_torso,tag=rig_of_hex_witch,limit=1] {start_interpolation:0,interpolation_duration:6,transformation:{translation:[0f,2.7125f,0f],left_rotation:[-0.1219f,0f,0f,0.9925f],scale:[1.4f,1.4f,1.4f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @e[type=minecraft:item_display,tag=rig_p_head,tag=rig_of_hex_witch,limit=1] {start_interpolation:0,interpolation_duration:6,transformation:{translation:[0f,3.8374f,-0.1903f],left_rotation:[-0.342f,0f,0f,0.9397f],scale:[1.4f,1.4f,1.4f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @e[type=minecraft:item_display,tag=rig_p_core,tag=rig_of_hex_witch,limit=1] {start_interpolation:0,interpolation_duration:6,transformation:{translation:[0f,3.8374f,-0.1903f],left_rotation:[-0.342f,0f,0f,0.9397f],scale:[1.4f,1.4f,1.4f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @e[type=minecraft:item_display,tag=rig_p_hat,tag=rig_of_hex_witch,limit=1] {start_interpolation:0,interpolation_duration:6,transformation:{translation:[0f,4.5747f,-0.809f],left_rotation:[-0.454f,0f,0f,0.891f],scale:[1.82f,1.82f,1.82f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @e[type=minecraft:item_display,tag=rig_p_arm_r,tag=rig_of_hex_witch,limit=1] {start_interpolation:0,interpolation_duration:6,transformation:{translation:[0.9625f,3.0733f,0.0002f],left_rotation:[-0.9384f,-0.3271f,0.1f,0.0492f],scale:[1.4f,1.4f,1.4f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @e[type=minecraft:item_display,tag=rig_p_arm_l,tag=rig_of_hex_witch,limit=1] {start_interpolation:0,interpolation_duration:6,transformation:{translation:[-0.9625f,3.0733f,0.0002f],left_rotation:[-0.9384f,0.3271f,-0.1f,0.0492f],scale:[1.4f,1.4f,1.4f],right_rotation:[0f,1f,0f,0f]}}
+playsound minecraft:entity.witch.celebrate hostile @a ~ ~ ~ 2 0.7
+particle minecraft:witch ~ ~3 ~ 1.5 1 1.5 0 80

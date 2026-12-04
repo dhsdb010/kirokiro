@@ -1,0 +1,15 @@
+# attack, keyframe 1: at tick 9, over 3 ticks
+data merge entity @e[type=minecraft:item_display,tag=rig_p_robe,tag=rig_of_lich_lord,limit=1] {start_interpolation:0,interpolation_duration:3,transformation:{translation:[0f,1.125f,0f],left_rotation:[0f,0f,0f,1f],scale:[1.5f,1.5f,1.5f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @e[type=minecraft:item_display,tag=rig_p_torso,tag=rig_of_lich_lord,limit=1] {start_interpolation:0,interpolation_duration:3,transformation:{translation:[0f,2.8125f,0f],left_rotation:[0.1736f,0f,0f,0.9848f],scale:[1.5f,1.5f,1.5f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @e[type=minecraft:item_display,tag=rig_p_head,tag=rig_of_lich_lord,limit=1] {start_interpolation:0,interpolation_duration:3,transformation:{translation:[0f,3.8936f,0.593f],left_rotation:[0.1392f,0f,0f,0.9903f],scale:[1.5f,1.5f,1.5f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @e[type=minecraft:item_display,tag=rig_p_core,tag=rig_of_lich_lord,limit=1] {start_interpolation:0,interpolation_duration:3,transformation:{translation:[0f,3.8936f,0.593f],left_rotation:[0.1392f,0f,0f,0.9903f],scale:[1.5f,1.5f,1.5f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @e[type=minecraft:item_display,tag=rig_p_arm_r,tag=rig_of_lich_lord,limit=1] {start_interpolation:0,interpolation_duration:3,transformation:{translation:[1.4063f,3.1008f,0.3044f],left_rotation:[-0.4993f,-0.0401f,0.0336f,0.8648f],scale:[1.5f,1.5f,1.5f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @e[type=minecraft:item_display,tag=rig_p_arm_l,tag=rig_of_lich_lord,limit=1] {start_interpolation:0,interpolation_duration:3,transformation:{translation:[-1.4063f,3.1008f,0.3044f],left_rotation:[-0.4993f,0.0401f,-0.0336f,0.8648f],scale:[1.5f,1.5f,1.5f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @e[type=minecraft:item_display,tag=rig_p_hand_r,tag=rig_of_lich_lord,limit=1] {start_interpolation:0,interpolation_duration:3,transformation:{translation:[1.4403f,2.1649f,1.9289f],left_rotation:[-0.4993f,-0.0401f,0.0336f,0.8648f],scale:[1.65f,1.65f,1.65f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @e[type=minecraft:item_display,tag=rig_p_hand_l,tag=rig_of_lich_lord,limit=1] {start_interpolation:0,interpolation_duration:3,transformation:{translation:[-1.4403f,2.1649f,1.9289f],left_rotation:[-0.4993f,0.0401f,-0.0336f,0.8648f],scale:[1.65f,1.65f,1.65f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @e[type=minecraft:item_display,tag=rig_p_cape,tag=rig_of_lich_lord,limit=1] {start_interpolation:0,interpolation_duration:3,transformation:{translation:[0f,2.6046f,-1.0733f],left_rotation:[0.2588f,0f,0f,0.9659f],scale:[1.5f,1.5f,1.5f],right_rotation:[0f,1f,0f,0f]}}
+playsound minecraft:entity.wither.shoot hostile @a ~ ~ ~ 1.6 0.8
+particle minecraft:dust{color:[0.85,0.1,0.1],scale:2} ^ ^1.5 ^2.5 0.8 0.6 0.8 0 40
+# the hit: everyone within 4 blocks of a point 2.5 blocks ahead takes 10 (splash, with knockback from the boss)
+execute positioned ^ ^ ^2.5 as @a[gamemode=!spectator,distance=..4] run damage @s 10 minecraft:mob_attack by @e[tag=rig_core,tag=rig_lich_lord,sort=nearest,limit=1]
+particle minecraft:sweep_attack ^ ^1 ^2.5 2 0.2 2 0 8

@@ -19,6 +19,10 @@ execute as @e[tag=rig_core,tag=rig_ember_choir] at @s run function arena:rig/emb
 execute as @e[type=minecraft:marker,tag=rig_dead_ember_choir] at @s run function arena:rig/ember_choir/dead_tick
 # the core died (or was removed without rig/clear): the parts play the death animation where they stand
 execute as @e[type=minecraft:item_display,tag=rig_p_torso,tag=rig_of_ember_choir,tag=!rig_dying] at @s unless entity @e[tag=rig_core,tag=rig_ember_choir,distance=..2] run function arena:rig/ember_choir/die
+execute as @e[tag=rig_core,tag=rig_hex_witch] at @s run function arena:rig/hex_witch/tick
+execute as @e[type=minecraft:marker,tag=rig_dead_hex_witch] at @s run function arena:rig/hex_witch/dead_tick
+# the core died (or was removed without rig/clear): the parts play the death animation where they stand
+execute as @e[type=minecraft:item_display,tag=rig_p_skirt,tag=rig_of_hex_witch,tag=!rig_dying] at @s unless entity @e[tag=rig_core,tag=rig_hex_witch,distance=..2] run function arena:rig/hex_witch/die
 execute as @e[tag=rig_core,tag=rig_hollow_knight] at @s run function arena:rig/hollow_knight/tick
 execute as @e[type=minecraft:marker,tag=rig_dead_hollow_knight] at @s run function arena:rig/hollow_knight/dead_tick
 # the core died (or was removed without rig/clear): the parts play the death animation where they stand
@@ -27,6 +31,14 @@ execute as @e[tag=rig_core,tag=rig_ironclad] at @s run function arena:rig/ironcl
 execute as @e[type=minecraft:marker,tag=rig_dead_ironclad] at @s run function arena:rig/ironclad/dead_tick
 # the core died (or was removed without rig/clear): the parts play the death animation where they stand
 execute as @e[type=minecraft:item_display,tag=rig_p_torso,tag=rig_of_ironclad,tag=!rig_dying] at @s unless entity @e[tag=rig_core,tag=rig_ironclad,distance=..2] run function arena:rig/ironclad/die
+execute as @e[tag=rig_core,tag=rig_lich_lord] at @s run function arena:rig/lich_lord/tick
+execute as @e[type=minecraft:marker,tag=rig_dead_lich_lord] at @s run function arena:rig/lich_lord/dead_tick
+# the core died (or was removed without rig/clear): the parts play the death animation where they stand
+execute as @e[type=minecraft:item_display,tag=rig_p_robe,tag=rig_of_lich_lord,tag=!rig_dying] at @s unless entity @e[tag=rig_core,tag=rig_lich_lord,distance=..2] run function arena:rig/lich_lord/die
+execute as @e[tag=rig_core,tag=rig_nine_tail] at @s run function arena:rig/nine_tail/tick
+execute as @e[type=minecraft:marker,tag=rig_dead_nine_tail] at @s run function arena:rig/nine_tail/dead_tick
+# the core died (or was removed without rig/clear): the parts play the death animation where they stand
+execute as @e[type=minecraft:item_display,tag=rig_p_body,tag=rig_of_nine_tail,tag=!rig_dying] at @s unless entity @e[tag=rig_core,tag=rig_nine_tail,distance=..2] run function arena:rig/nine_tail/die
 execute as @e[tag=rig_core,tag=rig_overseer] at @s run function arena:rig/overseer/tick
 execute as @e[type=minecraft:marker,tag=rig_dead_overseer] at @s run function arena:rig/overseer/dead_tick
 # the core died (or was removed without rig/clear): the parts play the death animation where they stand
@@ -35,10 +47,18 @@ execute as @e[tag=rig_core,tag=rig_pale_matron] at @s run function arena:rig/pal
 execute as @e[type=minecraft:marker,tag=rig_dead_pale_matron] at @s run function arena:rig/pale_matron/dead_tick
 # the core died (or was removed without rig/clear): the parts play the death animation where they stand
 execute as @e[type=minecraft:item_display,tag=rig_p_torso,tag=rig_of_pale_matron,tag=!rig_dying] at @s unless entity @e[tag=rig_core,tag=rig_pale_matron,distance=..2] run function arena:rig/pale_matron/die
+execute as @e[tag=rig_core,tag=rig_quill_beast] at @s run function arena:rig/quill_beast/tick
+execute as @e[type=minecraft:marker,tag=rig_dead_quill_beast] at @s run function arena:rig/quill_beast/dead_tick
+# the core died (or was removed without rig/clear): the parts play the death animation where they stand
+execute as @e[type=minecraft:item_display,tag=rig_p_body,tag=rig_of_quill_beast,tag=!rig_dying] at @s unless entity @e[tag=rig_core,tag=rig_quill_beast,distance=..2] run function arena:rig/quill_beast/die
 execute as @e[tag=rig_core,tag=rig_rotgut] at @s run function arena:rig/rotgut/tick
 execute as @e[type=minecraft:marker,tag=rig_dead_rotgut] at @s run function arena:rig/rotgut/dead_tick
 # the core died (or was removed without rig/clear): the parts play the death animation where they stand
 execute as @e[type=minecraft:item_display,tag=rig_p_torso,tag=rig_of_rotgut,tag=!rig_dying] at @s unless entity @e[tag=rig_core,tag=rig_rotgut,distance=..2] run function arena:rig/rotgut/die
+execute as @e[tag=rig_core,tag=rig_sand_colossus] at @s run function arena:rig/sand_colossus/tick
+execute as @e[type=minecraft:marker,tag=rig_dead_sand_colossus] at @s run function arena:rig/sand_colossus/dead_tick
+# the core died (or was removed without rig/clear): the parts play the death animation where they stand
+execute as @e[type=minecraft:item_display,tag=rig_p_torso,tag=rig_of_sand_colossus,tag=!rig_dying] at @s unless entity @e[tag=rig_core,tag=rig_sand_colossus,distance=..2] run function arena:rig/sand_colossus/die
 execute as @e[tag=rig_core,tag=rig_sandcaller] at @s run function arena:rig/sandcaller/tick
 execute as @e[type=minecraft:marker,tag=rig_dead_sandcaller] at @s run function arena:rig/sandcaller/dead_tick
 # the core died (or was removed without rig/clear): the parts play the death animation where they stand

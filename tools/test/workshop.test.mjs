@@ -135,6 +135,17 @@ test('arena bosses: 10 kinds, each arena its own length and boss waves', () => {
   assert.match(F('boss10/kind_8'), /IsImmuneToZombification:1b/);
 });
 
+test('five bosses have two looks, one picked at random per spawn', () => {
+  const pairs = { 2: ['pale_matron', 'hex_witch'], 3: ['sandcaller', 'sand_colossus'], 5: ['ironclad', 'quill_beast'], 8: ['brute_king', 'nine_tail'], 9: ['void_wraith', 'lich_lord'] };
+  for (const [k, [a, b]] of Object.entries(pairs)) {
+    const f = F(`boss10/kind_${k}`);
+    assert.match(f, /random value 0\.\.1/);
+    assert.match(f, new RegExp(`#look arena matches 0 as .* function arena:rig/${a}/attach`));
+    assert.match(f, new RegExp(`#look arena matches 1 as .* function arena:rig/${b}/attach`));
+    assert.ok(F(`rig/${b}/attach`).length > 0, b);
+  }
+});
+
 test('flying bosses: three of them circle and swoop', () => {
 
   for (const k of [2, 6, 7]) assert.match(F(`boss10/kind_${k}`), /add bs_fly/);

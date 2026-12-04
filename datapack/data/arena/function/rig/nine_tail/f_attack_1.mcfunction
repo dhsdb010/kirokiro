@@ -1,0 +1,17 @@
+# attack, keyframe 1: at tick 9, over 3 ticks
+data merge entity @e[type=minecraft:item_display,tag=rig_p_body,tag=rig_of_nine_tail,limit=1] {start_interpolation:0,interpolation_duration:3,transformation:{translation:[0f,1.875f,0f],left_rotation:[0.0872f,0f,0f,0.9962f],scale:[1.5f,1.5f,1.5f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @e[type=minecraft:item_display,tag=rig_p_head,tag=rig_of_nine_tail,limit=1] {start_interpolation:0,interpolation_duration:3,transformation:{translation:[0f,2.0708f,2.1288f],left_rotation:[0.342f,0f,0f,0.9397f],scale:[1.5f,1.5f,1.5f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @e[type=minecraft:item_display,tag=rig_p_core,tag=rig_of_nine_tail,limit=1] {start_interpolation:0,interpolation_duration:3,transformation:{translation:[0f,2.0708f,2.1288f],left_rotation:[0.342f,0f,0f,0.9397f],scale:[1.5f,1.5f,1.5f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @e[type=minecraft:item_display,tag=rig_p_tail_c,tag=rig_of_nine_tail,limit=1] {start_interpolation:0,interpolation_duration:3,transformation:{translation:[0f,2.4397f,-1.0428f],left_rotation:[-0.1736f,0f,0f,0.9848f],scale:[1.8f,1.8f,1.8f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @e[type=minecraft:item_display,tag=rig_p_tail_l,tag=rig_of_nine_tail,limit=1] {start_interpolation:0,interpolation_duration:3,transformation:{translation:[0.2813f,2.4397f,-1.0428f],left_rotation:[-0.1677f,-0.0885f,0.2432f,0.9513f],scale:[1.65f,1.65f,1.65f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @e[type=minecraft:item_display,tag=rig_p_tail_r,tag=rig_of_nine_tail,limit=1] {start_interpolation:0,interpolation_duration:3,transformation:{translation:[-0.2813f,2.4397f,-1.0428f],left_rotation:[-0.1677f,0.0885f,-0.2432f,0.9513f],scale:[1.65f,1.65f,1.65f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @e[type=minecraft:item_display,tag=rig_p_leg_fl,tag=rig_of_nine_tail,limit=1] {start_interpolation:0,interpolation_duration:3,transformation:{translation:[0.4688f,1.0606f,1.3795f],left_rotation:[-0.1736f,0f,0f,0.9848f],scale:[1.5f,1.5f,1.5f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @e[type=minecraft:item_display,tag=rig_p_leg_fr,tag=rig_of_nine_tail,limit=1] {start_interpolation:0,interpolation_duration:3,transformation:{translation:[-0.4688f,1.0606f,1.3795f],left_rotation:[-0.1736f,0f,0f,0.9848f],scale:[1.5f,1.5f,1.5f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @e[type=minecraft:item_display,tag=rig_p_leg_bl,tag=rig_of_nine_tail,limit=1] {start_interpolation:0,interpolation_duration:3,transformation:{translation:[0.4688f,1.4513f,-0.8363f],left_rotation:[0.0872f,0f,0f,0.9962f],scale:[1.5f,1.5f,1.5f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @e[type=minecraft:item_display,tag=rig_p_leg_br,tag=rig_of_nine_tail,limit=1] {start_interpolation:0,interpolation_duration:3,transformation:{translation:[-0.4688f,1.4513f,-0.8363f],left_rotation:[0.0872f,0f,0f,0.9962f],scale:[1.5f,1.5f,1.5f],right_rotation:[0f,1f,0f,0f]}}
+playsound minecraft:entity.wolf.big_growl hostile @a ~ ~ ~ 1.8 0.7
+playsound minecraft:entity.player.attack.sweep hostile @a ~ ~ ~ 1.4 0.7
+particle minecraft:flame ^ ^0.8 ^3 0.8 0.3 0.8 0.02 30
+# the hit: everyone within 4 blocks of a point 3 blocks ahead takes 10 (splash, with knockback from the boss)
+execute positioned ^ ^ ^3 as @a[gamemode=!spectator,distance=..4] run damage @s 10 minecraft:mob_attack by @e[tag=rig_core,tag=rig_nine_tail,sort=nearest,limit=1]
+particle minecraft:sweep_attack ^ ^1 ^3 2 0.2 2 0 8
