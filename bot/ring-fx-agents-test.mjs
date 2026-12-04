@@ -41,8 +41,8 @@ if (process.env.AGENT_TOKEN) check('a wrong token is rejected', (await post({ na
 await run('function arena:fx/podium');
 await sleep(600);
 check('fireworks fly over the podium', passed(await run('execute if entity @e[type=minecraft:firework_rocket]')));
-check('gold banners stand on the winning platform', await block(5391, 203, 4998, 'minecraft:yellow_banner'));
-check('silver banners stand on the second platform', await block(5381, 202, 4998, 'minecraft:light_gray_banner'));
+check('gold banners stand on the winning platform', await block(5394, 203, 4999, 'minecraft:yellow_banner'));
+check('silver banners stand on the second platform', await block(5384, 202, 4999, 'minecraft:light_gray_banner'));
 
 // ---- the spectator ring
 const walker = mineflayer.createBot({ host: '127.0.0.1', port: Number(process.env.MC_PORT ?? 25570), username: 'Walker', version: process.env.MC_VERSION ?? '1.21.11' });

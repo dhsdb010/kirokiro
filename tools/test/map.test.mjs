@@ -105,6 +105,17 @@ test('map: the datapack spawn points are inside their pens', () => {
 });
 
 test('map: podium puts every team in every rank, companions beside the player', () => {
-  assert.equal(byName.podium.lines.length, TEAMS.length * 4 * 3);
+  assert.equal(byName.podium.lines.length, TEAMS.length * 4 * 4);
+  // a player on the death screen respawns on the podium
+  assert.ok(byName.podium.lines.some((l) => l.includes('spawnpoint @a[team=red,tag=!companion] 5395 203 5000')));
   assert.ok(byName.podium.lines.some((l) => l.includes('name=Mira')) && byName.podium.lines.some((l) => l.includes('name=Brannock')));
+});
+
+test('podium: small blocks, companions on pedestals one lower, nothing in the player spot', () => {
+  const g = byName.gameover.lines;
+  assert.ok(g.includes('fill 5394 200 4999 5396 202 5001 minecraft:gold_block'), 'rank 1 is 3 x 3, 3 high');
+  assert.ok(g.includes('fill 5393 200 5000 5393 201 5000 minecraft:gold_block') && g.includes('fill 5397 200 5000 5397 201 5000 minecraft:gold_block'));
+  assert.ok(!g.some((l) => /setblock 5395 203 5000 /.test(l)), 'the player spot is free');
+  const p = byName.podium.lines;
+  assert.ok(p.some((l) => l.includes('name=Mira] 5393.5 202 5000.5')) && p.some((l) => l.includes('name=Brannock] 5397.5 202 5000.5')));
 });

@@ -356,19 +356,21 @@ function gameover() {
   o.fill(cx - 25, F, cz + 20, cx + 25, F + 2, cz + 20, 'minecraft:glass');
   o.fill(cx - 25, F, cz - 20, cx - 25, F + 2, cz + 20, 'minecraft:glass');
   o.fill(cx + 25, F, cz - 20, cx + 25, F + 2, cz + 20, 'minecraft:glass');
-  // podium: rank 1 is the tallest. Players stand at y = F + 4 - rank. Pedestals for companions at x +- 3.
+  // podium: a small 3 x 3 block per rank, rank 1 the tallest. The player stands in the middle at y = F + 4 - rank.
+  // The two companions stand on 1 x 1 pedestals one block lower, 2 blocks to each side.
   const block = { 1: 'gold_block', 2: 'iron_block', 3: 'copper_block', 4: 'stone' };
   for (let r = 1; r <= 3; r++) {
     const px = PODIUM_X[r];
-    o.fill(px - 4, F, cz - 2, px + 4, F + 3 - r, cz + 2, `minecraft:${block[r]}`);
+    o.fill(px - 1, F, cz - 1, px + 1, F + 3 - r, cz + 1, `minecraft:${block[r]}`);
+    if (r < 3) for (const dx of [-2, 2]) o.fill(px + dx, F, cz, px + dx, F + 2 - r, cz, `minecraft:${block[r]}`);
   }
   const p4 = PODIUM_X[4];
-  o.fill(p4 - 4, F - 1, cz - 2, p4 + 4, F - 1, cz + 2, 'minecraft:stone');
-  // banners on the corners of the top 3 platforms (gold, silver, bronze)
+  o.fill(p4 - 1, F - 1, cz - 1, p4 + 1, F - 1, cz + 1, 'minecraft:stone');
+  // banners on the back (north) corners of the top 3 blocks (gold, silver, bronze). Players face south, to the boards
   const banner = { 1: 'yellow', 2: 'light_gray', 3: 'orange' };
-  for (let r = 1; r <= 3; r++) for (const dx of [-4, 4]) for (const dz of [-2, 2]) o.set(PODIUM_X[r] + dx, F + 4 - r, cz + dz, `minecraft:${banner[r]}_banner[rotation=0]`);
+  for (let r = 1; r <= 3; r++) for (const dx of [-1, 1]) o.set(PODIUM_X[r] + dx, F + 4 - r, cz - 1, `minecraft:${banner[r]}_banner[rotation=0]`);
   const place = ['1ST', '2ND', '3RD', '4TH'];
-  for (let r = 1; r <= 4; r++) sign(o, PODIUM_X[r] + 0.5, F + 8, cz + 0.5, 0, `${place[r - 1]} PLACE`, 1.6, 'arena_sign');
+  for (let r = 1; r <= 4; r++) sign(o, PODIUM_X[r] + 0.5, F + 6, cz + 0.5, 0, `${place[r - 1]} PLACE`, 1.2, 'arena_sign');
   sign(o, cx + 0.5, F + 11, cz - 10, 0, 'GAME OVER', 3, 'arena_sign');
   // score board row between the podium and the RETURN button: one pedestal per player (humans first, then companions).
   // The boards themselves are text displays placed by arena:score/boards. BOARD_SLOT n: x = 5380 + 5n, z 5011
@@ -392,9 +394,12 @@ function podium() {
   for (const t of TEAMS) {
     for (let r = 1; r <= 4; r++) {
       const x = PODIUM_X[r] + 0.5, y = F + 4 - r;
+      const cy = r < 3 ? y - 1 : F; // companion pedestals are one block lower (rank 3 and 4: the floor)
       o.cmd(`execute if score #rk_${t} arena matches ${r} run tp @a[team=${t},tag=!companion] ${x} ${y} ${z} 0 0`);
-      o.cmd(`execute if score #rk_${t} arena matches ${r} run tp @a[team=${t},name=Mira] ${x - 3} ${y} ${z} 0 0`);
-      o.cmd(`execute if score #rk_${t} arena matches ${r} run tp @a[team=${t},name=Brannock] ${x + 3} ${y} ${z} 0 0`);
+      o.cmd(`execute if score #rk_${t} arena matches ${r} run tp @a[team=${t},name=Mira] ${x - 2} ${cy} ${z} 0 0`);
+      o.cmd(`execute if score #rk_${t} arena matches ${r} run tp @a[team=${t},name=Brannock] ${x + 2} ${cy} ${z} 0 0`);
+      // a player still on the death screen cannot be moved: they respawn on their podium block instead
+      o.cmd(`execute if score #rk_${t} arena matches ${r} run spawnpoint @a[team=${t},tag=!companion] ${PODIUM_X[r]} ${y} ${OVER.cz}`);
     }
   }
   return o;
