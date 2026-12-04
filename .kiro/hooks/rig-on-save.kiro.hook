@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Rebuild boss models on save",
+  "description": "When a boss model file or the rig kit changes, regenerate the resource pack, the datapack rig functions and the browser preview, then run the 19-model proportion and ground tests.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["tools/rigs/*.mjs", "tools/rig-kit.mjs", "tools/build-rig.mjs"]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "node tools/build-rig.mjs && node --test tools/test/rig.test.mjs"
+  }
+}

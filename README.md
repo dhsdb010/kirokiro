@@ -83,9 +83,14 @@ Optional model: `LLM_URL`, `LLM_API_KEY`, `LLM_MODEL` (any OpenAI-style chat end
 
 ## Tests
 ```bash
-npm test      # 279 unit tests: parser (and chat spoofing), commands, Director, companions and squad orders, shop,
-              # map and maze rules, 19 boss models (proportions, ground clearance, glow), waves, bosses, guns, camera
+npm test      # 284 tests: parser (and chat spoofing), commands, Director, companions and squad orders, shop,
+              # map and maze rules, 19 boss models (proportions, ground clearance, glow), waves, bosses, guns, camera,
+              # and 5 property-based tests (bridge/test/property.test.ts)
+PBT_SEED=7 PBT_RUNS=20000 node --test bridge/test/property.test.ts   # more hostile cases, another seed
 ```
+The property tests throw thousands of hostile inputs (prompt injection, RCON text, broken JSON, fake `[ZG]` chat) at the
+Director, the parser, the dashboard reports, the companion brain and the squad orders. The property: every output is on
+a fixed list.
 Live tests run on the server with a stand-in player: `bot/map-test.mjs` (lobby to podium and reset), `bot/race-story-test.mjs`,
 `bot/maze-test.mjs`, `bot/follow-test.mjs` (trail, rescue, portals), `bot/ring-fx-agents-test.mjs`, `bot/boss-test.mjs`,
 `bot/chase-score-test.mjs`, `bot/workshop-test.mjs`: 184 live checks. Probes for the newer parts (waves 1 to 100, all 10
@@ -95,7 +100,9 @@ bosses, guns, ARMORY, squad orders, AI camera) add about 30 more. The last full 
 ## Built with Kiro
 - **Specs:** `.kiro/specs/arena/` (requirements, design, tasks) drove the build and match what exists.
 - **Steering:** `.kiro/steering/rules.md` fixes the event format and the safety rules above.
-- **Hooks:** `.kiro/hooks/test-on-save.kiro.hook` runs the tests whenever a bridge file is saved.
+- **Hooks:** `test-on-save` (tests when a bridge file is saved), `safety-pbt-on-save` (the property tests when the AI
+  boundary changes), `rig-on-save` (rebuild and test the boss models when a model file changes), in `.kiro/hooks/`.
+- **Property-based tests:** `bridge/test/property.test.ts`, seeded, thousands of hostile inputs per property.
 - **Kiro Crew:** the long build ran from written task lists, with blockers logged and later audits checked against commits and test output.
 
 ## Docs

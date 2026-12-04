@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Safety property tests on save",
+  "description": "When any file on the AI safety boundary changes (bridge, companion brain, squad orders), run the property-based tests: thousands of hostile inputs must still produce only fixed-list outputs.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["bridge/src/*.ts", "bot/agent-brain.mjs", "bot/follow.mjs", "bot/coplayers.mjs"]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "PBT_RUNS=5000 node --test bridge/test/property.test.ts"
+  }
+}

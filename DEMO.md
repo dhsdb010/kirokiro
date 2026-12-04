@@ -22,7 +22,7 @@ Shortcuts while recording (you are op):
 
 | Time | Show | Say |
 |---|---|---|
-| 0:00 | Title card: "AFTERFALL". Then the hub from above | "Minecraft, a real-time database, and AI teammates. They don't belong together. We stitched them into one game." |
+| 0:00 | Title card: "AFTERFALL". Then the hub from above | "Server owners want AI players, but one chat message can trick an AI into taking over a server. AFTERFALL gives you AI teammates you can command but cannot trick." |
 | 0:12 | Walk the main lobby. Step on a team carpet: Mira and Brannock join your team | "Mira and Brannock are AI players. They join the server like you do, with no admin powers." |
 | 0:25 | Press START. Arena loads. 3, 2, 1. A wave spawns. Point at the sidebar | "Waves grow from 10 to 128 mobs, with gear that tiers up as you go." |
 | 0:40 | Press **G**. Pick **ATTACK**. They charge. Their reply shows in chat | "Press G to command your squad: attack, defend, retreat, focus the boss, hold, come to me." |
@@ -33,7 +33,7 @@ Shortcuts while recording (you are op):
 | 1:50 | A flying boss circling (Ember Choir or the Lich Lord) | "Some fly and swoop. Five have two looks, picked at random." |
 | 2:05 | Browser: dashboard. Kills tick up, the AI COMPANIONS card shows "order" | "Every event streams through SpacetimeDB to this page, live." |
 | 2:20 | Director card, then `bridge/src/commands.ts` | "An AI Director picks from four fixed commands. Model output never becomes a command." |
-| 2:35 | `.kiro/` in the repo: specs, steering, hook. Then test output | "Built with Kiro: spec first, steering for the safety rules, a test hook. 279 unit tests and 200 live checks on the real server." |
+| 2:35 | `.kiro/` in the repo: specs, steering, hook. Then test output | "Built with Kiro: spec first, steering for the safety rules, three hooks. Property tests throw thousands of attacks at the AI. Every answer stays on the list." |
 | 2:50 | End card: github.com/dhsdb010/kirokiro | "AFTERFALL. Play it with your squad." |
 
 ## Check before you upload
