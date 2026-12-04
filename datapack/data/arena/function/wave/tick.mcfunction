@@ -21,8 +21,15 @@ execute if score #bhp arena matches 1..100 as @e[type=zombie,tag=arena_final,tag
 
 # Wave cleared: a 3 second countdown (delay -1 = not armed), then the next wave
 execute if score #left arena matches 0 if score #delay arena matches ..-1 run scoreboard players set #delay arena 60
-execute if score #left arena matches 0 if score #delay arena matches 60 run title @a[tag=!companion] title {"text":"3","color":"gold"}
-execute if score #left arena matches 0 if score #delay arena matches 40 run title @a[tag=!companion] title {"text":"2","color":"gold"}
-execute if score #left arena matches 0 if score #delay arena matches 20 run title @a[tag=!companion] title {"text":"1","color":"gold"}
+execute if score #left arena matches 0 if score #delay arena matches 60 run title @a[tag=!companion] times 0 20 5
+execute if score #left arena matches 0 if score #delay arena matches 60 run title @a[tag=!companion] subtitle {"text":"next wave","color":"gray"}
+execute if score #left arena matches 0 if score #delay arena matches 60 run title @a[tag=!companion] title {"text":"3","color":"gold","bold":true}
+execute if score #left arena matches 0 if score #delay arena matches 40 run title @a[tag=!companion] title {"text":"2","color":"gold","bold":true}
+execute if score #left arena matches 0 if score #delay arena matches 20 run title @a[tag=!companion] title {"text":"1","color":"red","bold":true}
 execute if score #left arena matches 0 if score #delay arena matches 1.. run scoreboard players remove #delay arena 1
 execute if score #left arena matches 0 if score #delay arena matches 0 run function arena:wave/next
+# Every 3 s, a wave mob with nobody near (16 blocks) is pointed at the nearest player: a tiny hit from them
+# makes it hunt that player across the arena.
+execute store result score #gt arena run time query gametime
+scoreboard players operation #gt arena %= #sixty arena
+execute if score #gt arena matches 0 as @e[tag=arena_mob,tag=!arena_boss] at @s unless entity @a[team=!,gamemode=!spectator,distance=..16] run damage @s 0.5 minecraft:player_attack by @p[team=!,gamemode=!spectator]

@@ -94,7 +94,9 @@ test('armory: items 6..10 cost coins, humans upgrade by buying, the NPC menu run
   const menu = F('shop/menu');
   for (let n = 1; n <= 10; n++) assert.ok(menu.includes(`"command":"/trigger buy set ${n}"`), `menu line ${n}`);
   assert.match(F('shop/npc'), /summon minecraft:interaction/);
-  assert.match(F('shop/clicked'), /execute on target run function arena:shop\/menu/);
+  assert.match(F('shop/clicked'), /interaction on target run function arena:shop\/open/);
+  assert.match(F('shop/clicked'), /attack on attacker run function arena:shop\/open/);
+  assert.match(F('shop/open'), /function arena:shop\/menu/);
   const supply = F('player/supply');
   assert.match(supply, /@s\[tag=companion\] if score #wave arena matches 2 run function arena:player\/tier_iron/);
   assert.doesNotMatch(supply, /^execute if score #wave arena matches 2 run function arena:player\/tier_iron$/m);

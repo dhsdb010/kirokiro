@@ -62,6 +62,7 @@ scoreboard players display name coins hud_yellow {"text":"Coins","color":"yellow
 # #boss_up: 1 once the final boss has spawned
 scoreboard players set #two arena 2
 scoreboard players set #six arena 6
+scoreboard players set #sixty arena 60
 scoreboard players set #nine arena 9
 # Creepers, ghasts and the like never break the maps
 gamerule mob_griefing false
