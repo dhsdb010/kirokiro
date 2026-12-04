@@ -46,9 +46,9 @@ await sleep(2500);
 
 // 3. the match began: in the colosseum, in team red's room, companions beside
 check('match state is "in colosseum"', (await score('#in_match')) === 1, `#in_match=${await score('#in_match')}`);
-check('Walker is in the red spawn room', await near('Walker', 5182, 200, 4958, 6));
-check('Mira is beside Walker', await near('Mira', 5182, 200, 4958, 8));
-check('Brannock is beside Walker', await near('Brannock', 5182, 200, 4958, 8));
+check('Walker starts on the arena floor (red corner)', await near('Walker', 5186, 200, 4990, 6));
+check('Mira is beside Walker', await near('Mira', 5186, 200, 4990, 8));
+check('Brannock is beside Walker', await near('Brannock', 5186, 200, 4990, 8));
 check('companions joined team red', passed(await run('execute if entity @a[name=Mira,team=red]')) && passed(await run('execute if entity @a[name=Brannock,team=red]')));
 
 // 4. wave 1 comes out of the wave pens

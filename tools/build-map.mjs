@@ -39,6 +39,13 @@ export const ROOMS = {
   green: [COLO.cx - 18, COLO.cz + 42],
   yellow: [COLO.cx + 18, COLO.cz + 42],
 };
+// team start spots on the arena floor (inside the sand ellipse 34 x 24, away from the 4 monster gates)
+export const START = {
+  red: [COLO.cx - 14, COLO.cz - 10],
+  blue: [COLO.cx + 14, COLO.cz - 10],
+  green: [COLO.cx - 14, COLO.cz + 10],
+  yellow: [COLO.cx + 14, COLO.cz + 10],
+};
 export const PENS = { N: [COLO.cx, COLO.cz - 41], S: [COLO.cx, COLO.cz + 41], W: [COLO.cx - 51, COLO.cz], E: [COLO.cx + 51, COLO.cz] };
 export const PODIUM_X = { 1: OVER.cx - 5, 2: OVER.cx - 15, 3: OVER.cx + 5, 4: OVER.cx + 15 }; // rank -> x
 export const LOBBY_R = 18; // lobby wall at cx +- 18, cz +- 18
@@ -339,6 +346,8 @@ function colosseum() {
     o.fill(rx - 5, F - 1, rz - 5, rx + 5, F + 5, rz + 5, 'minecraft:sandstone', 'hollow');
     o.fill(rx - 4, F - 1, rz - 4, rx + 4, F - 1, rz + 4, `minecraft:${COLOR[t]}_concrete`);
     o.set(rx, F + 4, rz, 'minecraft:sea_lantern');
+    if (north) o.fill(rx - 2, F - 1, rz + 5, rx + 2, F - 1, cz - 19, 'minecraft:smooth_sandstone');
+    else o.fill(rx - 2, F - 1, cz + 19, rx + 2, F - 1, rz - 5, 'minecraft:smooth_sandstone');
     if (north) o.fill(rx - 2, F, rz + 5, rx + 2, F + 3, cz - 19, 'minecraft:air');
     else o.fill(rx - 2, F, cz + 19, rx + 2, F + 3, rz - 5, 'minecraft:air');
     opening(`${t} room tunnel`, 5, 4);
@@ -424,13 +433,15 @@ function podium() {
 // ---------------------------------------------------------------- team placement in the arena
 function placement() {
   const o = new Out('place', 'colosseum');
+  // Straight onto the arena floor (the sand, inside the curb), one corner per team, facing the centre.
+  // Respawns land there too, so nobody has to find a way in.
   for (const t of TEAMS) {
-    const [rx, rz] = ROOMS[t];
-    const yaw = rz < COLO.cz ? 0 : 180;
-    o.cmd(`tp @a[team=${t},tag=!companion] ${rx + 0.5} ${F} ${rz + 0.5} ${yaw} 0`);
-    o.cmd(`tp @a[team=${t},name=Mira] ${rx - 1.5} ${F} ${rz + 0.5} ${yaw} 0`);
-    o.cmd(`tp @a[team=${t},name=Brannock] ${rx + 2.5} ${F} ${rz + 0.5} ${yaw} 0`);
-    o.cmd(`spawnpoint @a[team=${t}] ${rx} ${F} ${rz}`);
+    const [x, z] = START[t];
+    const yaw = z < COLO.cz ? 0 : 180;
+    o.cmd(`tp @a[team=${t},tag=!companion] ${x + 0.5} ${F} ${z + 0.5} ${yaw} 0`);
+    o.cmd(`tp @a[team=${t},name=Mira] ${x - 1.5} ${F} ${z + 0.5} ${yaw} 0`);
+    o.cmd(`tp @a[team=${t},name=Brannock] ${x + 2.5} ${F} ${z + 0.5} ${yaw} 0`);
+    o.cmd(`spawnpoint @a[team=${t}] ${x} ${F} ${z}`);
   }
   return o;
 }

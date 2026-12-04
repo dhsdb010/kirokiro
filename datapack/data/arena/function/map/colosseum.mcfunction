@@ -2770,21 +2770,25 @@ summon text_display 5200.5 212 4968.4 {Tags:["arena_sign"],text:{text:"SPECTATOR
 fill 5177 199 4953 5187 205 4963 minecraft:sandstone hollow
 fill 5178 199 4954 5186 199 4962 minecraft:red_concrete
 setblock 5182 204 4958 minecraft:sea_lantern
+fill 5180 199 4963 5184 199 4981 minecraft:smooth_sandstone
 fill 5180 200 4963 5184 203 4981 minecraft:air
 summon text_display 5182.5 203 4962.4 {Tags:["arena_sign"],text:{text:"TEAM RED\nspawn room"},billboard:"fixed",Rotation:[180f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.2f,1.2f,1.2f]}}
 fill 5213 199 4953 5223 205 4963 minecraft:sandstone hollow
 fill 5214 199 4954 5222 199 4962 minecraft:blue_concrete
 setblock 5218 204 4958 minecraft:sea_lantern
+fill 5216 199 4963 5220 199 4981 minecraft:smooth_sandstone
 fill 5216 200 4963 5220 203 4981 minecraft:air
 summon text_display 5218.5 203 4962.4 {Tags:["arena_sign"],text:{text:"TEAM BLUE\nspawn room"},billboard:"fixed",Rotation:[180f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.2f,1.2f,1.2f]}}
 fill 5177 199 5037 5187 205 5047 minecraft:sandstone hollow
 fill 5178 199 5038 5186 199 5046 minecraft:lime_concrete
 setblock 5182 204 5042 minecraft:sea_lantern
+fill 5180 199 5019 5184 199 5037 minecraft:smooth_sandstone
 fill 5180 200 5019 5184 203 5037 minecraft:air
 summon text_display 5182.5 203 5037.6 {Tags:["arena_sign"],text:{text:"TEAM GREEN\nspawn room"},billboard:"fixed",Rotation:[0f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.2f,1.2f,1.2f]}}
 fill 5213 199 5037 5223 205 5047 minecraft:sandstone hollow
 fill 5214 199 5038 5222 199 5046 minecraft:yellow_concrete
 setblock 5218 204 5042 minecraft:sea_lantern
+fill 5216 199 5019 5220 199 5037 minecraft:smooth_sandstone
 fill 5216 200 5019 5220 203 5037 minecraft:air
 summon text_display 5218.5 203 5037.6 {Tags:["arena_sign"],text:{text:"TEAM YELLOW\nspawn room"},billboard:"fixed",Rotation:[0f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.2f,1.2f,1.2f]}}
 fill 5195 199 4954 5205 205 4964 minecraft:red_sandstone hollow
