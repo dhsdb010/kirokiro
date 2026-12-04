@@ -11,6 +11,9 @@ execute store result storage arena:tmp g int 1 run scoreboard players get #gold 
 # 킬 이벤트 (kill events) come from advancement arena:kill_arena_zombie -> arena:event/on_kill,
 # one per arena zombie kill. The storage values above must be fresh, so they are set every tick.
 
+# Falling off a floating build puts you back on it
+function arena:world/void_catch
+
 # No items on the ground anywhere in the game
 function arena:world/no_items
 

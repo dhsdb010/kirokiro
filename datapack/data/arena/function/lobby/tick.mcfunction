@@ -33,9 +33,10 @@ execute as @a[tag=!companion,tag=!ready,x=5014,y=200,z=4997,dx=3,dy=8,dz=6] run 
 
 # MAIN LOBBY (dimension arena:hub): the same buttons, built into the imported lobby by map/hub_pads.
 # Buttons at y 80, z 97: PREVIEW 90, ENHANCE 93, MAZE 96, START 99, RACE 102, CHASE 105. Carpets work anywhere.
-execute in arena:hub if block 96 80 97 minecraft:polished_blackstone_button[powered=true] positioned 96 80 97 as @p[tag=!companion,distance=..6] run function arena:maze/begin
-execute in arena:hub if block 105 80 97 minecraft:polished_blackstone_button[powered=true] positioned 105 80 97 as @p[tag=!companion,distance=..6] run function arena:chase/begin
-execute in arena:hub if block 102 80 97 minecraft:polished_blackstone_button[powered=true] positioned 102 80 97 as @p[tag=!companion,distance=..6] run function arena:race/begin
+# MAZE, RACE and CHASE run in the overworld: their teleports name overworld places (in the hub they would be the void).
+execute in arena:hub if block 96 80 97 minecraft:polished_blackstone_button[powered=true] positioned 96 80 97 as @p[tag=!companion,distance=..6] in minecraft:overworld run function arena:maze/begin
+execute in arena:hub if block 105 80 97 minecraft:polished_blackstone_button[powered=true] positioned 105 80 97 as @p[tag=!companion,distance=..6] in minecraft:overworld run function arena:chase/begin
+execute in arena:hub if block 102 80 97 minecraft:polished_blackstone_button[powered=true] positioned 102 80 97 as @p[tag=!companion,distance=..6] in minecraft:overworld run function arena:race/begin
 execute in arena:hub if block 99 80 97 minecraft:polished_blackstone_button[powered=true] positioned 99 80 97 as @p[tag=!companion,distance=..8] run function arena:lobby/ready
 execute in arena:hub store success score #wsh1 arena if block 90 80 97 minecraft:polished_blackstone_button[powered=true]
 execute in arena:hub store success score #wsh2 arena if block 93 80 97 minecraft:polished_blackstone_button[powered=true]
