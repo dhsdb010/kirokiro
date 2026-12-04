@@ -30,7 +30,10 @@ test('guns: every gun has fire, reload and ammo; ids are unique; the shop sells 
   assert.equal(SHOP_UPGRADE, SHOP_BASE + 9);
   assert.equal(SHOP_AMMO, SHOP_UPGRADE + 1);
   for (const g of GUNS.filter((x) => x.from)) assert.ok(f[`up_${g.id}`], `upgrade to ${g.name}`);
-  assert.ok(f.harm.includes('damage @s 9999 minecraft:player_attack by @a[tag=gun_shooter,limit=1]'));
+  assert.ok(f.harm.includes('function arena:gun/hurt with storage arena:gun'));
+  assert.ok(f.hurt.includes('$damage @s $(d) arena:gun by @a[tag=gun_shooter,limit=1]'));
+  const tag = JSON.parse(fs.readFileSync(new URL('../../datapack/data/minecraft/tags/damage_type/bypasses_cooldown.json', import.meta.url), 'utf8'));
+  assert.ok(tag.values.includes('arena:gun') && tag.replace === false, 'gun hits skip the hurt cooldown');
   assert.ok(f.ray.includes('unless block ~ ~ ~ #arena:gun_pass'));
   assert.ok(f.drop_check.includes('execute on origin store success score #gb arena run function arena:gun/give_back'));
 });

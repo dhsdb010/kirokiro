@@ -2,8 +2,8 @@
 // Every gun is a carrot on a stick with custom_data {gun:<id>}. Right-click fires (the use statistic),
 // Q reloads (the dropped gun comes straight back), and each ★ or level is its own gun id.
 // A shot is a hitscan ray: it steps 0.5 blocks at a time from the eyes until it hits an arena mob or a block.
-// Damage lowers Health directly, so fast guns are not eaten by the mob's hurt cooldown; the killing hit is a real
-// player attack, so kills still count (gold, Scrap, the kill feed).
+// A hit is a real damage from the shooter (damage type arena:gun, which skips the hurt cooldown and armor), so every
+// hit shows, knocks the mob back a little, and kills count (gold, Scrap, the kill feed).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -133,16 +133,17 @@ export function buildGuns() {
     'playsound minecraft:entity.arrow.hit_player player @a[tag=gun_shooter] ~ ~ ~ 0.4 1.4',
   ]);
   W('harm', [
-    '# Runs as a mob: take #gd/100 damage. Health is lowered directly (no hurt cooldown, armor ignored).',
-    '# A hit that would kill is a real player attack instead, so the kill counts for the shooter.',
+    '# Runs as a mob: take #gd/100 damage as a real hit from the shooter: the red flash, a little knockback, and the',
+    '# kill credit. Damage type arena:gun skips the hurt cooldown (fast guns hit every time) and armor.',
     '# fully armored bosses (Ironclad, Resistance V) shrug the shot off',
     'execute if entity @s[nbt={active_effects:[{id:"minecraft:resistance",amplifier:4b}]}] run return run particle minecraft:wax_off ~ ~1 ~ 0.3 0.4 0.3 0 4',
-    'execute store result score #ghp arena run data get entity @s Health 100',
-    'scoreboard players operation #ghp arena -= #gd arena',
-    'execute if score #ghp arena matches ..0 run return run damage @s 9999 minecraft:player_attack by @a[tag=gun_shooter,limit=1]',
-    'execute store result entity @s Health float 0.01 run scoreboard players get #ghp arena',
-    'data merge entity @s {HurtTime:10s}',
+    'execute store result storage arena:gun d float 0.01 run scoreboard players get #gd arena',
+    'function arena:gun/hurt with storage arena:gun',
   ]);
+  W('hurt', ['# Macro: $(d) damage from the shooter, then the knockback is cut to 40 % (a little push, not a launch).',
+    '$damage @s $(d) arena:gun by @a[tag=gun_shooter,limit=1]',
+    'execute store result entity @s Motion[0] double 0.0004 run data get entity @s Motion[0] 1000',
+    'execute store result entity @s Motion[2] double 0.0004 run data get entity @s Motion[2] 1000']);
   W('chain', [
     '# Zapper: the bolt jumps to up to 3 more mobs within 5 blocks, half damage each.',
     'scoreboard players operation #gd arena = #gdmg arena',
@@ -223,6 +224,10 @@ export function buildGuns() {
     ...BUYABLE.map((g, i) => `tellraw @s [{"text":" [BUY] ","color":"green","bold":true,"click_event":{"action":"run_command","command":"/trigger buy set ${SHOP_BASE + i}"},"hover_event":{"action":"show_text","value":"${g.name}: ${g.dmg} damage"}},{"text":"${g.name}","color":"white"},{"text":"  ${g.cost} coins","color":"yellow"},{"text":"  ${g.dmg} dmg${g.sp ? ', ' + g.sp : ''}","color":"dark_gray"}]`),
     `tellraw @s [{"text":" [UPGRADE] ","color":"gold","bold":true,"click_event":{"action":"run_command","command":"/trigger buy set ${SHOP_UPGRADE}"},"hover_event":{"action":"show_text","value":"The gun in your hand becomes ★ or its next level"}},{"text":"the gun in your hand (★ or next level)","color":"white"}]`,
     `tellraw @s [{"text":" [AMMO] ","color":"aqua","bold":true,"click_event":{"action":"run_command","command":"/trigger buy set ${SHOP_AMMO}"}},{"text":"refill the gun in your hand","color":"white"},{"text":"  ${AMMO_COST} coins","color":"yellow"}]`]);
+  // Right-clicking while aiming at a mob close by is an entity interaction, not an item use, so the use statistic
+  // does not count it. The advancement gun_click catches that click and fires too.
+  W('click', ['# Reward of advancement arena:gun_click: a right-click on an entity with a gun in hand counts as a shot.',
+    'advancement revoke @s only arena:gun_click', 'scoreboard players add @s gun_use 1']);
   const pistol = GUNS.find((g) => g.key === 'pistol');
   W('starter', ['# Called by player/loadout: every human starts a run with a Pistol, full magazine and reserve.',
     `give @s ${item(pistol)}`, `scoreboard players set @s gm_${pistol.id} ${pistol.mag}`, `scoreboard players set @s gr_${pistol.id} ${pistol.res}`]);
@@ -231,7 +236,31 @@ export function buildGuns() {
   return f;
 }
 
+// The ARMORY window: a dialog screen with one button per item (each runs /trigger buy set N).
+export const GEAR = [[1, 'Medkit', 80], [2, 'Shield', 120], [3, 'Sharp sword', 200], [4, 'Speed boost', 100], [5, 'Heat shield', 90],
+  [6, 'Iron sword', 150], [7, 'Diamond sword', 300], [8, 'Iron armor', 220], [9, 'Diamond armor', 450], [10, 'Bow + 32 arrows', 120]];
+export function armoryDialog() {
+  const btn = (n, label, tip) => ({ label: { text: label }, tooltip: { text: tip }, width: 150, action: { type: 'minecraft:run_command', command: `/trigger buy set ${n}` } });
+  return {
+    type: 'minecraft:multi_action',
+    title: { text: 'ARMORY', color: 'gold', bold: true },
+    body: { type: 'minecraft:plain_message', contents: { text: 'Pay with the coins your kills earn (see the sidebar). Gear and guns.', color: 'gray' }, width: 300 },
+    can_close_with_escape: true,
+    columns: 3,
+    actions: [
+      ...GEAR.map(([n, name, cost]) => btn(n, `${name}  ${cost}`, `${name} for ${cost} coins`)),
+      ...BUYABLE.map((g, i) => btn(SHOP_BASE + i, `${g.name.replace(' L1', '')}  ${g.cost}`, `${g.name}: ${g.dmg} damage, ${(20 / g.cd * g.burst).toFixed(1).replace('.0', '')} shots/s${g.sp ? ', ' + g.sp : ''}`)),
+      btn(SHOP_UPGRADE, 'Upgrade gun in hand', 'The gun in your hand becomes its star or next level'),
+      btn(SHOP_AMMO, `Ammo  ${AMMO_COST}`, 'Refill the gun in your hand'),
+    ],
+    exit_action: { label: { text: 'Close' } },
+  };
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const ddir = path.join(ROOT, 'datapack/data/arena/dialog');
+  fs.mkdirSync(ddir, { recursive: true });
+  fs.writeFileSync(path.join(ddir, 'armory.json'), JSON.stringify(armoryDialog(), null, 2) + '\n');
   const dir = path.join(ROOT, 'datapack/data/arena/function/gun');
   fs.rmSync(dir, { recursive: true, force: true });
   fs.mkdirSync(dir, { recursive: true });

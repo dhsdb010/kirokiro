@@ -1,0 +1,18 @@
+{
+  "criteria": {
+    "click": {
+      "trigger": "minecraft:player_interacted_with_entity",
+      "conditions": {
+        "item": {
+          "items": "minecraft:carrot_on_a_stick",
+          "predicates": {
+            "minecraft:custom_data": "{gun_any:1b}"
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "arena:gun/click"
+  }
+}

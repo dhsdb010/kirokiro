@@ -1,0 +1,298 @@
+{
+  "type": "minecraft:multi_action",
+  "title": {
+    "text": "ARMORY",
+    "color": "gold",
+    "bold": true
+  },
+  "body": {
+    "type": "minecraft:plain_message",
+    "contents": {
+      "text": "Pay with the coins your kills earn (see the sidebar). Gear and guns.",
+      "color": "gray"
+    },
+    "width": 300
+  },
+  "can_close_with_escape": true,
+  "columns": 3,
+  "actions": [
+    {
+      "label": {
+        "text": "Medkit  80"
+      },
+      "tooltip": {
+        "text": "Medkit for 80 coins"
+      },
+      "width": 150,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger buy set 1"
+      }
+    },
+    {
+      "label": {
+        "text": "Shield  120"
+      },
+      "tooltip": {
+        "text": "Shield for 120 coins"
+      },
+      "width": 150,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger buy set 2"
+      }
+    },
+    {
+      "label": {
+        "text": "Sharp sword  200"
+      },
+      "tooltip": {
+        "text": "Sharp sword for 200 coins"
+      },
+      "width": 150,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger buy set 3"
+      }
+    },
+    {
+      "label": {
+        "text": "Speed boost  100"
+      },
+      "tooltip": {
+        "text": "Speed boost for 100 coins"
+      },
+      "width": 150,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger buy set 4"
+      }
+    },
+    {
+      "label": {
+        "text": "Heat shield  90"
+      },
+      "tooltip": {
+        "text": "Heat shield for 90 coins"
+      },
+      "width": 150,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger buy set 5"
+      }
+    },
+    {
+      "label": {
+        "text": "Iron sword  150"
+      },
+      "tooltip": {
+        "text": "Iron sword for 150 coins"
+      },
+      "width": 150,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger buy set 6"
+      }
+    },
+    {
+      "label": {
+        "text": "Diamond sword  300"
+      },
+      "tooltip": {
+        "text": "Diamond sword for 300 coins"
+      },
+      "width": 150,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger buy set 7"
+      }
+    },
+    {
+      "label": {
+        "text": "Iron armor  220"
+      },
+      "tooltip": {
+        "text": "Iron armor for 220 coins"
+      },
+      "width": 150,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger buy set 8"
+      }
+    },
+    {
+      "label": {
+        "text": "Diamond armor  450"
+      },
+      "tooltip": {
+        "text": "Diamond armor for 450 coins"
+      },
+      "width": 150,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger buy set 9"
+      }
+    },
+    {
+      "label": {
+        "text": "Bow + 32 arrows  120"
+      },
+      "tooltip": {
+        "text": "Bow + 32 arrows for 120 coins"
+      },
+      "width": 150,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger buy set 10"
+      }
+    },
+    {
+      "label": {
+        "text": "Pistol  100"
+      },
+      "tooltip": {
+        "text": "Pistol: 6 damage, 2 shots/s"
+      },
+      "width": 150,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger buy set 11"
+      }
+    },
+    {
+      "label": {
+        "text": "Rifle  250"
+      },
+      "tooltip": {
+        "text": "Rifle: 6 damage, 5 shots/s"
+      },
+      "width": 150,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger buy set 12"
+      }
+    },
+    {
+      "label": {
+        "text": "Flamethrower  300"
+      },
+      "tooltip": {
+        "text": "Flamethrower: 2 damage, 10 shots/s, burn"
+      },
+      "width": 150,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger buy set 13"
+      }
+    },
+    {
+      "label": {
+        "text": "Blow Dart  250"
+      },
+      "tooltip": {
+        "text": "Blow Dart: 10 damage, 2 shots/s, poison"
+      },
+      "width": 150,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger buy set 14"
+      }
+    },
+    {
+      "label": {
+        "text": "Sniper  400"
+      },
+      "tooltip": {
+        "text": "Sniper: 30 damage, 1 shots/s, pierce"
+      },
+      "width": 150,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger buy set 15"
+      }
+    },
+    {
+      "label": {
+        "text": "Elder Gun  300"
+      },
+      "tooltip": {
+        "text": "Elder Gun: 2 damage, 1.1 shots/s, root"
+      },
+      "width": 150,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger buy set 16"
+      }
+    },
+    {
+      "label": {
+        "text": "Zapper  450"
+      },
+      "tooltip": {
+        "text": "Zapper: 12 damage, 2 shots/s, chain"
+      },
+      "width": 150,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger buy set 17"
+      }
+    },
+    {
+      "label": {
+        "text": "Gold Digger  200"
+      },
+      "tooltip": {
+        "text": "Gold Digger L1: 6 damage, 2 shots/s"
+      },
+      "width": 150,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger buy set 18"
+      }
+    },
+    {
+      "label": {
+        "text": "Rail Gun  600"
+      },
+      "tooltip": {
+        "text": "Rail Gun L1: 50 damage, 1 shots/s, pierce"
+      },
+      "width": 150,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger buy set 19"
+      }
+    },
+    {
+      "label": {
+        "text": "Upgrade gun in hand"
+      },
+      "tooltip": {
+        "text": "The gun in your hand becomes its star or next level"
+      },
+      "width": 150,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger buy set 20"
+      }
+    },
+    {
+      "label": {
+        "text": "Ammo  40"
+      },
+      "tooltip": {
+        "text": "Refill the gun in your hand"
+      },
+      "width": 150,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger buy set 21"
+      }
+    }
+  ],
+  "exit_action": {
+    "label": {
+      "text": "Close"
+    }
+  }
+}
