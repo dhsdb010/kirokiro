@@ -293,12 +293,19 @@ function colosseum() {
   const o = new Out('colosseum', 'colosseum');
   const { cx, cz } = COLO;
   clearBox(o, BOUNDS.colosseum, F - 3, F + 28);
-  ellipse(o, cx, cz, 46, 36, F - 3, F - 2, 'minecraft:stone_bricks');
+  ellipse(o, cx, cz, 46, 36, F - 3, F - 2, 'minecraft:red_sandstone');
   ellipse(o, cx, cz, 34, 24, F - 1, F - 1, 'minecraft:sand');
+  // desert floor: a red sand ring and a red sand centre, so the floor is not one flat colour
+  ring(o, cx, cz, 26, 16, 30, 20, F - 1, F - 1, 'minecraft:red_sand');
+  ellipse(o, cx, cz, 8, 6, F - 1, F - 1, 'minecraft:red_sand');
   // 6 tiers of seating, each one block higher than the one inside it
-  for (let t = 1; t <= 6; t++) ring(o, cx, cz, 34 + t - 1, 24 + t - 1, 34 + t, 24 + t, F - 1, F - 1 + t, t % 2 ? 'minecraft:sandstone' : 'minecraft:stone_bricks');
-  ring(o, cx, cz, 40, 30, 43, 33, F - 1, F + 5, 'minecraft:stone_bricks'); // promenade behind the top tier
-  ring(o, cx, cz, 43, 33, 44, 34, F - 1, F + 13, 'minecraft:stone_bricks'); // outer wall
+  for (let t = 1; t <= 6; t++) ring(o, cx, cz, 34 + t - 1, 24 + t - 1, 34 + t, 24 + t, F - 1, F - 1 + t, t % 2 ? 'minecraft:sandstone' : 'minecraft:red_sandstone');
+  // a half-block curb of red sandstone slabs between the floor and the first tier
+  ring(o, cx, cz, 33, 23, 34, 24, F, F, 'minecraft:red_sandstone_slab[type=bottom]');
+  ring(o, cx, cz, 40, 30, 43, 33, F - 1, F + 5, 'minecraft:red_sandstone'); // promenade behind the top tier
+  ring(o, cx, cz, 43, 33, 44, 34, F - 1, F + 13, 'minecraft:red_sandstone'); // outer wall
+  ring(o, cx, cz, 43, 33, 44, 34, F + 7, F + 7, 'minecraft:sandstone'); // a pale band around the wall
+  ring(o, cx, cz, 43, 33, 44, 34, F + 13, F + 13, 'minecraft:cut_red_sandstone');
   // glass dome: stepped shells, so no gaps between layers
   const dome = (k) => ({ a: Math.floor(44 * Math.sqrt(1 - (k / 10) ** 2)), b: Math.floor(34 * Math.sqrt(1 - (k / 10) ** 2)) });
   for (let k = 0; k <= 8; k++) ring(o, cx, cz, dome(k + 1).a, dome(k + 1).b, dome(k).a, dome(k).b, F + 14 + k, F + 14 + k, 'minecraft:glass');
@@ -306,14 +313,14 @@ function colosseum() {
   // spectator ring under the dome: a raised band, 5 wide, on top of the top seats. A glass railing on the inner edge.
   // Reached with /trigger spectate set 1. RING_SPOT 5200.5 209 4969.5 (north side of the ring)
   ring(o, cx, cz, 38, 28, 43, 33, F + 5, F + 8, 'minecraft:smooth_sandstone');
-  ring(o, cx, cz, 38, 28, 39, 29, F + 9, F + 9, 'minecraft:glass');
+  ring(o, cx, cz, 38, 28, 39, 29, F + 9, F + 9, 'minecraft:sandstone_wall'); // railing
   opening('spectator ring', 4, 10);
   sign(o, cx + 0.5, F + 12, cz - 31.6, 0, 'SPECTATOR RING\nfor voters and eliminated players\n/trigger spectate set 2 = leave', 1.4, 'arena_sign');
   // 4 team spawn rooms outside the wall, each with a 5-wide tunnel to the arena floor
   for (const t of TEAMS) {
     const [rx, rz] = ROOMS[t];
     const north = rz < cz;
-    o.fill(rx - 5, F - 1, rz - 5, rx + 5, F + 5, rz + 5, 'minecraft:stone_bricks', 'hollow');
+    o.fill(rx - 5, F - 1, rz - 5, rx + 5, F + 5, rz + 5, 'minecraft:sandstone', 'hollow');
     o.fill(rx - 4, F - 1, rz - 4, rx + 4, F - 1, rz + 4, `minecraft:${COLOR[t]}_concrete`);
     o.set(rx, F + 4, rz, 'minecraft:sea_lantern');
     if (north) o.fill(rx - 2, F, rz + 5, rx + 2, F + 3, cz - 19, 'minecraft:air');
@@ -323,7 +330,7 @@ function colosseum() {
   }
   // 4 monster gates (N, S, W, E) with wave holding pens behind them
   const pen = (x1, z1, x2, z2, lx, lz) => {
-    o.fill(x1, F - 1, z1, x2, F + 5, z2, 'minecraft:stone_bricks', 'hollow');
+    o.fill(x1, F - 1, z1, x2, F + 5, z2, 'minecraft:red_sandstone', 'hollow');
     o.set(lx, F + 4, lz, 'minecraft:sea_lantern');
   };
   pen(cx - 5, cz - 46, cx + 5, cz - 36, cx, cz - 41);
