@@ -40,6 +40,8 @@ AI companions (Mira, Brannock) join the server as normal players: no RCON, no ad
 
 ![Crusher, Rotgut and the Overseer](media/boss/all-bosses.png)
 
+**Demo video (2:38):** https://youtu.be/15T8HyMYC7k
+
 ## The AI companions
 
 Mira (aggressive scout) and Brannock (steady guardian) play as real players.

@@ -166,7 +166,7 @@ Minecraft datapacks (`.mcfunction`), Node.js, TypeScript, SpacetimeDB, RCON, min
 - Code: https://github.com/dhsdb010/kirokiro
 - Replay page (a recorded round, no install): https://dhsdb010.github.io/kirokiro/
 - Boss preview: https://dhsdb010.github.io/kirokiro/boss.html?rig=lich_lord (19 models: also `sand_colossus`, `hex_witch`, `nine_tail`, `quill_beast`, `void_wraith`, `tide_jelly`, `breach_beast`, `rotgut`, ...)
-- Demo video: [ add the YouTube link ]
+- Demo video: https://youtu.be/15T8HyMYC7k
 
 ## Try it
 ```bash
@@ -177,6 +177,6 @@ The full game needs a Minecraft server. Setup is in `README.md`.
 
 ## Before you submit
 - [x] Rules checked: public repo, MIT license detected, `.kiro/` at the root, Frankenstein category.
-- [ ] Add the video link (under 3 minutes, public on YouTube).
+- [x] Add the video link (2:38, public on YouTube): https://youtu.be/15T8HyMYC7k
 - [ ] Fill the five creators marked "see its BuiltByBit page" in `docs/ASSETS.md`.
 - [ ] Say in the write-up that all code was written after Oct 30, 2026 (it is in the README).
