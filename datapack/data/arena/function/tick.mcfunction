@@ -42,6 +42,13 @@ scoreboard players set @a[tag=!companion,scores={rescue=1..}] rescue 0
 scoreboard players remove @a[scores={arena_cd=1..}] arena_cd 1
 execute as @a[tag=companion,scores={rescue=1..}] run function arena:companion/rescue
 execute as @a[tag=companion] at @s unless entity @a[tag=!companion,distance=..300] if entity @a[tag=!companion,gamemode=!spectator] run function arena:companion/rescue
+# AI camera for the demo video (humans only): /trigger cam set 1 Mira, 2 Brannock, 3 stop; re-attached every 2 s
+scoreboard players enable @a[tag=!companion] cam
+execute as @a[tag=!companion,scores={cam=1..}] run function arena:cam/handle
+scoreboard players add #cam_t arena 1
+execute if score #cam_t arena matches 40.. as @a[tag=cam_mira] run function arena:cam/follow
+execute if score #cam_t arena matches 40.. as @a[tag=cam_brannock] run function arena:cam/follow
+execute if score #cam_t arena matches 40.. run scoreboard players set #cam_t arena 0
 # Squad orders (humans only): attack, defend, retreat, boss, hold, follow, come
 scoreboard players enable @a[tag=!companion] order
 execute as @a[tag=!companion,scores={order=1..}] run function arena:order/handle

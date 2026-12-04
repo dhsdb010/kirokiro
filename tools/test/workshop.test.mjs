@@ -172,3 +172,15 @@ test('squad orders: humans only, a fixed list sent only to the companions, a G k
   assert.deepEqual(cmds, [11, 12, 13, 14, 15, 16, 17].map((n) => `/trigger order set ${n}`));
   assert.deepEqual(J('minecraft/tags/dialog/quick_actions').values, ['arena:orders']);
 });
+
+test('AI camera: a spectator rides in a companion head, is never on a team, and never counts as downed', () => {
+  assert.match(F('setup'), /scoreboard objectives add cam trigger/);
+  assert.match(F('tick'), /execute as @a\[tag=!companion,scores=\{cam=1\.\.\}\] run function arena:cam\/handle/);
+  const h = F('cam/handle');
+  assert.match(h, /cam matches 1\.\.2 run team leave @s/);
+  assert.match(h, /cam matches 1\.\.2 run gamemode spectator @s/);
+  assert.doesNotMatch(h, /tag @s add downed/);
+  assert.match(F('cam/follow'), /run spectate Mira @s/);
+  assert.match(F('cam/follow'), /run spectate Brannock @s/);
+  for (const c of ['red', 'blue', 'green', 'yellow']) assert.match(F('lobby/tick'), new RegExp(`@a\\[tag=!companion,gamemode=!spectator,team=!${c}\\]`));
+});

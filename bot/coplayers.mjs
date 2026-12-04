@@ -43,7 +43,8 @@ function startAgent(name) {
   };
 
   const isAgent = (n) => NAMES.includes(n);
-  const humans = () => Object.values(bot.players).map((p) => p.entity).filter((e) => e && e !== bot.entity && !isAgent(e.username));
+  // Spectators (a downed player, or the camera account riding in our head) are not someone to follow.
+  const humans = () => Object.values(bot.players).filter((p) => p.gamemode !== 3).map((p) => p.entity).filter((e) => e && e !== bot.entity && !isAgent(e.username));
   const dist = (e) => bot.entity.position.distanceTo(e.position);
   // Every hostile mob the waves send, plus the boss bodies that are not hostile mobs in vanilla.
   const BOSS_BODIES = ['zombie', 'iron_golem', 'ravager'];

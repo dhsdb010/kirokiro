@@ -12,6 +12,8 @@ scoreboard objectives add rescue trigger
 scoreboard objectives add arena_cd dummy
 # Squad orders for the AI companions: /trigger order (menu), /trigger order set 11..17, or the G key dialog
 scoreboard objectives add order trigger
+# AI camera for recording the demo: /trigger cam set 1 (Mira), 2 (Brannock), 3 (stop)
+scoreboard objectives add cam trigger
 scoreboard objectives add arena_hud dummy {"text":"ZOMBIES RUN","color":"red"}
 scoreboard objectives setdisplay sidebar arena_hud
 scoreboard objectives setdisplay list arena_gold
