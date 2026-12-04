@@ -41,6 +41,10 @@ export const ROOMS = {
 };
 export const PENS = { N: [COLO.cx, COLO.cz - 41], S: [COLO.cx, COLO.cz + 41], W: [COLO.cx - 51, COLO.cz], E: [COLO.cx + 51, COLO.cz] };
 export const PODIUM_X = { 1: OVER.cx - 5, 2: OVER.cx - 15, 3: OVER.cx + 5, 4: OVER.cx + 15 }; // rank -> x
+export const LOBBY_R = 18; // lobby wall at cx +- 18, cz +- 18
+// south-wall buttons (x; all at y F + 2, z LOBBY.cz + LOBBY_R - 2) and team carpet offsets
+export const LOBBY_BUTTONS = { preview: 4985, enhance: 4989, maze: 4994, start: 5000, race: 5006, chase: 5012 };
+export const TEAM_PAD_DX = [-11, -4, 4, 11];
 export const BOARD_SLOTS = 9;
 export const BOARD_Z = OVER.cz + 11;
 export const boardX = (n) => OVER.cx - 20 + 5 * n;
@@ -200,90 +204,84 @@ function chaseHounds() {
 function lobby() {
   const o = new Out('lobby', 'lobby');
   const { cx, cz } = LOBBY;
-  const x0 = cx - 30, x1 = cx + 30, z0 = cz - 30, z1 = cz + 30;
+  // Compact plaza: 35 x 35 inside the wall. Everything is a few steps from the spawn.
+  const R = LOBBY_R, x0 = cx - R, x1 = cx + R, z0 = cz - R, z1 = cz + R;
   o.cmd('kill @e[type=text_display,tag=arena_sign]');
   clearBox(o, BOUNDS.lobby, F - 3, F + 14);
   o.fill(x0, F - 3, z0, x1, F - 2, z1, 'minecraft:stone_bricks');
   o.fill(x0, F - 1, z0, x1, F - 1, z1, 'minecraft:polished_andesite');
+  // lights in the floor every 6 blocks: no dark spots, so no night zombies spawn in the lobby
+  for (let x = cx - 15; x <= cx + 15; x += 6) for (let z = cz - 15; z <= cz + 15; z += 6) o.set(x, F - 1, z, 'minecraft:sea_lantern');
   // low wall around the plaza (3 high). The portal cuts through it on the east side.
   o.fill(x0, F, z0, x1, F + 2, z0, 'minecraft:quartz_bricks');
   o.fill(x0, F, z1, x1, F + 2, z1, 'minecraft:quartz_bricks');
   o.fill(x0, F, z0, x0, F + 2, z1, 'minecraft:quartz_bricks');
   o.fill(x1, F, z0, x1, F + 2, z1, 'minecraft:quartz_bricks');
-  // Greek-temple columns on a ring, with a slab beam on top
-  for (let i = 0; i <= 5; i++) {
-    const p = cx - 25 + i * 10;
-    for (const [x, z] of [[p, cz - 25], [p, cz + 25], [cx - 25, p], [cx + 25, p]]) o.fill(x, F, z, x, F + 7, z, 'minecraft:quartz_pillar');
+  // Greek-temple columns, 3 blocks in from the wall (a 3-wide walk behind them), with a slab beam on top.
+  // None stand in front of the south wall buttons.
+  const C = R - 4;
+  const cols = [[-C, -C], [C, -C], [-C, C], [C, C], [-5, -C], [5, -C], [-C, -5], [-C, 5], [C, -5], [C, 5]];
+  for (const [dx, dz] of cols) o.fill(cx + dx, F, cz + dz, cx + dx, F + 7, cz + dz, 'minecraft:quartz_pillar');
+  o.fill(cx - C, F + 8, cz - C, cx + C, F + 8, cz - C, 'minecraft:quartz_slab');
+  o.fill(cx - C, F + 8, cz + C, cx + C, F + 8, cz + C, 'minecraft:quartz_slab');
+  o.fill(cx - C, F + 8, cz - C, cx - C, F + 8, cz + C, 'minecraft:quartz_slab');
+  o.fill(cx + C, F + 8, cz - C, cx + C, F + 8, cz + C, 'minecraft:quartz_slab');
+  // spawn pad (LOBBY_SPAWN): gold for the player, lapis on each side for the two companions
+  for (const [dx, block] of [[0, 'minecraft:gold_block'], [-3, 'minecraft:lapis_block'], [3, 'minecraft:lapis_block']]) {
+    o.fill(cx + dx - 1, F - 1, cz - 15, cx + dx + 1, F - 1, cz - 13, 'minecraft:smooth_quartz');
+    o.set(cx + dx, F - 1, cz - 14, block);
   }
-  o.fill(cx - 25, F + 8, cz - 25, cx + 25, F + 8, cz - 25, 'minecraft:quartz_slab');
-  o.fill(cx - 25, F + 8, cz + 25, cx + 25, F + 8, cz + 25, 'minecraft:quartz_slab');
-  o.fill(cx - 25, F + 8, cz - 25, cx - 25, F + 8, cz + 25, 'minecraft:quartz_slab');
-  o.fill(cx + 25, F + 8, cz - 25, cx + 25, F + 8, cz + 25, 'minecraft:quartz_slab');
-  // spawn pads: gold for the player, lapis on each side for the two companions. 10 apart, 5 pads.
-  for (let i = 0; i < 5; i++) {
-    const px = cx - 20 + i * 10, pz = cz - 17;
-    for (const [dx, block] of [[0, 'minecraft:gold_block'], [-3, 'minecraft:lapis_block'], [3, 'minecraft:lapis_block']]) {
-      o.fill(px + dx - 1, F - 1, pz - 1, px + dx + 1, F - 1, pz + 1, 'minecraft:smooth_quartz');
-      o.set(px + dx, F - 1, pz, block);
-    }
-  }
-  // team zones: 7 x 7 colored floor with a carpet on top. Stepping on a carpet joins the team.
+  // team zones: 5 x 5 colored floor with a carpet on top. Stepping on a carpet joins the team.
   TEAMS.forEach((t, i) => {
-    const tx = cx - 18 + i * 12, tz = cz - 2;
-    o.fill(tx - 3, F - 1, tz - 3, tx + 3, F - 1, tz + 3, `minecraft:${COLOR[t]}_concrete`);
-    o.fill(tx - 3, F, tz - 3, tx + 3, F, tz + 3, `minecraft:${COLOR[t]}_carpet`);
-    sign(o, tx + 0.5, F + 2.5, tz + 0.5, 0, `TEAM ${t.toUpperCase()}\nstep on the carpet`, 1.2, 'arena_sign');
+    const tx = cx + TEAM_PAD_DX[i], tz = cz - 3;
+    o.fill(tx - 2, F - 1, tz - 2, tx + 2, F - 1, tz + 2, `minecraft:${COLOR[t]}_concrete`);
+    o.fill(tx - 2, F, tz - 2, tx + 2, F, tz + 2, `minecraft:${COLOR[t]}_carpet`);
+    sign(o, tx + 0.5, F + 2.3, tz + 0.5, 0, `TEAM ${t.toUpperCase()}\nstep on the carpet`, 0.9, 'arena_sign');
   });
   // rules boards on a black wall along the north side
-  o.fill(cx - 24, F + 1, cz - 29, cx + 24, F + 6, cz - 29, 'minecraft:black_concrete');
+  o.fill(cx - 16, F + 1, z0 + 1, cx + 16, F + 6, z0 + 1, 'minecraft:black_concrete');
   const boards = [
     'GAME RULES\nYou and 2 AI companions\nsurvive 5 waves, then\nkill the final boss.\n12 team deaths lose.\nPick a team, press START.',
     'WAVE SYSTEM\nWaves 1-4: more zombies,\nbetter gear each wave\n(leather, iron, diamond).\nWave 5: the final boss.\nSupply drop every wave.',
-    'SPECTATOR VOTING\nWatchers open the web\ndashboard and vote:\nspawn boss, drop loot,\nor heal everyone.\nWatch live: /trigger spectate set 1',
+    'SPECTATOR VOTING\nWatchers open the web\ndashboard and vote:\nspawn boss, drop loot,\nor heal everyone.\nWatch: /trigger spectate set 1',
     'YOUR COMPANIONS\nMira and Brannock walk\nyour trail, beside you.\nThey hit what you hit and\nguard you when hurt.\nLost? They teleport to you.',
   ];
-  boards.forEach((b, i) => sign(o, cx - 18 + i * 12 + 0.5, F + 3.5, cz - 28.4, 0, b, 1.1));
-  // shop board on the west wall
-  o.fill(cx - 29, F + 1, cz - 9, cx - 29, F + 6, cz + 9, 'minecraft:black_concrete');
-  sign(o, cx - 28.4, F + 3.5, cz + 0.5, -90, 'SHOP (in a run)\n/trigger buy set 1  medkit 80\n/trigger buy set 2  shield 120\n/trigger buy set 3  sharp sword 200\n/trigger buy set 4  speed 100\n/trigger buy set 5  heat shield 90\nThe desert burns: buy heat. Kills pay gold.', 1.1);
-  // START: lime panel, big button, and a sign. Poll block: START_BUTTON
-  o.fill(cx - 3, F + 1, cz + 29, cx + 3, F + 4, cz + 29, 'minecraft:lime_concrete');
-  o.set(cx, F + 2, cz + 28, 'minecraft:polished_blackstone_button[face=wall,facing=north]');
-  sign(o, cx + 0.5, F + 3.7, cz + 28.4, 180, 'START\npress the button\nor walk into the portal', 1.6);
-  // MAZE: orange panel and button for the giant maze. Poll block: MAZE_BUTTON
-  o.fill(cx - 13, F + 1, cz + 29, cx - 7, F + 4, cz + 29, 'minecraft:orange_concrete');
-  o.set(cx - 10, F + 2, cz + 28, 'minecraft:polished_blackstone_button[face=wall,facing=north]');
-  sign(o, cx - 9.5, F + 3.7, cz + 28.4, 180, 'MAZE\nfind 3 keys of your\ncolor and escape', 1.2);
-  // CHASE: purple panel and button for the chase in the stadium. Poll block: CHASE_BUTTON
-  o.fill(cx + 17, F + 1, cz + 29, cx + 23, F + 4, cz + 29, 'minecraft:purple_concrete');
-  o.set(cx + 20, F + 2, cz + 28, 'minecraft:polished_blackstone_button[face=wall,facing=north]');
-  sign(o, cx + 20.5, F + 3.7, cz + 28.4, 180, 'CHASE\ncarry the relic to the arch\nbefore you are caught', 1.1);
-  // WORKSHOP: gray panel, PREVIEW and ENHANCE buttons, a smithing table. Poll blocks: WS_PREVIEW, WS_ENHANCE
-  o.fill(cx - 27, F + 1, cz + 29, cx - 19, F + 4, cz + 29, 'minecraft:gray_concrete');
-  o.set(cx - 25, F + 2, cz + 28, 'minecraft:polished_blackstone_button[face=wall,facing=north]');
-  o.set(cx - 21, F + 2, cz + 28, 'minecraft:polished_blackstone_button[face=wall,facing=north]');
-  o.set(cx - 23, F, cz + 28, 'minecraft:smithing_table');
-  sign(o, cx - 22.5, F + 3.9, cz + 28.4, 180, 'ENHANCEMENT WORKSHOP\nhold a sword\nPREVIEW (left), ENHANCE (right)\n+1.2 damage a tier, up to +5\npaid in Scrap and Mutagen', 0.9);
-  sign(o, cx - 24.5, F + 2.6, cz + 28.4, 180, 'PREVIEW', 0.7);
-  sign(o, cx - 20.5, F + 2.6, cz + 28.4, 180, 'ENHANCE', 0.7);
-  // LOADOUT SHOP board on the west wall, south of the shop board
-  o.fill(cx - 29, F + 1, cz + 12, cx - 29, F + 6, cz + 24, 'minecraft:black_concrete');
-  sign(o, cx - 28.4, F + 3.5, cz + 18.5, -90, 'LOADOUT SHOP (Echoes)\n/trigger loadout set 1  iron sword 15\n/trigger loadout set 2  chainmail 10\n/trigger loadout set 3  3 golden apples 6\nEchoes stay between sessions.\nEarn them: win, place, maze, chase.', 1.1);
-  // RACE: cyan panel and button for the team race in the stadium. Poll block: RACE_BUTTON
-  o.fill(cx + 7, F + 1, cz + 29, cx + 13, F + 4, cz + 29, 'minecraft:cyan_concrete');
-  o.set(cx + 10, F + 2, cz + 28, 'minecraft:polished_blackstone_button[face=wall,facing=north]');
-  sign(o, cx + 10.5, F + 3.7, cz + 28.4, 180, 'RACE\nteam race in the\nPanathenaic stadium', 1.2);
+  boards.forEach((b, i) => sign(o, cx - 12 + i * 8 + 0.5, F + 3.5, z0 + 1.6, 0, b, 0.8));
+  // west wall: the shop board (north half) and the loadout shop board (south half)
+  o.fill(x0 + 1, F + 1, cz - 14, x0 + 1, F + 6, cz - 2, 'minecraft:black_concrete');
+  sign(o, x0 + 1.6, F + 3.5, cz - 7.5, -90, 'SHOP (in a run)\n/trigger buy set 1  medkit 80\n/trigger buy set 2  shield 120\n/trigger buy set 3  sharp sword 200\n/trigger buy set 4  speed 100\n/trigger buy set 5  heat shield 90\nThe desert burns: buy heat.', 0.85);
+  o.fill(x0 + 1, F + 1, cz + 2, x0 + 1, F + 6, cz + 14, 'minecraft:black_concrete');
+  sign(o, x0 + 1.6, F + 3.5, cz + 8.5, -90, 'LOADOUT SHOP (Echoes)\n/trigger loadout set 1  iron sword 15\n/trigger loadout set 2  chainmail 10\n/trigger loadout set 3  3 golden apples 6\nEchoes stay between sessions.\nEarn them: win, place, maze, chase.', 0.85);
+  // south wall: one row of panels, each with its button. Poll blocks: see LOBBY_BUTTONS (x, F + 2, z1 - 2)
+  const bz = z1 - 2, pz = z1 - 1;
+  const panel = (x, w, color, title, scale) => {
+    o.fill(x - w, F + 1, pz, x + w, F + 4, pz, `minecraft:${color}_concrete`);
+    sign(o, x + 0.5, F + 3.7, bz + 0.4, 180, title, scale);
+  };
+  const button = (x) => o.set(x, F + 2, bz, 'minecraft:polished_blackstone_button[face=wall,facing=north]');
+  const B = LOBBY_BUTTONS;
+  panel(B.start, 2, 'lime', 'START\npress or walk\ninto the portal', 0.9); button(B.start);
+  panel(B.maze, 2, 'orange', 'MAZE\nfind 3 keys', 0.9); button(B.maze);
+  panel(B.race, 2, 'cyan', 'RACE\nteam race', 0.9); button(B.race);
+  panel(B.chase, 2, 'purple', 'CHASE\ncarry the relic', 0.9); button(B.chase);
+  // WORKSHOP: one wider gray panel with PREVIEW and ENHANCE buttons and a smithing table between them
+  const wx = (B.preview + B.enhance) / 2;
+  panel(wx, 3, 'gray', 'WORKSHOP\nhold a sword\n+1.2 damage a tier', 0.8);
+  button(B.preview); button(B.enhance);
+  o.set(wx, F, bz, 'minecraft:smithing_table');
+  sign(o, B.preview + 0.5, F + 2.6, bz + 0.4, 180, 'PREVIEW', 0.55);
+  sign(o, B.enhance + 0.5, F + 2.6, bz + 0.4, 180, 'ENHANCE', 0.55);
   // dimensional portal on the east side: 7 wide, 8 tall, frame of crying obsidian
-  const px = cx + 30;
+  const px = x1;
   o.fill(px - 1, F, cz - 4, px, F + 8, cz + 4, 'minecraft:crying_obsidian');
   o.fill(px - 1, F, cz - 3, px, F + 7, cz + 3, 'minecraft:air');
   o.fill(px, F, cz - 3, px, F + 7, cz + 3, 'minecraft:purple_stained_glass');
   opening('lobby portal', 7, 8);
-  sign(o, px - 1.6, F + 9.5, cz + 0.5, -90, 'DIMENSIONAL PORTAL\nteam + companions go through', 1.3);
+  sign(o, px - 1.6, F + 9.5, cz + 0.5, -90, 'DIMENSIONAL PORTAL\nteam + companions go through', 1.1);
   // backup button beside the portal. Poll block: PORTAL_BUTTON
   o.set(px, F + 2, cz + 8, 'minecraft:quartz_bricks');
   o.set(px - 1, F + 2, cz + 8, 'minecraft:polished_blackstone_button[face=wall,facing=west]');
-  sign(o, px - 1.6, F + 3.4, cz + 8.5, -90, 'backup portal button', 0.8);
+  sign(o, px - 1.6, F + 3.4, cz + 8.5, -90, 'backup portal button', 0.7);
   o.cmd(`setworldspawn ${cx} ${F} ${cz - 14}`);
   return o;
 }

@@ -48,11 +48,11 @@ await run('clear Walker');
 await run('scoreboard players set Walker af_pv 0');
 await run('scoreboard players set Walker af_echo 0');
 await run('item replace entity Walker weapon.mainhand with minecraft:stone_sword');
-await run('tp Walker 4977.5 200 5026.5 180 0');
+await run('tp Walker 4987.5 200 5014.5 180 0');
 await sleep(1200);
 
 async function press(x) {
-  const btn = walker.blockAt(new Vec3(x, 202, 5028));
+  const btn = walker.blockAt(new Vec3(x, 202, 5016));
   if (btn?.name === 'polished_blackstone_button') await walker.activateBlock(btn);
   await sleep(700);
   return btn?.name;
@@ -62,22 +62,22 @@ const unpress = () => sleep(1300);
 
 // ---- the workshop: preview first, then pay
 seen = [];
-check('the ENHANCE button exists', (await press(4979)) === 'polished_blackstone_button');
+check('the ENHANCE button exists', (await press(4989)) === 'polished_blackstone_button');
 check('ENHANCE without a preview does nothing and says so', (await tier()) === 0 && saw(/Press PREVIEW first/));
 await unpress();
 seen = [];
-check('the PREVIEW button exists', (await press(4975)) === 'polished_blackstone_button');
+check('the PREVIEW button exists', (await press(4985)) === 'polished_blackstone_button');
 check('PREVIEW shows tier, damage before and after, and the cost', saw(/Tier \+0 -> \+1\s+damage 5\.0 -> 6\.2/) && saw(/Cost: 4 Scrap, 0 Mutagen/), seen.filter((m) => /Workshop/.test(m)).join(' | '));
 check('one press gives one preview (the button stays powered for a second)', seen.filter((m) => /Cost:/.test(m)).length === 1);
 await unpress();
 seen = [];
-await press(4979);
+await press(4989);
 check('ENHANCE with no Scrap is refused', (await tier()) === 0 && saw(/Not enough Scrap/));
 await unpress();
 for (let i = 0; i < 4; i++) await run('execute as Walker run function arena:loot/scrap');
 check('4 Scrap in the inventory', (await found(SCRAP)) === 4);
 seen = [];
-await press(4979);
+await press(4989);
 await sleep(500);
 check('ENHANCE pays 4 Scrap and makes the sword +1', (await tier()) === 1 && (await found(SCRAP)) === 0 && saw(/Enhanced to \+1/));
 check('the +1 sword hits for 6.2 (5.0 + 1.2)', Math.abs((await damage()) - 6.2) < 0.01, String(await damage()));

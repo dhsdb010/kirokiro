@@ -31,9 +31,9 @@ await run('function arena:lobby/enter');
 await sleep(2500);
 
 // ---- the race
-await run('tp Walker 5010.5 200 5026.5 180 0');
+await run('tp Walker 5006.5 200 5014.5 180 0');
 await sleep(1200);
-const btn = walker.blockAt(new Vec3(5010, 202, 5028));
+const btn = walker.blockAt(new Vec3(5006, 202, 5016));
 check('the RACE button exists', btn?.name === 'polished_blackstone_button', btn?.name);
 await walker.activateBlock(btn);
 await sleep(1500);

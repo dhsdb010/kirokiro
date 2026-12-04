@@ -81,115 +81,113 @@ fill 4960 197 5037 5040 214 5037 minecraft:air
 fill 4960 197 5038 5040 214 5038 minecraft:air
 fill 4960 197 5039 5040 214 5039 minecraft:air
 fill 4960 197 5040 5040 214 5040 minecraft:air
-fill 4970 197 4970 5030 198 5030 minecraft:stone_bricks
-fill 4970 199 4970 5030 199 5030 minecraft:polished_andesite
-fill 4970 200 4970 5030 202 4970 minecraft:quartz_bricks
-fill 4970 200 5030 5030 202 5030 minecraft:quartz_bricks
-fill 4970 200 4970 4970 202 5030 minecraft:quartz_bricks
-fill 5030 200 4970 5030 202 5030 minecraft:quartz_bricks
-fill 4975 200 4975 4975 207 4975 minecraft:quartz_pillar
-fill 4975 200 5025 4975 207 5025 minecraft:quartz_pillar
-fill 4975 200 4975 4975 207 4975 minecraft:quartz_pillar
-fill 5025 200 4975 5025 207 4975 minecraft:quartz_pillar
-fill 4985 200 4975 4985 207 4975 minecraft:quartz_pillar
-fill 4985 200 5025 4985 207 5025 minecraft:quartz_pillar
-fill 4975 200 4985 4975 207 4985 minecraft:quartz_pillar
-fill 5025 200 4985 5025 207 4985 minecraft:quartz_pillar
-fill 4995 200 4975 4995 207 4975 minecraft:quartz_pillar
-fill 4995 200 5025 4995 207 5025 minecraft:quartz_pillar
-fill 4975 200 4995 4975 207 4995 minecraft:quartz_pillar
-fill 5025 200 4995 5025 207 4995 minecraft:quartz_pillar
-fill 5005 200 4975 5005 207 4975 minecraft:quartz_pillar
-fill 5005 200 5025 5005 207 5025 minecraft:quartz_pillar
-fill 4975 200 5005 4975 207 5005 minecraft:quartz_pillar
-fill 5025 200 5005 5025 207 5005 minecraft:quartz_pillar
-fill 5015 200 4975 5015 207 4975 minecraft:quartz_pillar
-fill 5015 200 5025 5015 207 5025 minecraft:quartz_pillar
-fill 4975 200 5015 4975 207 5015 minecraft:quartz_pillar
-fill 5025 200 5015 5025 207 5015 minecraft:quartz_pillar
-fill 5025 200 4975 5025 207 4975 minecraft:quartz_pillar
-fill 5025 200 5025 5025 207 5025 minecraft:quartz_pillar
-fill 4975 200 5025 4975 207 5025 minecraft:quartz_pillar
-fill 5025 200 5025 5025 207 5025 minecraft:quartz_pillar
-fill 4975 208 4975 5025 208 4975 minecraft:quartz_slab
-fill 4975 208 5025 5025 208 5025 minecraft:quartz_slab
-fill 4975 208 4975 4975 208 5025 minecraft:quartz_slab
-fill 5025 208 4975 5025 208 5025 minecraft:quartz_slab
-fill 4979 199 4982 4981 199 4984 minecraft:smooth_quartz
-setblock 4980 199 4983 minecraft:gold_block
-fill 4976 199 4982 4978 199 4984 minecraft:smooth_quartz
-setblock 4977 199 4983 minecraft:lapis_block
-fill 4982 199 4982 4984 199 4984 minecraft:smooth_quartz
-setblock 4983 199 4983 minecraft:lapis_block
-fill 4989 199 4982 4991 199 4984 minecraft:smooth_quartz
-setblock 4990 199 4983 minecraft:gold_block
-fill 4986 199 4982 4988 199 4984 minecraft:smooth_quartz
-setblock 4987 199 4983 minecraft:lapis_block
-fill 4992 199 4982 4994 199 4984 minecraft:smooth_quartz
-setblock 4993 199 4983 minecraft:lapis_block
-fill 4999 199 4982 5001 199 4984 minecraft:smooth_quartz
-setblock 5000 199 4983 minecraft:gold_block
-fill 4996 199 4982 4998 199 4984 minecraft:smooth_quartz
-setblock 4997 199 4983 minecraft:lapis_block
-fill 5002 199 4982 5004 199 4984 minecraft:smooth_quartz
-setblock 5003 199 4983 minecraft:lapis_block
-fill 5009 199 4982 5011 199 4984 minecraft:smooth_quartz
-setblock 5010 199 4983 minecraft:gold_block
-fill 5006 199 4982 5008 199 4984 minecraft:smooth_quartz
-setblock 5007 199 4983 minecraft:lapis_block
-fill 5012 199 4982 5014 199 4984 minecraft:smooth_quartz
-setblock 5013 199 4983 minecraft:lapis_block
-fill 5019 199 4982 5021 199 4984 minecraft:smooth_quartz
-setblock 5020 199 4983 minecraft:gold_block
-fill 5016 199 4982 5018 199 4984 minecraft:smooth_quartz
-setblock 5017 199 4983 minecraft:lapis_block
-fill 5022 199 4982 5024 199 4984 minecraft:smooth_quartz
-setblock 5023 199 4983 minecraft:lapis_block
-fill 4979 199 4995 4985 199 5001 minecraft:red_concrete
-fill 4979 200 4995 4985 200 5001 minecraft:red_carpet
-summon text_display 4982.5 202.5 4998.5 {Tags:["arena_sign"],text:{text:"TEAM RED\nstep on the carpet"},billboard:"fixed",Rotation:[0f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.2f,1.2f,1.2f]}}
-fill 4991 199 4995 4997 199 5001 minecraft:blue_concrete
-fill 4991 200 4995 4997 200 5001 minecraft:blue_carpet
-summon text_display 4994.5 202.5 4998.5 {Tags:["arena_sign"],text:{text:"TEAM BLUE\nstep on the carpet"},billboard:"fixed",Rotation:[0f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.2f,1.2f,1.2f]}}
-fill 5003 199 4995 5009 199 5001 minecraft:lime_concrete
-fill 5003 200 4995 5009 200 5001 minecraft:lime_carpet
-summon text_display 5006.5 202.5 4998.5 {Tags:["arena_sign"],text:{text:"TEAM GREEN\nstep on the carpet"},billboard:"fixed",Rotation:[0f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.2f,1.2f,1.2f]}}
-fill 5015 199 4995 5021 199 5001 minecraft:yellow_concrete
-fill 5015 200 4995 5021 200 5001 minecraft:yellow_carpet
-summon text_display 5018.5 202.5 4998.5 {Tags:["arena_sign"],text:{text:"TEAM YELLOW\nstep on the carpet"},billboard:"fixed",Rotation:[0f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.2f,1.2f,1.2f]}}
-fill 4976 201 4971 5024 206 4971 minecraft:black_concrete
-summon text_display 4982.5 203.5 4971.6 {Tags:["arena_sign"],text:{text:"GAME RULES\nYou and 2 AI companions\nsurvive 5 waves, then\nkill the final boss.\n12 team deaths lose.\nPick a team, press START."},billboard:"fixed",Rotation:[0f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.1f,1.1f,1.1f]}}
-summon text_display 4994.5 203.5 4971.6 {Tags:["arena_sign"],text:{text:"WAVE SYSTEM\nWaves 1-4: more zombies,\nbetter gear each wave\n(leather, iron, diamond).\nWave 5: the final boss.\nSupply drop every wave."},billboard:"fixed",Rotation:[0f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.1f,1.1f,1.1f]}}
-summon text_display 5006.5 203.5 4971.6 {Tags:["arena_sign"],text:{text:"SPECTATOR VOTING\nWatchers open the web\ndashboard and vote:\nspawn boss, drop loot,\nor heal everyone.\nWatch live: /trigger spectate set 1"},billboard:"fixed",Rotation:[0f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.1f,1.1f,1.1f]}}
-summon text_display 5018.5 203.5 4971.6 {Tags:["arena_sign"],text:{text:"YOUR COMPANIONS\nMira and Brannock walk\nyour trail, beside you.\nThey hit what you hit and\nguard you when hurt.\nLost? They teleport to you."},billboard:"fixed",Rotation:[0f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.1f,1.1f,1.1f]}}
-fill 4971 201 4991 4971 206 5009 minecraft:black_concrete
-summon text_display 4971.6 203.5 5000.5 {Tags:["arena_sign"],text:{text:"SHOP (in a run)\n/trigger buy set 1  medkit 80\n/trigger buy set 2  shield 120\n/trigger buy set 3  sharp sword 200\n/trigger buy set 4  speed 100\n/trigger buy set 5  heat shield 90\nThe desert burns: buy heat. Kills pay gold."},billboard:"fixed",Rotation:[-90f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.1f,1.1f,1.1f]}}
-fill 4997 201 5029 5003 204 5029 minecraft:lime_concrete
-setblock 5000 202 5028 minecraft:polished_blackstone_button[face=wall,facing=north]
-summon text_display 5000.5 203.7 5028.4 {Tags:["arena_sign"],text:{text:"START\npress the button\nor walk into the portal"},billboard:"fixed",Rotation:[180f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.6f,1.6f,1.6f]}}
-fill 4987 201 5029 4993 204 5029 minecraft:orange_concrete
-setblock 4990 202 5028 minecraft:polished_blackstone_button[face=wall,facing=north]
-summon text_display 4990.5 203.7 5028.4 {Tags:["arena_sign"],text:{text:"MAZE\nfind 3 keys of your\ncolor and escape"},billboard:"fixed",Rotation:[180f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.2f,1.2f,1.2f]}}
-fill 5017 201 5029 5023 204 5029 minecraft:purple_concrete
-setblock 5020 202 5028 minecraft:polished_blackstone_button[face=wall,facing=north]
-summon text_display 5020.5 203.7 5028.4 {Tags:["arena_sign"],text:{text:"CHASE\ncarry the relic to the arch\nbefore you are caught"},billboard:"fixed",Rotation:[180f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.1f,1.1f,1.1f]}}
-fill 4973 201 5029 4981 204 5029 minecraft:gray_concrete
-setblock 4975 202 5028 minecraft:polished_blackstone_button[face=wall,facing=north]
-setblock 4979 202 5028 minecraft:polished_blackstone_button[face=wall,facing=north]
-setblock 4977 200 5028 minecraft:smithing_table
-summon text_display 4977.5 203.9 5028.4 {Tags:["arena_sign"],text:{text:"ENHANCEMENT WORKSHOP\nhold a sword\nPREVIEW (left), ENHANCE (right)\n+1.2 damage a tier, up to +5\npaid in Scrap and Mutagen"},billboard:"fixed",Rotation:[180f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.9f,0.9f,0.9f]}}
-summon text_display 4975.5 202.6 5028.4 {Tags:["arena_sign"],text:{text:"PREVIEW"},billboard:"fixed",Rotation:[180f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.7f,0.7f,0.7f]}}
-summon text_display 4979.5 202.6 5028.4 {Tags:["arena_sign"],text:{text:"ENHANCE"},billboard:"fixed",Rotation:[180f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.7f,0.7f,0.7f]}}
-fill 4971 201 5012 4971 206 5024 minecraft:black_concrete
-summon text_display 4971.6 203.5 5018.5 {Tags:["arena_sign"],text:{text:"LOADOUT SHOP (Echoes)\n/trigger loadout set 1  iron sword 15\n/trigger loadout set 2  chainmail 10\n/trigger loadout set 3  3 golden apples 6\nEchoes stay between sessions.\nEarn them: win, place, maze, chase."},billboard:"fixed",Rotation:[-90f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.1f,1.1f,1.1f]}}
-fill 5007 201 5029 5013 204 5029 minecraft:cyan_concrete
-setblock 5010 202 5028 minecraft:polished_blackstone_button[face=wall,facing=north]
-summon text_display 5010.5 203.7 5028.4 {Tags:["arena_sign"],text:{text:"RACE\nteam race in the\nPanathenaic stadium"},billboard:"fixed",Rotation:[180f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.2f,1.2f,1.2f]}}
-fill 5029 200 4996 5030 208 5004 minecraft:crying_obsidian
-fill 5029 200 4997 5030 207 5003 minecraft:air
-fill 5030 200 4997 5030 207 5003 minecraft:purple_stained_glass
-summon text_display 5028.4 209.5 5000.5 {Tags:["arena_sign"],text:{text:"DIMENSIONAL PORTAL\nteam + companions go through"},billboard:"fixed",Rotation:[-90f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.3f,1.3f,1.3f]}}
-setblock 5030 202 5008 minecraft:quartz_bricks
-setblock 5029 202 5008 minecraft:polished_blackstone_button[face=wall,facing=west]
-summon text_display 5028.4 203.4 5008.5 {Tags:["arena_sign"],text:{text:"backup portal button"},billboard:"fixed",Rotation:[-90f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.8f,0.8f,0.8f]}}
+fill 4982 197 4982 5018 198 5018 minecraft:stone_bricks
+fill 4982 199 4982 5018 199 5018 minecraft:polished_andesite
+setblock 4985 199 4985 minecraft:sea_lantern
+setblock 4985 199 4991 minecraft:sea_lantern
+setblock 4985 199 4997 minecraft:sea_lantern
+setblock 4985 199 5003 minecraft:sea_lantern
+setblock 4985 199 5009 minecraft:sea_lantern
+setblock 4985 199 5015 minecraft:sea_lantern
+setblock 4991 199 4985 minecraft:sea_lantern
+setblock 4991 199 4991 minecraft:sea_lantern
+setblock 4991 199 4997 minecraft:sea_lantern
+setblock 4991 199 5003 minecraft:sea_lantern
+setblock 4991 199 5009 minecraft:sea_lantern
+setblock 4991 199 5015 minecraft:sea_lantern
+setblock 4997 199 4985 minecraft:sea_lantern
+setblock 4997 199 4991 minecraft:sea_lantern
+setblock 4997 199 4997 minecraft:sea_lantern
+setblock 4997 199 5003 minecraft:sea_lantern
+setblock 4997 199 5009 minecraft:sea_lantern
+setblock 4997 199 5015 minecraft:sea_lantern
+setblock 5003 199 4985 minecraft:sea_lantern
+setblock 5003 199 4991 minecraft:sea_lantern
+setblock 5003 199 4997 minecraft:sea_lantern
+setblock 5003 199 5003 minecraft:sea_lantern
+setblock 5003 199 5009 minecraft:sea_lantern
+setblock 5003 199 5015 minecraft:sea_lantern
+setblock 5009 199 4985 minecraft:sea_lantern
+setblock 5009 199 4991 minecraft:sea_lantern
+setblock 5009 199 4997 minecraft:sea_lantern
+setblock 5009 199 5003 minecraft:sea_lantern
+setblock 5009 199 5009 minecraft:sea_lantern
+setblock 5009 199 5015 minecraft:sea_lantern
+setblock 5015 199 4985 minecraft:sea_lantern
+setblock 5015 199 4991 minecraft:sea_lantern
+setblock 5015 199 4997 minecraft:sea_lantern
+setblock 5015 199 5003 minecraft:sea_lantern
+setblock 5015 199 5009 minecraft:sea_lantern
+setblock 5015 199 5015 minecraft:sea_lantern
+fill 4982 200 4982 5018 202 4982 minecraft:quartz_bricks
+fill 4982 200 5018 5018 202 5018 minecraft:quartz_bricks
+fill 4982 200 4982 4982 202 5018 minecraft:quartz_bricks
+fill 5018 200 4982 5018 202 5018 minecraft:quartz_bricks
+fill 4986 200 4986 4986 207 4986 minecraft:quartz_pillar
+fill 5014 200 4986 5014 207 4986 minecraft:quartz_pillar
+fill 4986 200 5014 4986 207 5014 minecraft:quartz_pillar
+fill 5014 200 5014 5014 207 5014 minecraft:quartz_pillar
+fill 4995 200 4986 4995 207 4986 minecraft:quartz_pillar
+fill 5005 200 4986 5005 207 4986 minecraft:quartz_pillar
+fill 4986 200 4995 4986 207 4995 minecraft:quartz_pillar
+fill 4986 200 5005 4986 207 5005 minecraft:quartz_pillar
+fill 5014 200 4995 5014 207 4995 minecraft:quartz_pillar
+fill 5014 200 5005 5014 207 5005 minecraft:quartz_pillar
+fill 4986 208 4986 5014 208 4986 minecraft:quartz_slab
+fill 4986 208 5014 5014 208 5014 minecraft:quartz_slab
+fill 4986 208 4986 4986 208 5014 minecraft:quartz_slab
+fill 5014 208 4986 5014 208 5014 minecraft:quartz_slab
+fill 4999 199 4985 5001 199 4987 minecraft:smooth_quartz
+setblock 5000 199 4986 minecraft:gold_block
+fill 4996 199 4985 4998 199 4987 minecraft:smooth_quartz
+setblock 4997 199 4986 minecraft:lapis_block
+fill 5002 199 4985 5004 199 4987 minecraft:smooth_quartz
+setblock 5003 199 4986 minecraft:lapis_block
+fill 4987 199 4995 4991 199 4999 minecraft:red_concrete
+fill 4987 200 4995 4991 200 4999 minecraft:red_carpet
+summon text_display 4989.5 202.3 4997.5 {Tags:["arena_sign"],text:{text:"TEAM RED\nstep on the carpet"},billboard:"fixed",Rotation:[0f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.9f,0.9f,0.9f]}}
+fill 4994 199 4995 4998 199 4999 minecraft:blue_concrete
+fill 4994 200 4995 4998 200 4999 minecraft:blue_carpet
+summon text_display 4996.5 202.3 4997.5 {Tags:["arena_sign"],text:{text:"TEAM BLUE\nstep on the carpet"},billboard:"fixed",Rotation:[0f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.9f,0.9f,0.9f]}}
+fill 5002 199 4995 5006 199 4999 minecraft:lime_concrete
+fill 5002 200 4995 5006 200 4999 minecraft:lime_carpet
+summon text_display 5004.5 202.3 4997.5 {Tags:["arena_sign"],text:{text:"TEAM GREEN\nstep on the carpet"},billboard:"fixed",Rotation:[0f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.9f,0.9f,0.9f]}}
+fill 5009 199 4995 5013 199 4999 minecraft:yellow_concrete
+fill 5009 200 4995 5013 200 4999 minecraft:yellow_carpet
+summon text_display 5011.5 202.3 4997.5 {Tags:["arena_sign"],text:{text:"TEAM YELLOW\nstep on the carpet"},billboard:"fixed",Rotation:[0f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.9f,0.9f,0.9f]}}
+fill 4984 201 4983 5016 206 4983 minecraft:black_concrete
+summon text_display 4988.5 203.5 4983.6 {Tags:["arena_sign"],text:{text:"GAME RULES\nYou and 2 AI companions\nsurvive 5 waves, then\nkill the final boss.\n12 team deaths lose.\nPick a team, press START."},billboard:"fixed",Rotation:[0f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.8f,0.8f,0.8f]}}
+summon text_display 4996.5 203.5 4983.6 {Tags:["arena_sign"],text:{text:"WAVE SYSTEM\nWaves 1-4: more zombies,\nbetter gear each wave\n(leather, iron, diamond).\nWave 5: the final boss.\nSupply drop every wave."},billboard:"fixed",Rotation:[0f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.8f,0.8f,0.8f]}}
+summon text_display 5004.5 203.5 4983.6 {Tags:["arena_sign"],text:{text:"SPECTATOR VOTING\nWatchers open the web\ndashboard and vote:\nspawn boss, drop loot,\nor heal everyone.\nWatch: /trigger spectate set 1"},billboard:"fixed",Rotation:[0f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.8f,0.8f,0.8f]}}
+summon text_display 5012.5 203.5 4983.6 {Tags:["arena_sign"],text:{text:"YOUR COMPANIONS\nMira and Brannock walk\nyour trail, beside you.\nThey hit what you hit and\nguard you when hurt.\nLost? They teleport to you."},billboard:"fixed",Rotation:[0f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.8f,0.8f,0.8f]}}
+fill 4983 201 4986 4983 206 4998 minecraft:black_concrete
+summon text_display 4983.6 203.5 4992.5 {Tags:["arena_sign"],text:{text:"SHOP (in a run)\n/trigger buy set 1  medkit 80\n/trigger buy set 2  shield 120\n/trigger buy set 3  sharp sword 200\n/trigger buy set 4  speed 100\n/trigger buy set 5  heat shield 90\nThe desert burns: buy heat."},billboard:"fixed",Rotation:[-90f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.85f,0.85f,0.85f]}}
+fill 4983 201 5002 4983 206 5014 minecraft:black_concrete
+summon text_display 4983.6 203.5 5008.5 {Tags:["arena_sign"],text:{text:"LOADOUT SHOP (Echoes)\n/trigger loadout set 1  iron sword 15\n/trigger loadout set 2  chainmail 10\n/trigger loadout set 3  3 golden apples 6\nEchoes stay between sessions.\nEarn them: win, place, maze, chase."},billboard:"fixed",Rotation:[-90f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.85f,0.85f,0.85f]}}
+fill 4998 201 5017 5002 204 5017 minecraft:lime_concrete
+summon text_display 5000.5 203.7 5016.4 {Tags:["arena_sign"],text:{text:"START\npress or walk\ninto the portal"},billboard:"fixed",Rotation:[180f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.9f,0.9f,0.9f]}}
+setblock 5000 202 5016 minecraft:polished_blackstone_button[face=wall,facing=north]
+fill 4992 201 5017 4996 204 5017 minecraft:orange_concrete
+summon text_display 4994.5 203.7 5016.4 {Tags:["arena_sign"],text:{text:"MAZE\nfind 3 keys"},billboard:"fixed",Rotation:[180f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.9f,0.9f,0.9f]}}
+setblock 4994 202 5016 minecraft:polished_blackstone_button[face=wall,facing=north]
+fill 5004 201 5017 5008 204 5017 minecraft:cyan_concrete
+summon text_display 5006.5 203.7 5016.4 {Tags:["arena_sign"],text:{text:"RACE\nteam race"},billboard:"fixed",Rotation:[180f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.9f,0.9f,0.9f]}}
+setblock 5006 202 5016 minecraft:polished_blackstone_button[face=wall,facing=north]
+fill 5010 201 5017 5014 204 5017 minecraft:purple_concrete
+summon text_display 5012.5 203.7 5016.4 {Tags:["arena_sign"],text:{text:"CHASE\ncarry the relic"},billboard:"fixed",Rotation:[180f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.9f,0.9f,0.9f]}}
+setblock 5012 202 5016 minecraft:polished_blackstone_button[face=wall,facing=north]
+fill 4984 201 5017 4990 204 5017 minecraft:gray_concrete
+summon text_display 4987.5 203.7 5016.4 {Tags:["arena_sign"],text:{text:"WORKSHOP\nhold a sword\n+1.2 damage a tier"},billboard:"fixed",Rotation:[180f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.8f,0.8f,0.8f]}}
+setblock 4985 202 5016 minecraft:polished_blackstone_button[face=wall,facing=north]
+setblock 4989 202 5016 minecraft:polished_blackstone_button[face=wall,facing=north]
+setblock 4987 200 5016 minecraft:smithing_table
+summon text_display 4985.5 202.6 5016.4 {Tags:["arena_sign"],text:{text:"PREVIEW"},billboard:"fixed",Rotation:[180f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.55f,0.55f,0.55f]}}
+summon text_display 4989.5 202.6 5016.4 {Tags:["arena_sign"],text:{text:"ENHANCE"},billboard:"fixed",Rotation:[180f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.55f,0.55f,0.55f]}}
+fill 5017 200 4996 5018 208 5004 minecraft:crying_obsidian
+fill 5017 200 4997 5018 207 5003 minecraft:air
+fill 5018 200 4997 5018 207 5003 minecraft:purple_stained_glass
+summon text_display 5016.4 209.5 5000.5 {Tags:["arena_sign"],text:{text:"DIMENSIONAL PORTAL\nteam + companions go through"},billboard:"fixed",Rotation:[-90f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.1f,1.1f,1.1f]}}
+setblock 5018 202 5008 minecraft:quartz_bricks
+setblock 5017 202 5008 minecraft:polished_blackstone_button[face=wall,facing=west]
+summon text_display 5016.4 203.4 5008.5 {Tags:["arena_sign"],text:{text:"backup portal button"},billboard:"fixed",Rotation:[-90f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.7f,0.7f,0.7f]}}
 setworldspawn 5000 200 4986

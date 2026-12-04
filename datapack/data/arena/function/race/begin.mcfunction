@@ -1,5 +1,5 @@
 # Runs as the human who pressed RACE in the lobby. Teams race down their lanes in the Panathenaic stadium.
-# RACE_BUTTON 5010 202 5028    GATES at x 5554    FINISH ARCH at x 5630
+# RACE_BUTTON 5006 202 5016    GATES at x 5554    FINISH ARCH at x 5630
 execute unless score #in_match arena matches 0 run return run tellraw @s {"text":"Finish the match first.","color":"gray"}
 execute if score #race arena matches 1.. run return run tellraw @s {"text":"A race is already running.","color":"gray"}
 execute if score #chase arena matches 1.. run return run tellraw @s {"text":"A chase is running.","color":"gray"}

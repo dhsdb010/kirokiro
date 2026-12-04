@@ -13,7 +13,7 @@ west wall, south of the shop board). They move to the bunker in step 4.
 
 | Item | What was built |
 |---|---|
-| Enhancement workshop | Hold a sword, press PREVIEW (4975 202 5028) or `/trigger enhance set 1`: chat shows the tier now and next, the damage now and after (for example `5.0 -> 6.2`), the cost, and what you carry. ENHANCE (4979 202 5028) or `/trigger enhance set 2` only works after a preview of the same tier. It takes the materials, adds a +1.2 attack damage modifier, writes the tier into the sword (lore `Enhanced +N`, glint). Tiers 1 to 5. Lobby only. |
+| Enhancement workshop | Hold a sword, press PREVIEW (4985 202 5016) or `/trigger enhance set 1`: chat shows the tier now and next, the damage now and after (for example `5.0 -> 6.2`), the cost, and what you carry. ENHANCE (4989 202 5016) or `/trigger enhance set 2` only works after a preview of the same tier. It takes the materials, adds a +1.2 attack damage modifier, writes the tier into the sword (lore `Enhanced +N`, glint). Tiers 1 to 5. Lobby only. |
 | Costs (Scrap / Mutagen) | +1: 4/0, +2: 8/0, +3: 12/1, +4: 16/2, +5: 24/4 |
 | Scrap | 1 per arena zombie kill, to the human who killed it. A stopgap source until the extraction zone (step 5) |
 | Mutagen | 1 to every human when a boss (Crusher or Rotgut) is killed, by anyone; 2 more each on the win |

@@ -1,6 +1,6 @@
 # Runs as the human who pressed CHASE in the lobby. That human's team runs: its human carries the relic from the
 # stadium gates to the finish arch. Every other team with a human hunts them. With no other human team, mutant hounds hunt.
-# CHASE_BUTTON 5020 202 5028    GATES x 5554 (closed for the 3 second head start)    FINISH ARCH x 5630
+# CHASE_BUTTON 5012 202 5016    GATES x 5554 (closed for the 3 second head start)    FINISH ARCH x 5630
 execute unless score #in_match arena matches 0 run return run tellraw @s {"text":"Finish the match first.","color":"gray"}
 execute if score #race arena matches 1.. run return run tellraw @s {"text":"A race is running.","color":"gray"}
 execute if score #maze arena matches 1 run return run tellraw @s {"text":"The maze is running.","color":"gray"}

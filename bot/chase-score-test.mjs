@@ -33,9 +33,9 @@ await run('function arena:lobby/enter');
 await sleep(2500);
 
 async function pressChase() {
-  await run('tp Walker 5020.5 200 5026.5 180 0');
+  await run('tp Walker 5012.5 200 5014.5 180 0');
   await sleep(1200);
-  const btn = walker.blockAt(new Vec3(5020, 202, 5028));
+  const btn = walker.blockAt(new Vec3(5012, 202, 5016));
   if (btn?.name === 'polished_blackstone_button') await walker.activateBlock(btn);
   await sleep(1200);
   return btn?.name;

@@ -23,17 +23,20 @@ Building is idempotent: running a function again rebuilds that zone.
 | Name | x y z | Used by |
 |---|---|---|
 | LOBBY_SPAWN | 5000.5 200 4986.5 | `lobby/enter`, `match/reset` |
-| START_BUTTON | 5000 202 5028 | `lobby/tick` (powered poll) |
-| PORTAL_BUTTON (backup) | 5029 202 5008 | `lobby/tick` |
-| PORTAL_ZONE | x 5026..5029, y 200..207, z 4997..5003 | `lobby/tick` (walk in = ready) |
-| TEAM CARPETS | red 4982, blue 4994, green 5006, yellow 5018, z 4998 (7 x 7) | `lobby/tick` |
+| START_BUTTON | 5000 202 5016 | `lobby/tick` (powered poll) |
+| PORTAL_BUTTON (backup) | 5017 202 5008 | `lobby/tick` |
+| PORTAL_ZONE | x 5014..5017, y 200..207, z 4997..5003 | `lobby/tick` (walk in = ready) |
+| TEAM CARPETS | red 4989, blue 4996, green 5004, yellow 5011, z 4997 (5 x 5) | `lobby/tick` |
+| MAZE / CHASE buttons | 4994 / 5012, y 202, z 5016 | `lobby/tick` |
+| WORKSHOP PREVIEW / ENHANCE | 4985 / 4989, y 202, z 5016 | `lobby/tick` (one action per press) |
+| Lobby size | 35 x 35 inside the wall (x, z 4983..5017), floor lights against night spawns | `map/lobby` |
 | ARENA_CENTER | 5200.5 200 5000.5 | final boss spawn |
 | PEN_N / PEN_E / PEN_S / PEN_W | 5200 4960 / 5250 5000 / 5200 5040 / 5150 5000 | `wave/spawn_one_map` |
 | ROOM red / blue | 5182 4958 / 5218 4958 | `map/place` |
 | ROOM green / yellow | 5182 5042 / 5218 5042 | `map/place` |
 | PODIUM x by rank | 1: 5395, 2: 5385, 3: 5405, 4: 5415 (z 5000) | `map/podium` |
 | RETURN_BUTTON | 5400 202 5018 | `match/gameover_tick` |
-| RACE_BUTTON | 5010 202 5028 | `lobby/tick` starts `race/begin` |
+| RACE_BUTTON | 5006 202 5016 | `lobby/tick` starts `race/begin` |
 | RING_SPOT (spectator ring) | 5200.5 209 4969.5 | `spectate/watch` |
 | PODIUM fireworks | 5395 203 5000 | `fx/podium` (3 bursts) |
 | STADIUM lanes (z of the first block of lane 1..4) | 4992, 4996, 5000, 5004 (3 wide each) | `map/race_place` |
@@ -63,7 +66,7 @@ game over -> win or lose, 5 s later: team kills ranked, podium, companions on pe
 | Every corridor and gate 3 wide, 3 tall | Gates and tunnels are 5 wide, 4 tall. Checked by `tools/test/map.test.mjs`. |
 | Spectator ring under the dome: a raised band 4 to 5 wide with a glass railing, for voters and eliminated players | Built and tested. Reached with `/trigger spectate set 1` (leave with `set 2`). There is no stairway, so the ring is for teleport only. Players are put in adventure mode there. |
 | Per-player score boards in the game over zone | Built and tested. 9 pedestals at z 5011, x 5380 + 5n. Kills, waves survived, keys found, gold. |
-| Chase event in the stadium | Built and tested. CHASE button at 5020 202 5028. Runners start past the gates (x 5559), hunters behind (x 5552), hounds at x 5548 when there are no human hunters. |
+| Chase event in the stadium | Built and tested. CHASE button at 5012 202 5016. Runners start past the gates (x 5559), hunters behind (x 5552), hounds at x 5548 when there are no human hunters. |
 | Fireworks over the winning platform, banners on the top 3 platforms | Built and tested. Fireworks also fire when a team wins the stadium race and when a team escapes the maze. |
 | Panathenaic stadium: white marble U, 4 team lanes 3 wide, start gates, finish arch, seating both sides and around the curve | Built and tested: the team race and the relic chase. |
 | Giant maze: 17 x 17 cells, 69 x 69 blocks, walls 4 high, every corridor 3 wide | Built and tested (see "The giant maze" below) |
@@ -78,7 +81,7 @@ game over -> win or lose, 5 s later: team kills ranked, podium, companions on pe
 
 ## The giant maze
 
-Entry: the orange MAZE button in the lobby (4990 202 5028). Build it with `/function arena:map/maze` (needs the forceload first).
+Entry: the orange MAZE button in the lobby (4994 202 5016). Build it with `/function arena:map/maze` (needs the forceload first).
 The maze is made from a fixed seed (108), so it is the same every time. `tools/test/maze.test.mjs` proves it is a perfect maze,
 every team can reach the exit, each lever can be reached before its gate, and all 12 key chests are reachable.
 

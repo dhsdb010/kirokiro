@@ -35,9 +35,9 @@ await run('function arena:lobby/enter');
 await sleep(2500);
 
 // ---- enter the maze with the MAZE button
-await run('tp Walker 4990.5 200 5026.5 180 0');
+await run('tp Walker 4994.5 200 5014.5 180 0');
 await sleep(1200);
-const btn = walker.blockAt(new Vec3(4990, 202, 5028));
+const btn = walker.blockAt(new Vec3(4994, 202, 5016));
 check('the MAZE button exists', btn?.name === 'polished_blackstone_button', btn?.name);
 const g1 = gateRegion(MAZE.gates[0]);
 check('gate 1 is closed before the run', await block(g1[0], F + 1, g1[2], 'minecraft:polished_blackstone_bricks'));

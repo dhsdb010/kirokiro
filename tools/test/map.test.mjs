@@ -81,7 +81,7 @@ test('score boards: one pedestal per slot inside the game over zone, clear of th
 });
 
 test('lobby: START, RACE, MAZE and CHASE buttons on the south wall', () => {
-  for (const x of [5000, 5010, 4990, 5020]) assert.ok(byName.lobby.lines.some((l) => l.startsWith(`setblock ${x} ${F + 2} 5028 minecraft:polished_blackstone_button`)), `button at ${x}`);
+  for (const x of [5000, 5006, 4994, 5012, 4985, 4989]) assert.ok(byName.lobby.lines.some((l) => l.startsWith(`setblock ${x} ${F + 2} 5016 minecraft:polished_blackstone_button`)), `button at ${x}`);
 });
 
 test('map: team rooms and pens do not overlap each other', () => {

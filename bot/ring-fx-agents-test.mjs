@@ -52,7 +52,7 @@ await sleep(1500);
 await run('function arena:lobby/enter');
 await sleep(2000);
 check('the ring floor is solid across its width', await block(5200, 208, 4967, 'minecraft:smooth_sandstone') && await block(5200, 208, 4969, 'minecraft:smooth_sandstone') && await block(5200, 208, 4971, 'minecraft:smooth_sandstone'));
-check('the ring has a glass railing on the inner edge', await block(5200, 209, 4971, 'minecraft:glass'));
+check('the ring has a sandstone wall railing on the inner edge', await block(5200, 209, 4971, 'minecraft:sandstone_wall'));
 walker.chat('/trigger spectate set 1');
 await sleep(1500);
 check('/trigger spectate set 1 puts the player on the ring', await near('Walker', 5200, 209, 4969, 4));

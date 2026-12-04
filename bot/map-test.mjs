@@ -37,9 +37,9 @@ await sleep(1500);
 check('stepping on the red carpet joins team red', passed(await run('execute if entity @a[name=Walker,team=red]')));
 
 // 2. press START (the real button)
-await run('tp Walker 5000.5 200 5026.5 180 0');
+await run('tp Walker 5000.5 200 5014.5 180 0');
 await sleep(1200);
-const btn = walker.blockAt(new Vec3(5000, 202, 5028));
+const btn = walker.blockAt(new Vec3(5000, 202, 5016));
 check('the START button exists', btn?.name === 'polished_blackstone_button', btn?.name);
 await walker.activateBlock(btn);
 await sleep(2500);
