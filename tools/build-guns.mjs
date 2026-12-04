@@ -223,6 +223,9 @@ export function buildGuns() {
     ...BUYABLE.map((g, i) => `tellraw @s [{"text":" [BUY] ","color":"green","bold":true,"click_event":{"action":"run_command","command":"/trigger buy set ${SHOP_BASE + i}"},"hover_event":{"action":"show_text","value":"${g.name}: ${g.dmg} damage"}},{"text":"${g.name}","color":"white"},{"text":"  ${g.cost} coins","color":"yellow"},{"text":"  ${g.dmg} dmg${g.sp ? ', ' + g.sp : ''}","color":"dark_gray"}]`),
     `tellraw @s [{"text":" [UPGRADE] ","color":"gold","bold":true,"click_event":{"action":"run_command","command":"/trigger buy set ${SHOP_UPGRADE}"},"hover_event":{"action":"show_text","value":"The gun in your hand becomes ★ or its next level"}},{"text":"the gun in your hand (★ or next level)","color":"white"}]`,
     `tellraw @s [{"text":" [AMMO] ","color":"aqua","bold":true,"click_event":{"action":"run_command","command":"/trigger buy set ${SHOP_AMMO}"}},{"text":"refill the gun in your hand","color":"white"},{"text":"  ${AMMO_COST} coins","color":"yellow"}]`]);
+  const pistol = GUNS.find((g) => g.key === 'pistol');
+  W('starter', ['# Called by player/loadout: every human starts a run with a Pistol, full magazine and reserve.',
+    `give @s ${item(pistol)}`, `scoreboard players set @s gm_${pistol.id} ${pistol.mag}`, `scoreboard players set @s gr_${pistol.id} ${pistol.res}`]);
   W('objectives', ['# Called by setup: one magazine and one reserve score per gun.', 'scoreboard objectives add gun_use minecraft.used:minecraft.carrot_on_a_stick', 'scoreboard objectives add gun_id dummy', 'scoreboard objectives add gun_cd dummy', 'scoreboard objectives add gun_rl dummy', 'scoreboard objectives add gun_rlid dummy', 'scoreboard players set #four arena 4',
     ...GUNS.flatMap((g) => [`scoreboard objectives add gm_${g.id} dummy`, `scoreboard objectives add gr_${g.id} dummy`])]);
   return f;

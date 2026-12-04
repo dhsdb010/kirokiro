@@ -169,7 +169,7 @@ await sleep(300);
 check('run start keeps the +3 sword', passed(await run('execute if items entity Walker container.* minecraft:stone_sword[minecraft:custom_data~{af_tier:3}]')));
 check('run start keeps loadout gear and materials', passed(await run('execute if items entity Walker container.* minecraft:iron_sword[minecraft:custom_data~{af_keep:1b}]')) && (await found(SCRAP)) === 2 && (await found(MUT)) === 1); // 2 Scrap: the boss is an arena zombie too
 check('run start clears plain items and adds no spare stone sword', (await found('minecraft:dirt')) === 0 && (await found('minecraft:stone_sword')) === 1);
-check('run start still gives the kit (armor, food)', passed(await run('execute if items entity Walker armor.chest minecraft:leather_chestplate')) && (await found('minecraft:cooked_beef')) === 8);
+check('run start still gives the kit (armor, food, a Pistol)', passed(await run('execute if items entity Walker armor.chest minecraft:leather_chestplate')) && (await found('minecraft:cooked_beef')) === 12 && (await found('minecraft:bread')) === 8 && (await found('minecraft:carrot_on_a_stick[minecraft:custom_data~{gun:1}]')) === 1);
 
 // ---- restore on join from SpacetimeDB
 walker.quit();
