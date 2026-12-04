@@ -52,3 +52,13 @@ test('arena mobs drop nothing: every arena mob and hound is marked once', () => 
   assert.match(n, /CanPickUpLoot:0b/);
   for (const s of ['head', 'chest', 'legs', 'feet', 'mainhand', 'offhand']) assert.match(n, new RegExp(`${s}:0f`));
 });
+
+test('lobby is a safe zone: hostile mobs there are removed every tick, with no drops', () => {
+  assert.match(F('tick'), /^function arena:lobby\/no_mobs$/m);
+  const n = F('lobby/no_mobs');
+  assert.match(n, /type=#arena:hostile,tag=!arena_mob,tag=!rig_core,x=4978,y=185,z=4978,dx=44,dy=50,dz=44/);
+  const r = F('lobby/remove_mob');
+  assert.match(r, /DeathLootTable:"minecraft:empty"/);
+  const tag = JSON.parse(fs.readFileSync(new URL('../../datapack/data/arena/tags/entity_type/hostile.json', import.meta.url), 'utf8'));
+  for (const m of ['minecraft:zombie', 'minecraft:skeleton', 'minecraft:creeper', 'minecraft:spider', 'minecraft:phantom']) assert.ok(tag.values.includes(m), m);
+});

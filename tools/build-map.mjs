@@ -298,6 +298,8 @@ function lobby() {
   o.set(px - 1, F + 2, cz + 8, 'minecraft:polished_blackstone_button[face=wall,facing=west]');
   sign(o, px - 1.6, F + 3.4, cz + 8.5, -90, 'backup portal button', 0.7);
   o.cmd(`setworldspawn ${cx} ${F} ${cz - 14}`);
+  // a rebuild knocks the old lanterns loose: remove the dropped items it leaves
+  o.cmd(`kill @e[type=minecraft:item,x=${cx - 30},y=${F - 5},z=${cz - 30},dx=60,dy=25,dz=60]`);
   return o;
 }
 

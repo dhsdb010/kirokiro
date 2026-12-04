@@ -280,3 +280,4 @@ setblock 5018 202 5008 minecraft:quartz_bricks
 setblock 5017 202 5008 minecraft:polished_blackstone_button[face=wall,facing=west]
 summon text_display 5016.4 203.4 5008.5 {Tags:["arena_sign"],text:{text:"backup portal button"},billboard:"fixed",Rotation:[-90f,0f],background:-1073741824,line_width:260,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.7f,0.7f,0.7f]}}
 setworldspawn 5000 200 4986
+kill @e[type=minecraft:item,x=4970,y=195,z=4970,dx=60,dy=25,dz=60]
