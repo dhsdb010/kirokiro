@@ -98,6 +98,7 @@ await run('function arena:match/reset');
 await sleep(1000);
 await run('scoreboard players set #map arena 1');
 await run('scoreboard players set #state arena 1');
+await run('scoreboard players set #wave arena 2');
 await run('function arena:boss/spawn');
 await sleep(600);
 check('a Director boss is CRUSHER with its own model (8 parts)', passed(await run('execute if entity @e[type=minecraft:zombie,tag=arena_boss,tag=!arena_final,tag=rig_core,tag=rig_crusher]')) && (await count('@e[type=minecraft:item_display,tag=rig_of_crusher]')) === 8);
@@ -105,11 +106,19 @@ check('Crusher keeps its numbers (100 health, fire resistance)', (await num('dat
 check('Crusher growths are full bright', passed(await run('execute if entity @e[type=minecraft:item_display,tag=rig_p_back_glow,nbt={brightness:{sky:15,block:15}}]')));
 await run('function arena:boss/spawn');
 await sleep(600);
-check('a second Director boss stays a plain big zombie', (await count('@e[type=minecraft:zombie,tag=rig_core]')) === 1 && (await count(PART)) === 8);
+check('a second Director boss is refused: one boss at a time', (await count('@e[type=minecraft:zombie,tag=arena_boss]')) === 1 && (await count(PART)) === 8);
 await run('function arena:boss/final');
 await sleep(800);
 check('the final boss takes the rig over (Crusher parts gone, Rotgut parts on)', passed(await run('execute if entity @e[type=minecraft:zombie,tag=arena_final,tag=rig_core,tag=rig_rotgut]')) && (await count('@e[type=minecraft:zombie,tag=rig_core]')) === 1 && (await count('@e[type=minecraft:item_display,tag=rig_of_crusher]')) === 0 && (await count('@e[type=minecraft:item_display,tag=rig_of_rotgut]')) === 10);
-check('the Director boss that lost the rig is visible again', !passed(await run('execute if entity @e[type=minecraft:zombie,tag=arena_boss,tag=!arena_final,nbt={active_effects:[{id:"minecraft:invisibility"}]}]')));
+check('Crusher leaves when the final boss arrives: only one boss', (await count('@e[type=minecraft:zombie,tag=arena_boss]')) === 1);
+await run('function arena:match/reset');
+await sleep(800);
+await run('scoreboard players set #map arena 1');
+await run('scoreboard players set #state arena 1');
+await run('scoreboard players set #wave arena 1');
+await run('function arena:boss/spawn');
+await sleep(400);
+check('no Crusher in wave 1', (await count('@e[type=minecraft:zombie,tag=arena_boss]')) === 0);
 
 // ---- plain map: the final boss near a player
 await run('function arena:match/reset');
@@ -125,6 +134,7 @@ await run('function arena:match/reset');
 await sleep(1000);
 await run('scoreboard players set #map arena 1');
 await run('scoreboard players set #state arena 1');
+await run('scoreboard players set #wave arena 2');
 await run('function arena:boss/spawn');
 await sleep(500);
 await run('execute as @e[tag=rig_crusher,limit=1] run function arena:rig/enrage');

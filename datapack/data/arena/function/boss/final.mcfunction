@@ -1,5 +1,10 @@
 # The final boss of the run. Plain run: near a random player. Colosseum run: in the middle of the arena floor.
 # ARENA_CENTER 5200.5 200 5000.5
+# One boss at a time: a Crusher still alive leaves the arena (no drops, no kill credit) when Rotgut arrives.
+execute if entity @e[type=zombie,tag=arena_boss,tag=!arena_final] run tellraw @a {"text":"Crusher flees from Rotgut.","color":"dark_green"}
+execute as @e[type=zombie,tag=arena_boss,tag=!arena_final] at @s run particle minecraft:large_smoke ~ ~1 ~ 0.8 1.5 0.8 0.02 60
+execute as @e[type=zombie,tag=arena_boss,tag=!arena_final] run function arena:lobby/remove_mob
+bossbar set arena:rig_crusher visible false
 execute if score #map arena matches 0 as @r at @s run summon zombie ~ ~ ~ {Tags:["arena_mob","arena_boss","arena_final","arena_new"],PersistenceRequired:1b,CustomName:"Rotgut the Gravedigger",Health:200f,attributes:[{id:"minecraft:max_health",base:200},{id:"minecraft:scale",base:2},{id:"minecraft:attack_damage",base:7},{id:"minecraft:armor",base:8},{id:"minecraft:follow_range",base:80}]}
 execute if score #map arena matches 2 as @r[tag=!companion,gamemode=!spectator] at @s run summon zombie ~ ~ ~ {Tags:["arena_mob","arena_boss","arena_final","arena_new"],PersistenceRequired:1b,CustomName:"Rotgut the Gravedigger",Health:200f,attributes:[{id:"minecraft:max_health",base:200},{id:"minecraft:scale",base:2},{id:"minecraft:attack_damage",base:7},{id:"minecraft:armor",base:8},{id:"minecraft:follow_range",base:80}]}
 execute if score #map arena matches 0 as @e[type=zombie,tag=arena_new] at @s run spreadplayers ~ ~ 8 16 false @s
