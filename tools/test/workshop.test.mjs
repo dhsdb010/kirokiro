@@ -126,7 +126,10 @@ test('arena bosses: 10 kinds, each arena its own length and boss waves', () => {
   for (let k = 1; k <= 10; k++) assert.match(F('boss10/tick'), new RegExp(`bs_kind matches ${k} run function arena:boss10/a${k}`));
   const plan = F('boss10/plan');
   const ends = { 1: 10, 2: 35, 3: 50, 4: 77 };
-  assert.match(plan, /unless score #arena_sel arena matches 2\.\.6 if score #wave arena matches 10 run scoreboard players set #fin arena 1/);
+  // Arena 1, the Colosseum, is the short one (for a demo): 7 waves, Rotgut on the last
+  assert.match(plan, /unless score #arena_sel arena matches 2\.\.6 if score #wave arena matches 7 run scoreboard players set #fin arena 1/);
+  assert.match(plan, /unless score #arena_sel arena matches 2\.\.6 if score #wave arena matches 7 run scoreboard players set #bk arena 1/);
+  assert.doesNotMatch(plan, /unless score #arena_sel arena matches 2\.\.6 if score #wave arena matches 10 /);
   for (const [a, w] of Object.entries(ends).slice(1)) assert.match(plan, new RegExp(`#arena_sel arena matches ${a} if score #wave arena matches ${w} run scoreboard players set #fin arena 1`));
   assert.match(plan, /matches 5\.\.6 if score #wave arena matches 100 run scoreboard players set #fin arena 1/);
   assert.match(plan, /matches 2 if score #wave arena matches 14 run scoreboard players set #bk arena 1/);
@@ -183,4 +186,15 @@ test('AI camera: a spectator rides in a companion head, is never on a team, and 
   assert.match(F('cam/follow'), /run spectate Mira @s/);
   assert.match(F('cam/follow'), /run spectate Brannock @s/);
   for (const c of ['red', 'blue', 'green', 'yellow']) assert.match(F('lobby/tick'), new RegExp(`@a\\[tag=!companion,gamemode=!spectator,team=!${c}\\]`));
+});
+
+test('a wave past 2 minutes makes its mobs glow; the podium never has a monster', () => {
+  assert.match(F('wave/next'), /scoreboard players set #wtime arena 0/);
+  const t = F('wave/tick');
+  assert.match(t, /if score #left arena matches 1\.\. run scoreboard players add #wtime arena 1/);
+  assert.match(t, /#wtime arena matches 2400\.\. as @e\[tag=arena_mob,tag=!arena_boss,tag=!rig_core,tag=!af_glow\] run function arena:wave\/glow/);
+  assert.match(F('wave/glow'), /data merge entity @s \{Glowing:1b\}/);
+  const m = F('lobby/no_mobs');
+  assert.match(m, /in minecraft:overworld as @e\[type=#arena:hostile,x=5355,y=180,z=4955,dx=90,dy=70,dz=90\] run function arena:lobby\/remove_mob/);
+  assert.match(m, /in minecraft:overworld as @e\[tag=arena_mob,x=5355,y=180,z=4955,dx=90,dy=70,dz=90\] run function arena:lobby\/remove_mob/);
 });

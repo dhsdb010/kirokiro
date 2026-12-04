@@ -14,7 +14,9 @@ the title card. Plain gameplay footage is fine.
 5. Record A, B and the browser (OBS, or Cmd+Shift+5 per window). Cut them together after.
 
 Shortcuts while recording (you are op):
-- Skip to a boss: `/scoreboard players set #wave arena 9`, then `/kill @e[tag=arena_mob]`. Wave 10 is a boss.
+- The Colosseum (arena 1, the default) is 7 waves: Rotgut on wave 7, then the podium. A full run fits the video.
+- Skip to the boss: `/scoreboard players set #wave arena 6`, then `/kill @e[tag=arena_mob]`. Wave 7 is Rotgut.
+- See the glow: `/scoreboard players set #wtime arena 2390` during a wave (normally after 2 minutes).
 - Coins for the ARMORY: `/scoreboard players add @s arena_gold 1000`.
 - A flying boss: pick arena 5 in the hub (`/trigger pick set 5`) and skip to wave 20 or 60.
 

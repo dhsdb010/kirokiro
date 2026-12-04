@@ -28,6 +28,11 @@ execute if score #left arena matches 0 if score #delay arena matches 40 run titl
 execute if score #left arena matches 0 if score #delay arena matches 20 run title @a[tag=!companion] title {"text":"1","color":"red","bold":true}
 execute if score #left arena matches 0 if score #delay arena matches 1.. run scoreboard players remove #delay arena 1
 execute if score #left arena matches 0 if score #delay arena matches 0 run function arena:wave/next
+# A wave that lasts more than 2 minutes: the mobs left start to glow (seen through walls), so players can find them.
+# #wtime is reset to 0 by wave/next. Bosses are big and already have a health bar, so they are left out.
+execute if score #left arena matches 1.. run scoreboard players add #wtime arena 1
+execute if score #left arena matches 1.. if score #wtime arena matches 2400 run title @a[tag=!companion] actionbar {"text":"2 minutes! The mobs left are glowing. Hunt them down.","color":"yellow"}
+execute if score #left arena matches 1.. if score #wtime arena matches 2400.. as @e[tag=arena_mob,tag=!arena_boss,tag=!rig_core,tag=!af_glow] run function arena:wave/glow
 # Every 3 s, a wave mob with nobody near (16 blocks) is pointed at the nearest player: a tiny hit from them
 # makes it hunt that player across the arena.
 execute store result score #gt arena run time query gametime
