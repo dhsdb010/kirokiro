@@ -42,3 +42,13 @@ test('echoes: every award prints the balance for the bridge', () => {
   assert.match(F('echo/say'), /^\$say \[ZG\] echo p=@s a=\$\(b\)$/m);
   for (const p of ['win', 'chase/escaped', 'story/document', 'echo/placement', 'maze/exit_red', 'loadout/buy']) assert.match(F(p), /echo\/(add|report)/, p);
 });
+
+test('arena mobs drop nothing: every arena mob and hound is marked once', () => {
+  const t = F('tick');
+  assert.match(t, /execute as @e\[tag=arena_mob,tag=!arena_noloot\] run function arena:wave\/no_loot/);
+  assert.match(t, /execute as @e\[tag=chase_hound,tag=!arena_noloot\] run function arena:wave\/no_loot/);
+  const n = F('wave/no_loot');
+  assert.match(n, /DeathLootTable:"minecraft:empty"/);
+  assert.match(n, /CanPickUpLoot:0b/);
+  for (const s of ['head', 'chest', 'legs', 'feet', 'mainhand', 'offhand']) assert.match(n, new RegExp(`${s}:0f`));
+});
