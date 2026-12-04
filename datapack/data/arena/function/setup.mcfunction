@@ -167,5 +167,7 @@ scoreboard objectives add bs_id dummy
 scoreboard objectives add bs_kind dummy
 scoreboard objectives add bk_t dummy
 scoreboard objectives add bk_arm dummy
+# Guns (tools/build-guns.mjs): use statistic, cooldown, reload, a magazine and reserve per gun
+function arena:gun/objectives
 # Fails with "already exists" on a reload. That is fine.
 bossbar add arena:boss {"text":"Rotgut the Gravedigger","color":"red"}

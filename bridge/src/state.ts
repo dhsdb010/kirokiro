@@ -2,7 +2,7 @@
 import type { ZgEvent } from './parser.ts';
 import type { AgentInfo } from './agent.ts';
 
-export const SHOP_NAMES = ['a medkit', 'a shield', 'a sharp sword', 'a speed boost', 'a heat shield', 'an iron sword', 'a diamond sword', 'iron armor', 'diamond armor', 'a bow'];
+export const SHOP_NAMES = ['a medkit', 'a shield', 'a sharp sword', 'a speed boost', 'a heat shield', 'an iron sword', 'a diamond sword', 'iron armor', 'diamond armor', 'a bow', 'a Pistol', 'a Rifle', 'a Flamethrower', 'a Blow Dart', 'a Sniper', 'an Elder Gun', 'a Zapper', 'a Gold Digger', 'a Rail Gun', 'a gun upgrade', 'gun ammo'];
 
 export type FeedItem = { ts: number; type: string; text: string };
 export type State = {

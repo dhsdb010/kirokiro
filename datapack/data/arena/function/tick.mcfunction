@@ -14,6 +14,9 @@ execute store result storage arena:tmp g int 1 run scoreboard players get #gold 
 # Falling off a floating build puts you back on it
 function arena:world/void_catch
 
+# Guns: fire, reload (Q gives the gun back before the item sweep below)
+function arena:gun/tick
+
 # No items on the ground anywhere in the game
 function arena:world/no_items
 

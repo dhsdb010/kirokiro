@@ -151,9 +151,9 @@ export const record_event = spacetimedb.reducer(
         break;
       }
       case 'buy': {
-        if (n < 1 || n > 10) throw new SenderError('bad item');
+        if (n < 1 || n > 21) throw new SenderError('bad item');
         const who = cleanName(p);
-        addEvent(ctx, 'buy', `${who} bought ${['a medkit', 'a shield', 'a sharp sword', 'a speed boost', 'a heat shield', 'an iron sword', 'a diamond sword', 'iron armor', 'diamond armor', 'a bow'][n - 1]}`, tsMs);
+        addEvent(ctx, 'buy', `${who} bought ${['a medkit', 'a shield', 'a sharp sword', 'a speed boost', 'a heat shield', 'an iron sword', 'a diamond sword', 'iron armor', 'diamond armor', 'a bow', 'a Pistol', 'a Rifle', 'a Flamethrower', 'a Blow Dart', 'a Sniper', 'an Elder Gun', 'a Zapper', 'a Gold Digger', 'a Rail Gun', 'a gun upgrade', 'gun ammo'][n - 1]}`, tsMs);
         break;
       }
       case 'echo': {

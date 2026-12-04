@@ -9,6 +9,7 @@ execute if score @s buy matches 7 run function arena:shop/diamond_sword
 execute if score @s buy matches 8 run function arena:shop/iron_armor
 execute if score @s buy matches 9 run function arena:shop/diamond_armor
 execute if score @s buy matches 10 run function arena:shop/bow
-execute unless score @s buy matches 1..10 run function arena:shop/menu
+execute if score @s buy matches 11..21 run function arena:gun/handle
+execute unless score @s buy matches 1..21 run function arena:shop/menu
 scoreboard players set @s buy 0
 scoreboard players enable @s buy

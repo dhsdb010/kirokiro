@@ -1,0 +1,16 @@
+{
+  "values": [
+    "minecraft:air",
+    "minecraft:cave_air",
+    "minecraft:void_air",
+    "minecraft:short_grass",
+    "minecraft:tall_grass",
+    "minecraft:light",
+    "minecraft:water",
+    "minecraft:snow",
+    "minecraft:fern",
+    "minecraft:dead_bush",
+    "#minecraft:flowers",
+    "minecraft:fire"
+  ]
+}
