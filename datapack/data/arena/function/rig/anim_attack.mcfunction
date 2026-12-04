@@ -1,4 +1,5 @@
 # Generated. Runs as a boss: play its model's attack swing.
+execute if entity @s[tag=rig_breach_beast] run function arena:rig/breach_beast/to_attack
 execute if entity @s[tag=rig_breeze_tyrant] run function arena:rig/breeze_tyrant/to_attack
 execute if entity @s[tag=rig_brute_king] run function arena:rig/brute_king/to_attack
 execute if entity @s[tag=rig_crusher] run function arena:rig/crusher/to_attack
@@ -9,4 +10,6 @@ execute if entity @s[tag=rig_overseer] run function arena:rig/overseer/to_attack
 execute if entity @s[tag=rig_pale_matron] run function arena:rig/pale_matron/to_attack
 execute if entity @s[tag=rig_rotgut] run function arena:rig/rotgut/to_attack
 execute if entity @s[tag=rig_sandcaller] run function arena:rig/sandcaller/to_attack
+execute if entity @s[tag=rig_tide_jelly] run function arena:rig/tide_jelly/to_attack
 execute if entity @s[tag=rig_tidebreaker] run function arena:rig/tidebreaker/to_attack
+execute if entity @s[tag=rig_void_wraith] run function arena:rig/void_wraith/to_attack

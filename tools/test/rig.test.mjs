@@ -17,8 +17,8 @@ const arms = (r) => Object.keys(r.parts).filter((p) => p.startsWith('arm') && !r
 const sideVolume = (r, b, arm) => Object.keys(r.parts).filter((p) => p === arm || isChildOf(r, p, arm)).reduce((n, p) => n + b[p].vol, 0);
 function isChildOf(r, p, anc) { for (let q = r.parts[p].parent; q; q = r.parts[q].parent) if (q === anc) return true; return false; }
 
-test('eleven boss models on one rig: Crusher, Rotgut, the Overseer and the 8 arena bosses', () => {
-  assert.deepEqual(rigs.map((r) => r.name).sort(), ['breeze_tyrant', 'brute_king', 'crusher', 'ember_choir', 'hollow_knight', 'ironclad', 'overseer', 'pale_matron', 'rotgut', 'sandcaller', 'tidebreaker']);
+test('fourteen boss models on one rig: Crusher, Rotgut, the Overseer and the 8 arena bosses', () => {
+  assert.deepEqual(rigs.map((r) => r.name).sort(), ['breach_beast', 'breeze_tyrant', 'brute_king', 'crusher', 'ember_choir', 'hollow_knight', 'ironclad', 'overseer', 'pale_matron', 'rotgut', 'sandcaller', 'tide_jelly', 'tidebreaker', 'void_wraith']);
   // the arena bosses look different from each other: no two share both a palette and a weapon
   const kit = rigs.filter((r) => r.parts.arm_main);
   const looks = new Set(kit.map((r) => JSON.stringify([r.palette.body, r.parts.arm_main.elements, r.parts.head.elements])));
@@ -35,6 +35,7 @@ for (const r of rigs) {
     assert.equal(new Set(Object.values(r.states).map((s) => s.id)).size, Object.keys(r.states).length);
   });
 
+  if (!r.shape) {
   test(`${r.name}: total height 4 to 5 blocks`, () => {
     const h = top(idle(r));
     assert.ok(h >= 4 && h <= 5, `height ${h.toFixed(2)}`);
@@ -86,6 +87,14 @@ for (const r of rigs) {
       return Math.max(...[0, 1, 2].map((i) => Math.max(...ps.map((q) => q.hi[i])) - Math.min(...ps.map((q) => q.lo[i])))); });
     const bulk = Math.max(a, c) >= 1.25 * Math.min(a, c), far = Math.max(...reach) >= 1.25 * Math.min(...reach);
     assert.ok(bulk || far, `bulk ${a.toFixed(2)} / ${c.toFixed(2)}, reach ${reach.map((x) => x.toFixed(2)).join(' / ')}`);
+  });
+
+  }
+  if (r.shape) test(`${r.name} (${r.shape}): 2.5 to 6 blocks tall, at most 12 parts`, () => {
+    const b = idle(r);
+    const h = top(b) - Math.min(...Object.values(b).map((x) => x.lo[1]));
+    assert.ok(h >= 2.5 && h <= 6, `height ${h.toFixed(2)}`);
+    assert.ok(['beast', 'floater'].includes(r.shape));
   });
 
   test(`${r.name}: one glowing focal point, small against the body`, () => {

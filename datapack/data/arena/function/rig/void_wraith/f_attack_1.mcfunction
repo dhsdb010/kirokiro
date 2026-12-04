@@ -1,0 +1,14 @@
+# attack, keyframe 1: at tick 9, over 3 ticks
+data merge entity @e[type=minecraft:item_display,tag=rig_p_body,tag=rig_of_void_wraith,limit=1] {start_interpolation:0,interpolation_duration:3,transformation:{translation:[0f,2.8875f,0f],left_rotation:[0.1736f,0f,0f,0.9848f],scale:[1.4f,1.4f,1.4f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @e[type=minecraft:item_display,tag=rig_p_head,tag=rig_of_void_wraith,limit=1] {start_interpolation:0,interpolation_duration:3,transformation:{translation:[0f,4.801f,0.8827f],left_rotation:[0.1045f,0f,0f,0.9945f],scale:[1.4f,1.4f,1.4f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @e[type=minecraft:item_display,tag=rig_p_eyes,tag=rig_of_void_wraith,limit=1] {start_interpolation:0,interpolation_duration:3,transformation:{translation:[0f,4.801f,0.8827f],left_rotation:[0.1045f,0f,0f,0.9945f],scale:[1.4f,1.4f,1.4f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @e[type=minecraft:item_display,tag=rig_p_arm_ul,tag=rig_of_void_wraith,limit=1] {start_interpolation:0,interpolation_duration:3,transformation:{translation:[0.8519f,3.9781f,1.0969f],left_rotation:[0.1422f,-0.5649f,-0.0996f,0.8067f],scale:[1.4f,1.4f,1.4f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @e[type=minecraft:item_display,tag=rig_p_arm_ur,tag=rig_of_void_wraith,limit=1] {start_interpolation:0,interpolation_duration:3,transformation:{translation:[-0.8519f,3.9781f,1.0969f],left_rotation:[0.1422f,0.5649f,0.0996f,0.8067f],scale:[1.4f,1.4f,1.4f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @e[type=minecraft:item_display,tag=rig_p_arm_ll,tag=rig_of_void_wraith,limit=1] {start_interpolation:0,interpolation_duration:3,transformation:{translation:[0.9572f,3.1164f,0.7284f],left_rotation:[0.1069f,-0.4774f,-0.1608f,0.8572f],scale:[1.4f,1.4f,1.4f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @e[type=minecraft:item_display,tag=rig_p_arm_lr,tag=rig_of_void_wraith,limit=1] {start_interpolation:0,interpolation_duration:3,transformation:{translation:[-0.9572f,3.1164f,0.7284f],left_rotation:[0.1069f,0.4774f,0.1608f,0.8572f],scale:[1.4f,1.4f,1.4f],right_rotation:[0f,1f,0f,0f]}}
+data merge entity @e[type=minecraft:item_display,tag=rig_p_tail,tag=rig_of_void_wraith,limit=1] {start_interpolation:0,interpolation_duration:3,transformation:{translation:[0f,2.0653f,-0.2993f],left_rotation:[0.2588f,0f,0f,0.9659f],scale:[1.4f,1.4f,1.4f],right_rotation:[0f,1f,0f,0f]}}
+playsound minecraft:entity.enderman.scream hostile @a ~ ~ ~ 1.6 0.6
+particle minecraft:portal ^ ^1 ^2.5 1 0.6 1 0.5 60
+# the hit: everyone within 4 blocks of a point 2.5 blocks ahead takes 8 (splash, with knockback from the boss)
+execute positioned ^ ^ ^2.5 as @a[gamemode=!spectator,distance=..4] run damage @s 8 minecraft:mob_attack by @e[tag=rig_core,tag=rig_void_wraith,sort=nearest,limit=1]
+particle minecraft:sweep_attack ^ ^1 ^2.5 2 0.2 2 0 8
