@@ -197,4 +197,14 @@ test('a wave past 2 minutes makes its mobs glow; the podium never has a monster'
   const m = F('lobby/no_mobs');
   assert.match(m, /in minecraft:overworld as @e\[type=#arena:hostile,x=5355,y=180,z=4955,dx=90,dy=70,dz=90\] run function arena:lobby\/remove_mob/);
   assert.match(m, /in minecraft:overworld as @e\[tag=arena_mob,x=5355,y=180,z=4955,dx=90,dy=70,dz=90\] run function arena:lobby\/remove_mob/);
+  // the whole main lobby world, not a box: stray mobs there piled into a 5 MB chunk that froze every autosave
+  assert.match(m, /execute in arena:hub as @e\[type=#arena:hostile,tag=!arena_mob\] run function arena:lobby\/remove_mob/);
+  assert.match(m, /execute in arena:hub run kill @e\[type=minecraft:experience_orb\]/);
+});
+
+test('Crusher comes at most once every 3 minutes during a run', () => {
+  const s = F('boss/spawn');
+  assert.match(s, /#state arena matches 1 if score #since arena matches 0\.\.3599 run return run tellraw/);
+  assert.match(s, /scoreboard players operation #crush_at arena = #now arena/);
+  assert.ok(s.indexOf('#crush_at arena = #now') < s.indexOf('summon zombie'), 'the clock is set before he spawns');
 });
