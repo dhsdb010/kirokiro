@@ -34,12 +34,23 @@ const OFF = {
   chain: [box([4, -16, 4], [12, 6, 12], 'body'), box([2, 4, 2], [14, 10, 14], 'plate'), box([7, -16, 7], [9, -10, 9], 'metal'), box([5, -16, 12], [11, -12, 14], 'metal')],
 };
 
+// wings for flying bosses, drawn on the back (left wing; the right one is mirrored)
+const WINGS = {
+  feather: [box([8, 4, 7], [26, 18, 8], 'wing'), box([20, 0, 7], [28, 14, 8], 'wing'), box([10, 14, 6.5], [24, 18, 8.5], 'plate')],
+  fire: [box([8, 2, 7], [24, 20, 8], 'wing'), box([18, 6, 7], [30, 22, 8], 'wing'), box([9, 16, 6.5], [22, 19, 8.5], 'accent')],
+  gust: [box([8, 8, 7], [30, 11, 8], 'wing'), box([8, 3, 7], [26, 6, 8], 'wing'), box([8, 13, 7], [24, 16, 8], 'wing')],
+};
+const mirror = (els) => els.map((e) => ({ ...e, from: [16 - e.to[0], e.from[1], e.from[2]], to: [16 - e.from[0], e.to[1], e.to[2]] }));
+
 // opts: name, title, use, palette {body, bodyDark, accent, plate, plateDark, metal, eye, bone, glow} (RGB),
-// head (HEADS key), eyes (1, 2, 4), main (MAIN key), off (OFF key), glowAt ('chest' | 'head' | 'back'),
+// head (HEADS key), eyes (1, 2, 4), main (MAIN key), off (OFF key), glowAt ('chest' | 'head' | 'back'), wings (WINGS key: a flying boss; legs tuck up),
 // sounds {ambient, hurt, roar, death, hit}, particle (enrage particle), hitParticle
 export function humanoid(o) {
   const glowBox = { chest: box([5, 18, 15], [11, 24, 17], 'glow'), head: box([6, 22, 6], [10, 26, 10], 'glow'), back: box([5, 20, -2], [11, 28, 0], 'glow') }[o.glowAt ?? 'chest'];
-  const idlePose = { torso: [4, 0, 0], head: [-6, 0, 0], arm_main: [-14, 0, 10], arm_off: [-40, 0, -4] };
+  const fly = !!o.wings;
+  // a flyer hangs in the air: legs tucked back, wings half open
+  const idlePose = { torso: [4, 0, 0], head: [-6, 0, 0], arm_main: [-14, 0, 10], arm_off: [-40, 0, -4], ...(fly ? { leg_l: [40, 0, 0], leg_r: [30, 0, 0], wing_l: [0, -20, 0], wing_r: [0, 20, 0] } : {}) };
+  const flapUp = fly ? { wing_l: [0, 25, 0], wing_r: [0, -25, 0] } : {};
   const s = o.sounds;
   return {
     name: o.name,
@@ -48,8 +59,8 @@ export function humanoid(o) {
     use: o.use,
     scale: 1.4,
     combat: { reach: 6, hitAt: 9, forward: 2.5, radius: 4, damage: o.damage ?? 7, ambient: [s.ambient, 0.7], hurt: [s.hurt, 0.8], bossbar: false, nameY: 5.8 },
-    palette: { ...o.palette },
-    tiles: { body: [0, 0], bodyDark: [1, 0], accent: [2, 0], plate: [3, 0], plateDark: [0, 1], metal: [1, 1], eye: [2, 1], bone: [3, 1], glow: [0, 2] },
+    palette: { wing: o.palette.accent, ...o.palette },
+    tiles: { body: [0, 0], bodyDark: [1, 0], accent: [2, 0], plate: [3, 0], plateDark: [0, 1], metal: [1, 1], eye: [2, 1], bone: [3, 1], glow: [0, 2], wing: [1, 2] },
     parts: {
       torso: {
         parent: null, pivot: [0, 18, 0],
@@ -68,10 +79,16 @@ export function humanoid(o) {
       arm_off: { parent: 'torso', pivot: [-17, 21, 1], scale: 1.25, elements: OFF[o.off] },
       leg_l: { parent: null, pivot: [7, 18, 0], elements: [box([3, -8, 3], [13, 8, 13], 'bodyDark'), box([2, -2, 10], [14, 6, 14.5], 'plate'), box([2, -10, 1], [14, -6, 15], 'plateDark')] },
       leg_r: { parent: null, pivot: [-7, 18, 0], elements: [box([3, -8, 3], [13, 8, 13], 'bodyDark'), box([2, -2, 10], [14, 6, 14.5], 'plate'), box([2, -10, 1], [14, -6, 15], 'plateDark')] },
+      ...(fly ? {
+        wing_l: { parent: 'torso', pivot: [9, 14, -9], scale: 1.7, elements: WINGS[o.wings] },
+        wing_r: { parent: 'torso', pivot: [-9, 14, -9], scale: 1.7, elements: mirror(WINGS[o.wings]) },
+      } : {}),
     },
     states: {
-      idle: { id: 0, length: 40, loop: true, frames: [{ at: 0, dur: 20, pose: idlePose }, { at: 20, dur: 20, root: 0.8, pose: { ...idlePose, torso: [1, 0, 0], head: [-10, 0, 0], arm_main: [-18, 0, 12] } }] },
-      walk: { id: 1, length: 24, loop: true, frames: [{ at: 0, dur: 12, pose: { ...idlePose, leg_l: [-22, 0, 0], leg_r: [22, 0, 0], arm_main: [10, 0, 10] } }, { at: 12, dur: 12, pose: { ...idlePose, leg_l: [22, 0, 0], leg_r: [-22, 0, 0], arm_main: [-30, 0, 10] } }] },
+      idle: { id: 0, length: 40, loop: true, frames: [{ at: 0, dur: 20, pose: idlePose }, { at: 20, dur: 20, root: 0.8, pose: { ...idlePose, ...flapUp, torso: [1, 0, 0], head: [-10, 0, 0], arm_main: [-18, 0, 12] } }] },
+      walk: { id: 1, length: 24, loop: true, frames: fly
+        ? [{ at: 0, dur: 6, pose: { ...idlePose, torso: [14, 0, 0], arm_main: [-30, 0, 10] } }, { at: 6, dur: 6, pose: { ...idlePose, ...flapUp, torso: [14, 0, 0], arm_main: [-30, 0, 10] } }, { at: 12, dur: 6, pose: { ...idlePose, torso: [14, 0, 0], arm_main: [-30, 0, 10] } }, { at: 18, dur: 6, pose: { ...idlePose, ...flapUp, torso: [14, 0, 0], arm_main: [-30, 0, 10] } }]
+        : [{ at: 0, dur: 12, pose: { ...idlePose, leg_l: [-22, 0, 0], leg_r: [22, 0, 0], arm_main: [10, 0, 10] } }, { at: 12, dur: 12, pose: { ...idlePose, leg_l: [22, 0, 0], leg_r: [-22, 0, 0], arm_main: [-30, 0, 10] } }] },
       attack: {
         id: 2, length: 22, loop: false,
         frames: [
