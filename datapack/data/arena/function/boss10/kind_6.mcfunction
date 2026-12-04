@@ -5,3 +5,5 @@ scoreboard players set @e[tag=bs_main,tag=bs_new] bs_kind 6
 # its own 3D model (tools/rigs/ember_choir.mjs), and a body big enough for the model (shots hit the real body)
 attribute @e[tag=bs_main,tag=bs_new,limit=1] minecraft:scale base set 2.0
 execute as @e[tag=bs_main,tag=bs_new,limit=1] at @s run function arena:rig/ember_choir/attach
+# this boss flies (boss10/fly)
+tag @e[tag=bs_main,tag=bs_new,limit=1] add bs_fly

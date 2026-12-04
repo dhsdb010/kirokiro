@@ -11,3 +11,5 @@ execute if score @s bs_kind matches 7 run function arena:boss10/a7
 execute if score @s bs_kind matches 8 run function arena:boss10/a8
 execute if score @s bs_kind matches 9 run function arena:boss10/a9
 execute if score @s bs_kind matches 10 run function arena:boss10/a10
+# flying bosses (Pale Matron, Ember Choir, Breeze Tyrant) circle above the players and swoop
+execute if entity @s[tag=bs_fly] run function arena:boss10/fly

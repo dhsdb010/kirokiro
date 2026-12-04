@@ -134,3 +134,15 @@ test('arena bosses: 10 kinds, each arena its own length and boss waves', () => {
   assert.match(F('wave/next'), /function arena:boss10\/plan/);
   assert.match(F('boss10/kind_8'), /IsImmuneToZombification:1b/);
 });
+
+test('flying bosses: three of them circle and swoop', () => {
+
+  for (const k of [2, 6, 7]) assert.match(F(`boss10/kind_${k}`), /add bs_fly/);
+
+  assert.match(F('boss10/tick'), /@s\[tag=bs_fly\] run function arena:boss10\/fly/);
+
+  assert.match(F('boss10/fly'), /NoGravity:1b/);
+
+  assert.match(F('boss10/fly'), /positioned \^ \^5 \^8/);
+
+});
