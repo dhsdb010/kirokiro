@@ -101,3 +101,20 @@ test('armory: items 6..10 cost coins, humans upgrade by buying, the NPC menu run
   assert.match(F('match/begin'), /function arena:shop\/npc/);
   assert.match(F('match/reset'), /function arena:shop\/clear/);
 });
+
+test('waves: count 10 -> 128, gear tiers every 13 waves, extra mobs from wave 8 capped at 30 %, downed wake on clear', () => {
+  // the same arithmetic as wave/next, checked against the table
+  const count = (w) => Math.min(128, w <= 9 ? Math.floor(((w - 1) * 10) / 9) + 10 : Math.floor(((w - 10) * 6) / 5) + 20);
+  for (const [w, n] of [[1, 10], [10, 20], [25, 38], [50, 68], [75, 98], [100, 128]]) assert.equal(count(w), n, `wave ${w}`);
+  const next = F('wave/next');
+  assert.match(next, /matches \.\.9 run scoreboard players operation #to_spawn arena \*= #ten arena/);
+  assert.match(next, /matches 10\.\. run scoreboard players operation #to_spawn arena \*= #six arena/);
+  for (const [w, t] of [[14, 1], [27, 2], [40, 3], [53, 4], [66, 5], [78, 6], [90, 7]]) assert.match(next, new RegExp(`#wave arena matches ${w}\\.\\. run scoreboard players set #gtier arena ${t}`));
+  assert.match(next, /#extra_pct arena matches 31\.\. run scoreboard players set #extra_pct arena 30/);
+  assert.match(next, /execute as @a\[tag=downed\] run function arena:wave\/wake/);
+  assert.equal((F('wave/mob_core').match(/run summon/g) || []).length, 10);
+  assert.equal((F('wave/mob_extra').match(/run summon/g) || []).length, 21);
+  assert.match(F('wave/tick'), /if score #delay arena matches 60 run title/);
+  assert.match(F('wave/gear'), /netherite_sword\[enchantments=\{sharpness:2,knockback:1\}\]/);
+  assert.match(F('wave/gear'), /bow\[enchantments=\{power:5,punch:1\}\]/);
+});

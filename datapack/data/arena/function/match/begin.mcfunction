@@ -22,4 +22,5 @@ time set day
 # In the arena nothing drops on death (players and companions keep their items, enhanced swords included)
 gamerule keep_inventory true
 function arena:start
-tellraw @a {"text":"The portal opens. Survive 5 waves and kill the final boss.","color":"gold"}
+function arena:wave/markers
+tellraw @a {"text":"The portal opens. Clear wave after wave. Downed players wake up when a wave is cleared.","color":"gold"}

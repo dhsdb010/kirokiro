@@ -1,0 +1,22 @@
+# Generated list: runs at a spawn spot, summons extra mob number #r (1..21). Every one is an arena mob.
+execute if score #r arena matches 1 run summon minecraft:drowned ~ ~ ~ {Tags:["arena_mob","arena_new"],PersistenceRequired:1b}
+execute if score #r arena matches 2 run summon minecraft:silverfish ~ ~ ~ {Tags:["arena_mob","arena_new"],PersistenceRequired:1b}
+execute if score #r arena matches 3 run summon minecraft:rabbit ~ ~ ~ {RabbitType:99,Tags:["arena_mob","arena_new"],PersistenceRequired:1b}
+execute if score #r arena matches 4 run summon minecraft:wolf ~ ~ ~ {Tags:["arena_mob","arena_new"],PersistenceRequired:1b}
+execute if score #r arena matches 5 run summon minecraft:chicken ~ ~ ~ {IsChickenJockey:1b,Passengers:[{id:"minecraft:zombie",IsBaby:1b,Tags:["arena_mob","arena_new"],PersistenceRequired:1b}],Tags:["arena_mob","arena_new"],PersistenceRequired:1b}
+execute if score #r arena matches 6 run summon minecraft:spider ~ ~ ~ {Passengers:[{id:"minecraft:skeleton",Tags:["arena_mob","arena_new"],PersistenceRequired:1b}],Tags:["arena_mob","arena_new"],PersistenceRequired:1b}
+execute if score #r arena matches 7 run summon minecraft:pillager ~ ~ ~ {Tags:["arena_mob","arena_new"],PersistenceRequired:1b}
+execute if score #r arena matches 8 run summon minecraft:vindicator ~ ~ ~ {Tags:["arena_mob","arena_new"],PersistenceRequired:1b}
+execute if score #r arena matches 9 run summon minecraft:piglin_brute ~ ~ ~ {IsImmuneToZombification:1b,Tags:["arena_mob","arena_new"],PersistenceRequired:1b}
+execute if score #r arena matches 10 run summon minecraft:zombie_horse ~ ~ ~ {Passengers:[{id:"minecraft:zombie",Tags:["arena_mob","arena_new"],PersistenceRequired:1b}],Tags:["arena_mob","arena_new"],PersistenceRequired:1b}
+execute if score #r arena matches 11 run summon minecraft:skeleton_horse ~ ~ ~ {Passengers:[{id:"minecraft:skeleton",Tags:["arena_mob","arena_new"],PersistenceRequired:1b}],Tags:["arena_mob","arena_new"],PersistenceRequired:1b}
+execute if score #r arena matches 12 run summon minecraft:wither_skeleton ~ ~ ~ {Tags:["arena_mob","arena_new"],PersistenceRequired:1b}
+execute if score #r arena matches 13 run summon minecraft:illusioner ~ ~ ~ {Tags:["arena_mob","arena_new"],PersistenceRequired:1b}
+execute if score #r arena matches 14 run summon minecraft:creeper ~ ~ ~ {Tags:["arena_mob","arena_new"],PersistenceRequired:1b}
+execute if score #r arena matches 15 run summon minecraft:creeper ~ ~ ~ {powered:1b,Tags:["arena_mob","arena_new"],PersistenceRequired:1b}
+execute if score #r arena matches 16 run summon minecraft:zoglin ~ ~ ~ {Tags:["arena_mob","arena_new"],PersistenceRequired:1b}
+execute if score #r arena matches 17 run summon minecraft:camel_husk ~ ~ ~ {Passengers:[{id:"minecraft:husk",Tags:["arena_mob","arena_new"],PersistenceRequired:1b}],Tags:["arena_mob","arena_new"],PersistenceRequired:1b}
+execute if score #r arena matches 18 run summon minecraft:blaze ~ ~ ~ {Tags:["arena_mob","arena_new"],PersistenceRequired:1b}
+execute if score #r arena matches 19 run summon minecraft:ghast ~ ~ ~ {Tags:["arena_mob","arena_new"],PersistenceRequired:1b}
+execute if score #r arena matches 20 run summon minecraft:breeze ~ ~ ~ {Tags:["arena_mob","arena_new"],PersistenceRequired:1b}
+execute if score #r arena matches 21 run summon minecraft:iron_golem ~ ~ ~ {Tags:["arena_mob","arena_new"],PersistenceRequired:1b}

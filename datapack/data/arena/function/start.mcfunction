@@ -3,7 +3,8 @@ function arena:stop
 scoreboard players set #wave arena 0
 scoreboard players set #delay arena 60
 scoreboard players set #deaths arena 0
-scoreboard players set #tier arena 1
+scoreboard players set #gtier arena 0
+tag @a remove downed
 scoreboard players set #boss_up arena 0
 scoreboard players set @a arena_gold 100
 scoreboard players set @a arena_kills 0

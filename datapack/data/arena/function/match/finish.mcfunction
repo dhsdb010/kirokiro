@@ -1,6 +1,7 @@
 # Called a few seconds after a run ends in the colosseum (scheduled by win and lose).
 # Counts team kills, ranks the four teams, and moves everyone to the podium, companions beside their player.
 scoreboard players set #in_match arena 2
+function arena:wave/undown
 scoreboard players set #sc_red arena 0
 scoreboard players set #sc_blue arena 0
 scoreboard players set #sc_green arena 0

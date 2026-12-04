@@ -57,17 +57,20 @@ scoreboard players add coins hud_yellow 0
 scoreboard players display name coins hud_yellow {"text":"Coins","color":"yellow"}
 
 # #state: 0 = stopped, 1 = running      #wave: current wave      #delay: ticks before next wave
-# #tier: zombie gear tier 1..4          #deaths: team deaths this round
-# #boss_wave: the wave that ends the run with the final boss    #max_deaths: team deaths that lose the run
+# #gtier: wave mob gear tier 0..7       #deaths: team deaths this round
+# #boss_wave: the wave of the final boss (default 100; set it lower for a short run). Lose: every human downed
 # #boss_up: 1 once the final boss has spawned
 scoreboard players set #two arena 2
-scoreboard players set #boss_wave arena 5
-scoreboard players set #max_deaths arena 12
+execute unless score #boss_wave arena matches 1.. run scoreboard players set #boss_wave arena 100
+scoreboard players set #six arena 6
+scoreboard players set #nine arena 9
+# Creepers, ghasts and the like never break the maps
+gamerule mob_griefing false
 execute unless score #state arena matches 0..1 run scoreboard players set #state arena 0
 execute unless score #wave arena matches 0.. run scoreboard players set #wave arena 0
 execute unless score #delay arena matches 0.. run scoreboard players set #delay arena 0
 execute unless score #deaths arena matches 0.. run scoreboard players set #deaths arena 0
-execute unless score #tier arena matches 1.. run scoreboard players set #tier arena 1
+execute unless score #gtier arena matches 0.. run scoreboard players set #gtier arena 0
 execute unless score #boss_up arena matches 0..1 run scoreboard players set #boss_up arena 0
 # Lobby and match flow. #in_match: 0 lobby, 1 in the colosseum, 2 game over zone. #map: 1 = colosseum run.
 scoreboard objectives add arena_kills dummy

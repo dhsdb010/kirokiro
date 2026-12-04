@@ -263,8 +263,8 @@ function lobby() {
   // rules boards on a black wall along the north side
   o.fill(cx - 16, F + 1, z0 + 1, cx + 16, F + 6, z0 + 1, 'minecraft:black_concrete');
   const boards = [
-    'GAME RULES\nYou and 2 AI companions\nsurvive 5 waves, then\nkill the final boss.\n12 team deaths lose.\nPick a team, press START.',
-    'WAVE SYSTEM\nWaves 1-4: more zombies,\nbetter gear each wave\n(leather, iron, diamond).\nWave 5: the final boss.\nSupply drop every wave.',
+    'GAME RULES\nYou and 2 AI companions\nclear wave after wave.\nDowned? You wake up when\nthe wave is cleared. All\ndowned at once = you lose.',
+    'WAVE SYSTEM\n10 mobs on wave 1, up to 128.\nNew kinds join as you go.\nGear: leather to netherite.\nCrusher every 10th wave.\nBuy upgrades at the ARMORY.',
     'SPECTATOR VOTING\nWatchers open the web\ndashboard and vote:\nspawn boss, drop loot,\nor heal everyone.\nWatch: /trigger spectate set 1',
     'YOUR COMPANIONS\nMira and Brannock walk\nyour trail, beside you.\nThey hit what you hit and\nguard you when hurt.\nLost? They teleport to you.',
   ];

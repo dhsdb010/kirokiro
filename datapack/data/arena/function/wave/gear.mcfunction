@@ -1,0 +1,45 @@
+# Runs as a wave mob: armor (zombie and skeleton kinds) and weapon for tier #gtier.
+# Tier: 1 leather, wooden sword, bow | 2 gold, gold sword, Power I | 3 copper, copper sword, Power II | 4 iron, Power III
+# 5 diamond, Power IV | 6 netherite, netherite sword Sharpness II, Power V | 7 netherite Protection I, + Knockback I, + Punch I
+execute if score #gtier arena matches 1 if entity @s[type=#arena:wave_armored] run item replace entity @s armor.head with minecraft:leather_helmet
+execute if score #gtier arena matches 1 if entity @s[type=#arena:wave_armored] run item replace entity @s armor.chest with minecraft:leather_chestplate
+execute if score #gtier arena matches 1 if entity @s[type=#arena:wave_armored] run item replace entity @s armor.legs with minecraft:leather_leggings
+execute if score #gtier arena matches 1 if entity @s[type=#arena:wave_armored] run item replace entity @s armor.feet with minecraft:leather_boots
+execute if score #gtier arena matches 1 if entity @s[type=#arena:wave_melee] run item replace entity @s weapon.mainhand with minecraft:wooden_sword
+execute if score #gtier arena matches 1 if entity @s[type=#arena:wave_archer] run item replace entity @s weapon.mainhand with minecraft:bow
+execute if score #gtier arena matches 2 if entity @s[type=#arena:wave_armored] run item replace entity @s armor.head with minecraft:golden_helmet
+execute if score #gtier arena matches 2 if entity @s[type=#arena:wave_armored] run item replace entity @s armor.chest with minecraft:golden_chestplate
+execute if score #gtier arena matches 2 if entity @s[type=#arena:wave_armored] run item replace entity @s armor.legs with minecraft:golden_leggings
+execute if score #gtier arena matches 2 if entity @s[type=#arena:wave_armored] run item replace entity @s armor.feet with minecraft:golden_boots
+execute if score #gtier arena matches 2 if entity @s[type=#arena:wave_melee] run item replace entity @s weapon.mainhand with minecraft:golden_sword
+execute if score #gtier arena matches 2 if entity @s[type=#arena:wave_archer] run item replace entity @s weapon.mainhand with minecraft:bow[enchantments={power:1}]
+execute if score #gtier arena matches 3 if entity @s[type=#arena:wave_armored] run item replace entity @s armor.head with minecraft:copper_helmet
+execute if score #gtier arena matches 3 if entity @s[type=#arena:wave_armored] run item replace entity @s armor.chest with minecraft:copper_chestplate
+execute if score #gtier arena matches 3 if entity @s[type=#arena:wave_armored] run item replace entity @s armor.legs with minecraft:copper_leggings
+execute if score #gtier arena matches 3 if entity @s[type=#arena:wave_armored] run item replace entity @s armor.feet with minecraft:copper_boots
+execute if score #gtier arena matches 3 if entity @s[type=#arena:wave_melee] run item replace entity @s weapon.mainhand with minecraft:copper_sword
+execute if score #gtier arena matches 3 if entity @s[type=#arena:wave_archer] run item replace entity @s weapon.mainhand with minecraft:bow[enchantments={power:2}]
+execute if score #gtier arena matches 4 if entity @s[type=#arena:wave_armored] run item replace entity @s armor.head with minecraft:iron_helmet
+execute if score #gtier arena matches 4 if entity @s[type=#arena:wave_armored] run item replace entity @s armor.chest with minecraft:iron_chestplate
+execute if score #gtier arena matches 4 if entity @s[type=#arena:wave_armored] run item replace entity @s armor.legs with minecraft:iron_leggings
+execute if score #gtier arena matches 4 if entity @s[type=#arena:wave_armored] run item replace entity @s armor.feet with minecraft:iron_boots
+execute if score #gtier arena matches 4 if entity @s[type=#arena:wave_melee] run item replace entity @s weapon.mainhand with minecraft:iron_sword
+execute if score #gtier arena matches 4 if entity @s[type=#arena:wave_archer] run item replace entity @s weapon.mainhand with minecraft:bow[enchantments={power:3}]
+execute if score #gtier arena matches 5 if entity @s[type=#arena:wave_armored] run item replace entity @s armor.head with minecraft:diamond_helmet
+execute if score #gtier arena matches 5 if entity @s[type=#arena:wave_armored] run item replace entity @s armor.chest with minecraft:diamond_chestplate
+execute if score #gtier arena matches 5 if entity @s[type=#arena:wave_armored] run item replace entity @s armor.legs with minecraft:diamond_leggings
+execute if score #gtier arena matches 5 if entity @s[type=#arena:wave_armored] run item replace entity @s armor.feet with minecraft:diamond_boots
+execute if score #gtier arena matches 5 if entity @s[type=#arena:wave_melee] run item replace entity @s weapon.mainhand with minecraft:diamond_sword
+execute if score #gtier arena matches 5 if entity @s[type=#arena:wave_archer] run item replace entity @s weapon.mainhand with minecraft:bow[enchantments={power:4}]
+execute if score #gtier arena matches 6 if entity @s[type=#arena:wave_armored] run item replace entity @s armor.head with minecraft:netherite_helmet
+execute if score #gtier arena matches 6 if entity @s[type=#arena:wave_armored] run item replace entity @s armor.chest with minecraft:netherite_chestplate
+execute if score #gtier arena matches 6 if entity @s[type=#arena:wave_armored] run item replace entity @s armor.legs with minecraft:netherite_leggings
+execute if score #gtier arena matches 6 if entity @s[type=#arena:wave_armored] run item replace entity @s armor.feet with minecraft:netherite_boots
+execute if score #gtier arena matches 6 if entity @s[type=#arena:wave_melee] run item replace entity @s weapon.mainhand with minecraft:netherite_sword[enchantments={sharpness:2}]
+execute if score #gtier arena matches 6 if entity @s[type=#arena:wave_archer] run item replace entity @s weapon.mainhand with minecraft:bow[enchantments={power:5}]
+execute if score #gtier arena matches 7 if entity @s[type=#arena:wave_armored] run item replace entity @s armor.head with minecraft:netherite_helmet[enchantments={protection:1}]
+execute if score #gtier arena matches 7 if entity @s[type=#arena:wave_armored] run item replace entity @s armor.chest with minecraft:netherite_chestplate[enchantments={protection:1}]
+execute if score #gtier arena matches 7 if entity @s[type=#arena:wave_armored] run item replace entity @s armor.legs with minecraft:netherite_leggings[enchantments={protection:1}]
+execute if score #gtier arena matches 7 if entity @s[type=#arena:wave_armored] run item replace entity @s armor.feet with minecraft:netherite_boots[enchantments={protection:1}]
+execute if score #gtier arena matches 7 if entity @s[type=#arena:wave_melee] run item replace entity @s weapon.mainhand with minecraft:netherite_sword[enchantments={sharpness:2,knockback:1}]
+execute if score #gtier arena matches 7 if entity @s[type=#arena:wave_archer] run item replace entity @s weapon.mainhand with minecraft:bow[enchantments={power:5,punch:1}]

@@ -5,5 +5,6 @@ say [ZG] round state=lose
 scoreboard players set #state arena 0
 scoreboard players set #boss_up arena 0
 bossbar set arena:boss visible false
-kill @e[type=zombie,tag=arena_mob]
+kill @e[tag=arena_mob]
+function arena:wave/undown
 title @a title {"text":"DEFEAT","color":"dark_red"}
